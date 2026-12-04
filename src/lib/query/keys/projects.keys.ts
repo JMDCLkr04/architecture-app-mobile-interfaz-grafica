@@ -2,6 +2,7 @@ const all = ['projects'] as const;
 
 export const projectKeys = {
   all,
-  list: (status?: string) => [...all, status] as const,
+  local: (userId: string | null) => [...all, userId, 'local'] as const,
+  refresh: (userId: string | null) => [...all, userId, 'refresh'] as const,
   detail: (id: string) => [...all, 'detail', id] as const,
 };

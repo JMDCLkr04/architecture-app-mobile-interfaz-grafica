@@ -1,9 +1,17 @@
-import { api } from '@/lib/api/client';
-import { ApiResponse } from '@/lib/api/interfaces/api-response.interface';
-import { Project, ProjectStatus } from '../interfaces/project.interface';
+import { z } from 'zod';
 
-export const getProjectsAction = async (status?: ProjectStatus): Promise<Project[]> => {
-  const { data: res } = await api.get<ApiResponse<Project[]>>('/projects', { params: { status } });
-  console.log(res.data)
-  return res.data;
-};
+import { api } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/error';
+import { projectListItemSchema } from '@/modules/projects/interfaces/project-list.interface';
+import type { ProjectListItem } from '@/modules/projects/interfaces/project-list.interface';
+
+const projectListResponseSchema = z.object({ data: z.array(projectListItemSchema) });
+
+export async function getProjectsAction(signal?: AbortSignal): Promise<ProjectListItem[]> {
+  const response = await api.get<unknown>('/projects', { signal });
+  const parsed = projectListResponseSchema.safeParse(response.data);
+
+  if (!parsed.success) throw new ApiError('El servidor devolvió una lista de proyectos inválida.');
+
+  return parsed.data.data;
+}

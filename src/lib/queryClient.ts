@@ -5,6 +5,7 @@ import { ApiError } from './api/error';
 export const queryClient = new QueryClient({
   defaultOptions: {
     mutations: {
+      networkMode: 'always',
       onError: (error) => {
         Toast.show({ type: 'error', text1: (error as ApiError).message });
       },

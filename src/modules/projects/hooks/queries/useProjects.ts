@@ -1,12 +1,31 @@
-import { useQuery } from '@tanstack/react-query';
+import { useSessionStore } from '@/lib/session';
+import { useLocalProjects } from '@/modules/projects/hooks/queries/useLocalProjects';
+import { useRefreshProjects } from '@/modules/projects/hooks/queries/useRefreshProjects';
+import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
 
-import { projectKeys } from '@/lib/query/keys/projects.keys';
-import { getProjectsAction } from '@/modules/projects/actions/get-projects.action';
-import type { ApiError } from '@/lib/api/error';
-import type { Project, ProjectStatus } from '@/modules/projects/interfaces/project.interface';
+export function useProjects(status?: ProjectStatus) {
+  const userId = useSessionStore((state) => state.userId);
+  const local = useLocalProjects(userId, status);
+  const isLocalReady = local.data !== undefined;
+  const remote = useRefreshProjects(userId, isLocalReady);
+  const snapshot = local.data;
 
-export const useProjects = (status?: ProjectStatus) =>
-  useQuery<Project[], ApiError>({
-    queryKey: projectKeys.list(status),
-    queryFn: () => getProjectsAction(status),
-  });
+  function refresh() {
+    if (local.isError) {
+      void local.refetch();
+    } else if (isLocalReady) {
+      void remote.refetch({ cancelRefetch: false });
+    }
+  }
+
+  return {
+    data: snapshot?.projects,
+    isLoading: local.isLoading || (!snapshot && remote.isFetching),
+    isRefreshing: !!snapshot && remote.isFetching,
+    isRefreshPaused: remote.isPaused,
+    error: snapshot ? null : local.error ?? remote.error,
+    refreshError: snapshot ? remote.error ?? local.error : null,
+    lastSyncedAt: snapshot?.lastSyncedAt ?? null,
+    refresh,
+  };
+}

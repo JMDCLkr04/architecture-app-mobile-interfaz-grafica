@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { isAxiosError } from 'axios';
 
 import { toApiError } from '@/lib/api/error';
 import { getSession, useSessionStore } from '@/lib/session';
@@ -19,8 +19,15 @@ api.interceptors.response.use(
   (error) => {
     const apiError = toApiError(error);
 
-    // token vencido o inválido en una ruta protegida
-    if (apiError.status === 401 && getSession()) {
+    const session = getSession();
+    const request = isAxiosError(error) ? error.config : undefined;
+
+    if (
+      apiError.status === 401 &&
+      session &&
+      !request?.signal?.aborted &&
+      request?.headers.get('Authorization') === `Bearer ${session.token}`
+    ) {
       void useSessionStore.getState().logout();
     }
 
