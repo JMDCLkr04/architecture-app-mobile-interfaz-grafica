@@ -1,0 +1,28 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import { createProjects } from '@/lib/db/migrations/001-create-projects';
+
+type Migration = (db: SQLiteDatabase) => Promise<void>;
+
+const migrations: Migration[] = [createProjects];
+
+export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
+  await db.execAsync('PRAGMA journal_mode = WAL');
+
+  const row = await db.getFirstAsync<{ user_version: number }>(
+    'PRAGMA user_version',
+  );
+  let version = row?.user_version ?? 0;
+
+  while (version < migrations.length) {
+    const migration = migrations[version];
+    const nextVersion = version + 1;
+
+    await db.withTransactionAsync(async () => {
+      await migration(db);
+      await db.execAsync(`PRAGMA user_version = ${nextVersion}`);
+    });
+
+    version = nextVersion;
+  }
+}
