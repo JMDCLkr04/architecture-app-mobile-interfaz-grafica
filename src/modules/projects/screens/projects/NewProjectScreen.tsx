@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { ActivityIndicator, Button, ScrollView, Text, TextInput, View } from 'react-native';
-import { useCreateProject } from '../../hooks/useCreateProject';
+import { useCreateProject } from '../../hooks/mutations/useCreateProject';
 import { CreateProjectForm, createProjectSchema } from '../../schemas/create-project.schema';
 
 const fields: {

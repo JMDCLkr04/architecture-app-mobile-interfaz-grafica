@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Button, Text, TextInput, View } from 'react-native';
-import { useLogin } from '../../hooks/useLogin';
+import { useLogin } from '../../hooks/mutations/useLogin';
 
 export function LoginScreen() {
   const [email, setEmail] = useState('');
