@@ -1,4 +1,4 @@
-import { useSessionStore } from '@/modules/auth/store/sesion.store';
+import { useSessionStore } from '@/lib/session';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Button, FlatList, Pressable, Text, View } from 'react-native';

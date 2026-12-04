@@ -1,5 +1,5 @@
 import { queryClient } from "@/lib/queryClient";
-import { useSessionStore } from "@/modules/auth/store/sesion.store";
+import { useSessionStore } from "@/lib/session";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useEffect } from "react";
