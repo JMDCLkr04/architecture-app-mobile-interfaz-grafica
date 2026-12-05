@@ -2,9 +2,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { projectKeys } from '@/lib/query/keys/projects.keys';
 import { getSession } from '@/lib/session';
-import { projectListService } from '@/modules/projects/services/project-list.dependencies';
+import { refreshProjects } from '@/modules/projects/services/project-list.dependencies';
 import type { QueryClient } from '@tanstack/react-query';
-import type { RefreshProjectsResult } from '@/modules/projects/services/project-list.service';
+import type { RefreshProjectsResult } from '@/modules/projects/services/refresh-projects.service';
 
 async function publishRefresh(
   queryClient: QueryClient,
@@ -42,7 +42,7 @@ export function useRefreshProjects(userId: string | null, isLocalReady: boolean)
       const session = getSession();
       if (!session || session.userId !== userId) return null;
 
-      const result = await projectListService.refreshProjects(session, signal);
+      const result = await refreshProjects(session, signal);
       if (result.status === 'stale' || signal.aborted) return null;
 
       return publishRefresh(queryClient, session.userId, result, signal);

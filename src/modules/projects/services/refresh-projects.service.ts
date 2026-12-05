@@ -10,14 +10,14 @@ export type RefreshProjectsResult =
   | { status: 'revoked'; error: ApiError }
   | { status: 'stale' };
 
-interface ProjectListDependencies {
+interface RefreshProjectsDependencies {
   list: (signal?: AbortSignal) => Promise<ProjectListItem[]>;
-  repository: ProjectListRepository;
+  repository: Pick<ProjectListRepository, 'replace' | 'remove'>;
   isSameSession: (session: Session, signal?: AbortSignal) => boolean;
 }
 
-export function createProjectListService({ list, repository, isSameSession }: ProjectListDependencies) {
-  async function refreshProjects(
+export function createRefreshProjects({ list, repository, isSameSession }: RefreshProjectsDependencies) {
+  return async function refreshProjects(
     session: Session,
     signal?: AbortSignal,
   ): Promise<RefreshProjectsResult> {
@@ -40,7 +40,5 @@ export function createProjectListService({ list, repository, isSameSession }: Pr
     const lastSyncedAt = await repository.replace(session.userId, projects, canWrite);
     if (lastSyncedAt === null || !canWrite()) return { status: 'stale' };
     return { status: 'updated', lastSyncedAt };
-  }
-
-  return { readProjects: repository.read, refreshProjects };
+  };
 }

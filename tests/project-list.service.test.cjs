@@ -43,7 +43,7 @@ registerHooks({
 
 const { ApiError } = require('../src/lib/api/error.ts');
 const { projectKeys } = require('../src/lib/query/keys/projects.keys.ts');
-const { createProjectListService } = require('../src/modules/projects/services/project-list.service.ts');
+const { createRefreshProjects } = require('../src/modules/projects/services/refresh-projects.service.ts');
 const { createProjects } = require('../src/lib/db/migrations/001-create-projects.ts');
 const { projectListRepository } = require('../src/modules/projects/repositories/project-list.repository.ts');
 
@@ -57,7 +57,6 @@ function setup(list) {
   let snapshot = previous;
   let current = true;
   const repository = {
-    read: async () => snapshot,
     replace: async (userId, projects, canWrite) => {
       assert.equal(userId, session.userId);
       if (!canWrite()) return null;
@@ -71,20 +70,24 @@ function setup(list) {
       return true;
     },
   };
-  const service = createProjectListService({
+  const refreshProjects = createRefreshProjects({
     list,
     repository,
     isSameSession: (candidate, signal) => current && candidate === session && !signal?.aborted,
   });
 
-  return { ...service, changeSession: () => { current = false; } };
+  return {
+    refreshProjects,
+    readSnapshot: async () => snapshot,
+    changeSession: () => { current = false; },
+  };
 }
 
 test('publishes a confirmed empty list', async () => {
   const service = setup(async () => []);
   const result = await service.refreshProjects(session);
   assert.deepEqual(result, { status: 'updated', lastSyncedAt: 200 });
-  assert.deepEqual(await service.readProjects(session.userId), { projects: [], lastSyncedAt: 200 });
+  assert.deepEqual(await service.readSnapshot(), { projects: [], lastSyncedAt: 200 });
 });
 
 test('preserves the snapshot on network, server, unauthorized or collection not found errors', async () => {
@@ -92,7 +95,7 @@ test('preserves the snapshot on network, server, unauthorized or collection not 
     const error = new ApiError('Falló la descarga.', status);
     const service = setup(async () => { throw error; });
     await assert.rejects(service.refreshProjects(session), (cause) => cause === error);
-    assert.deepEqual(await service.readProjects(session.userId), previous);
+    assert.deepEqual(await service.readSnapshot(), previous);
   }
 });
 
@@ -100,7 +103,7 @@ test('removes the snapshot when the collection returns a confirmed 403', async (
   const error = new ApiError('Acceso denegado.', 403);
   const service = setup(async () => { throw error; });
   assert.deepEqual(await service.refreshProjects(session), { status: 'revoked', error });
-  assert.equal(await service.readProjects(session.userId), null);
+  assert.equal(await service.readSnapshot(), null);
 });
 
 test('ignores a response after changing sessions', async () => {
@@ -112,7 +115,7 @@ test('ignores a response after changing sessions', async () => {
   resolve([]);
 
   assert.deepEqual(await refresh, { status: 'stale' });
-  assert.deepEqual(await service.readProjects(session.userId), previous);
+  assert.deepEqual(await service.readSnapshot(), previous);
 });
 
 test('ignores a late 403 after cancellation', async () => {
@@ -125,7 +128,7 @@ test('ignores a late 403 after cancellation', async () => {
   reject(new ApiError('Acceso denegado.', 403));
 
   assert.deepEqual(await refresh, { status: 'stale' });
-  assert.deepEqual(await service.readProjects(session.userId), previous);
+  assert.deepEqual(await service.readSnapshot(), previous);
 });
 
 test('reads locally offline, pauses the remote query and resumes on reconnect', { timeout: 3000 }, async (context) => {
@@ -146,7 +149,7 @@ test('reads locally offline, pauses the remote query and resumes on reconnect', 
 
   const local = await client.fetchQuery({
     queryKey: projectKeys.local(session.userId),
-    queryFn: () => service.readProjects(session.userId),
+    queryFn: service.readSnapshot,
     networkMode: 'always',
   });
   assert.deepEqual(local, previous);
@@ -164,7 +167,7 @@ test('reads locally offline, pauses the remote query and resumes on reconnect', 
   assert.equal(downloads, 0);
   onlineManager.setOnline(true);
   assert.equal((await promise).status, 'updated');
-  assert.deepEqual((await service.readProjects(session.userId)).projects, []);
+  assert.deepEqual((await service.readSnapshot()).projects, []);
   assert.equal(downloads, 1);
 });
 
