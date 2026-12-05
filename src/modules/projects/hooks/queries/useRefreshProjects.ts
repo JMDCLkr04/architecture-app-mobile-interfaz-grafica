@@ -6,27 +6,6 @@ import { refreshProjects } from '@/modules/projects/services/project-list.depend
 import type { QueryClient } from '@tanstack/react-query';
 import type { RefreshProjectsResult } from '@/modules/projects/services/refresh-projects.service';
 
-async function publishRefresh(
-  queryClient: QueryClient,
-  userId: string,
-  result: Exclude<RefreshProjectsResult, { status: 'stale' }>,
-  signal: AbortSignal,
-): Promise<number | null> {
-  const filters = { queryKey: projectKeys.localLists(userId) };
-
-  // An in-flight local read may still contain rows from before the transaction.
-  await queryClient.cancelQueries(filters);
-  if (signal.aborted) return null;
-
-  if (result.status === 'revoked') {
-    queryClient.setQueriesData(filters, null);
-    throw result.error;
-  }
-
-  await queryClient.invalidateQueries(filters);
-  return result.lastSyncedAt;
-}
-
 export function useRefreshProjects(userId: string | null, isLocalReady: boolean) {
   const queryClient = useQueryClient();
   const hasReadLocalList = isLocalReady || queryClient
@@ -48,4 +27,25 @@ export function useRefreshProjects(userId: string | null, isLocalReady: boolean)
       return publishRefresh(queryClient, session.userId, result, signal);
     },
   });
+}
+
+async function publishRefresh(
+  queryClient: QueryClient,
+  userId: string,
+  result: Exclude<RefreshProjectsResult, { status: 'stale' }>,
+  signal: AbortSignal,
+): Promise<number | null> {
+  const filters = { queryKey: projectKeys.localLists(userId) };
+
+  // An in-flight local read may still contain rows from before the transaction.
+  await queryClient.cancelQueries(filters);
+  if (signal.aborted) return null;
+
+  if (result.status === 'revoked') {
+    queryClient.setQueriesData(filters, null);
+    throw result.error;
+  }
+
+  await queryClient.invalidateQueries(filters);
+  return result.lastSyncedAt;
 }
