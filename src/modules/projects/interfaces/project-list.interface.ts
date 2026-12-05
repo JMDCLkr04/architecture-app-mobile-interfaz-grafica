@@ -16,8 +16,11 @@ export interface ProjectListSnapshot {
   lastSyncedAt: number;
 }
 
-export interface ProjectListRepository {
+export interface ProjectListReader {
   read(userId: string, status?: ProjectStatus): Promise<ProjectListSnapshot | null>;
+}
+
+export interface ProjectListRepository extends ProjectListReader {
   replace(
     userId: string,
     projects: ProjectListItem[],
