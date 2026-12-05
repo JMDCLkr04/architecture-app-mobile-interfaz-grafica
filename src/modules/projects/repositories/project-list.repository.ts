@@ -36,15 +36,17 @@ function queueWrite(
 }
 
 export const projectListRepository: ProjectListRepository = {
-  async read(userId) {
+  async read(userId, status) {
     try {
       const db = await getDatabase();
       const rows = await db.getAllAsync<unknown>(
         `SELECT d.refreshed_at, p.id, p.name, p.location, p.status
          FROM project_list_downloads AS d
-         LEFT JOIN projects AS p ON p.owner_id = d.owner_id
+         LEFT JOIN projects AS p ON p.owner_id = d.owner_id AND (? IS NULL OR p.status = ?)
          WHERE d.owner_id = ?
          ORDER BY p.list_position`,
+        status ?? null,
+        status ?? null,
         userId,
       );
 
@@ -74,7 +76,7 @@ export const projectListRepository: ProjectListRepository = {
       );
     });
 
-    return written ? { projects, lastSyncedAt } : null;
+    return written ? lastSyncedAt : null;
   },
 
   remove(userId, canWrite) {

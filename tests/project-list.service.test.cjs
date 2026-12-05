@@ -62,7 +62,7 @@ function setup(list) {
       assert.equal(userId, session.userId);
       if (!canWrite()) return null;
       snapshot = { projects, lastSyncedAt: 200 };
-      return snapshot;
+      return snapshot.lastSyncedAt;
     },
     remove: async (userId, canWrite) => {
       assert.equal(userId, session.userId);
@@ -83,8 +83,8 @@ function setup(list) {
 test('publishes a confirmed empty list', async () => {
   const service = setup(async () => []);
   const result = await service.refreshProjects(session);
-  assert.deepEqual(result, { status: 'updated', snapshot: { projects: [], lastSyncedAt: 200 } });
-  assert.deepEqual(await service.readProjects(session.userId), result.snapshot);
+  assert.deepEqual(result, { status: 'updated', lastSyncedAt: 200 });
+  assert.deepEqual(await service.readProjects(session.userId), { projects: [], lastSyncedAt: 200 });
 });
 
 test('preserves the snapshot on network, server, unauthorized or collection not found errors', async () => {
@@ -185,6 +185,41 @@ function sqliteAdapter(sqlite) {
     },
   };
 }
+
+test('reads and caches each status separately after one download per account', async (context) => {
+  const sqlite = new DatabaseSync(':memory:');
+  const client = new QueryClient();
+  context.after(() => {
+    client.clear();
+    sqlite.close();
+  });
+  testDatabase = sqliteAdapter(sqlite);
+  await createProjects(testDatabase);
+
+  const [active] = previous.projects;
+  const completed = { ...active, id: 'p2', status: 'completed' };
+  const read = (userId, status) => client.fetchQuery({
+    queryKey: projectKeys.local(userId, status),
+    queryFn: () => projectListRepository.read(userId, status),
+    networkMode: 'always',
+    staleTime: Infinity,
+  });
+
+  assert.equal(await projectListRepository.read('user-a', 'completed'), null);
+  const lastSyncedAt = await projectListRepository.replace('user-a', [active], () => true);
+  await projectListRepository.replace('user-b', [completed], () => true);
+
+  assert.deepEqual(await read('user-a', 'in_progress'), { projects: [active], lastSyncedAt });
+  assert.deepEqual(await read('user-a', 'completed'), { projects: [], lastSyncedAt });
+  assert.deepEqual((await read('user-b', 'completed')).projects, [completed]);
+
+  await projectListRepository.replace('user-a', [completed], () => true);
+  await client.invalidateQueries({ queryKey: projectKeys.localLists('user-a') });
+
+  assert.deepEqual((await read('user-a', 'in_progress')).projects, []);
+  assert.deepEqual((await read('user-a', 'completed')).projects, [completed]);
+  assert.equal(client.getQueryState(projectKeys.local('user-b', 'completed')).isInvalidated, false);
+});
 
 test('SQLite rolls back an incomplete replacement and isolates accounts', async (context) => {
   const sqlite = new DatabaseSync(':memory:');

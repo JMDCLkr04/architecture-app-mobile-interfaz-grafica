@@ -3,11 +3,10 @@ import type { Session } from '@/lib/session';
 import type {
   ProjectListItem,
   ProjectListRepository,
-  ProjectListSnapshot,
 } from '@/modules/projects/interfaces/project-list.interface';
 
 export type RefreshProjectsResult =
-  | { status: 'updated'; snapshot: ProjectListSnapshot }
+  | { status: 'updated'; lastSyncedAt: number }
   | { status: 'revoked'; error: ApiError }
   | { status: 'stale' };
 
@@ -38,9 +37,9 @@ export function createProjectListService({ list, repository, isSameSession }: Pr
     }
 
     if (!canWrite()) return { status: 'stale' };
-    const snapshot = await repository.replace(session.userId, projects, canWrite);
-    if (!snapshot || !canWrite()) return { status: 'stale' };
-    return { status: 'updated', snapshot };
+    const lastSyncedAt = await repository.replace(session.userId, projects, canWrite);
+    if (lastSyncedAt === null || !canWrite()) return { status: 'stale' };
+    return { status: 'updated', lastSyncedAt };
   }
 
   return { readProjects: repository.read, refreshProjects };

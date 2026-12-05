@@ -1,8 +1,10 @@
 const all = ['projects'] as const;
+const localLists = (userId: string | null) => [...all, userId, 'local'] as const;
 
 export const projectKeys = {
   all,
-  local: (userId: string | null) => [...all, userId, 'local'] as const,
+  localLists,
+  local: (userId: string | null, status?: string) => [...localLists(userId), status ?? 'all'] as const,
   refresh: (userId: string | null) => [...all, userId, 'refresh'] as const,
   detail: (id: string) => [...all, 'detail', id] as const,
 };

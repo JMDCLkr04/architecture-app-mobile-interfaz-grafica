@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { Project } from '@/modules/projects/interfaces/project.interface';
+import type { Project, ProjectStatus } from '@/modules/projects/interfaces/project.interface';
 
 export const projectListItemSchema = z.object({
   id: z.string().min(1),
@@ -17,11 +17,11 @@ export interface ProjectListSnapshot {
 }
 
 export interface ProjectListRepository {
-  read(userId: string): Promise<ProjectListSnapshot | null>;
+  read(userId: string, status?: ProjectStatus): Promise<ProjectListSnapshot | null>;
   replace(
     userId: string,
     projects: ProjectListItem[],
     canWrite: () => boolean,
-  ): Promise<ProjectListSnapshot | null>;
+  ): Promise<number | null>;
   remove(userId: string, canWrite: () => boolean): Promise<boolean>;
 }

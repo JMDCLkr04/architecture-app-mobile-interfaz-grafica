@@ -6,28 +6,36 @@ import { projectListService } from '@/modules/projects/services/project-list.dep
 import type { QueryClient } from '@tanstack/react-query';
 import type { RefreshProjectsResult } from '@/modules/projects/services/project-list.service';
 
-function publishRefresh(
+async function publishRefresh(
   queryClient: QueryClient,
   userId: string,
   result: Exclude<RefreshProjectsResult, { status: 'stale' }>,
-): number | null {
-  const key = projectKeys.local(userId);
-  const snapshot = result.status === 'updated' ? result.snapshot : null;
+  signal: AbortSignal,
+): Promise<number | null> {
+  const filters = { queryKey: projectKeys.localLists(userId) };
 
-  // A read started by invalidation may still hold the previous snapshot.
-  void queryClient.cancelQueries({ queryKey: key, exact: true });
-  queryClient.setQueryData(key, snapshot);
+  // An in-flight local read may still contain rows from before the transaction.
+  await queryClient.cancelQueries(filters);
+  if (signal.aborted) return null;
 
-  if (result.status === 'revoked') throw result.error;
-  return snapshot?.lastSyncedAt ?? null;
+  if (result.status === 'revoked') {
+    queryClient.setQueriesData(filters, null);
+    throw result.error;
+  }
+
+  await queryClient.invalidateQueries(filters);
+  return result.lastSyncedAt;
 }
 
 export function useRefreshProjects(userId: string | null, isLocalReady: boolean) {
   const queryClient = useQueryClient();
+  const hasReadLocalList = isLocalReady || queryClient
+    .getQueriesData({ queryKey: projectKeys.localLists(userId) })
+    .some(([, snapshot]) => snapshot !== undefined);
 
   return useQuery({
     queryKey: projectKeys.refresh(userId),
-    enabled: userId !== null && isLocalReady,
+    enabled: userId !== null && hasReadLocalList,
     staleTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
@@ -37,7 +45,7 @@ export function useRefreshProjects(userId: string | null, isLocalReady: boolean)
       const result = await projectListService.refreshProjects(session, signal);
       if (result.status === 'stale' || signal.aborted) return null;
 
-      return publishRefresh(queryClient, session.userId, result);
+      return publishRefresh(queryClient, session.userId, result, signal);
     },
   });
 }
