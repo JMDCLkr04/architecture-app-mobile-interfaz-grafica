@@ -77,9 +77,9 @@ function setup(list) {
     applyChanges: async (userId, since, batch, canWrite) => {
       assert.equal(userId, session.userId);
       assert.equal(since, initialSince);
-      if (!canWrite()) return null;
+      if (!canWrite()) return false;
       snapshot = { projects: batch.projects, lastSyncedAt: 200 };
-      return snapshot.lastSyncedAt;
+      return true;
     },
     remove: async (userId, canWrite) => {
       assert.equal(userId, session.userId);
@@ -104,7 +104,7 @@ function setup(list) {
 test('publishes a confirmed empty list', async () => {
   const service = setup(async () => []);
   const result = await service.refreshProjects(session);
-  assert.deepEqual(result, { status: 'updated', lastSyncedAt: 200 });
+  assert.deepEqual(result, { status: 'updated' });
   assert.deepEqual(await service.readSnapshot(), { projects: [], lastSyncedAt: 200 });
 });
 
@@ -239,7 +239,8 @@ test('reads and caches each status separately after one download per account', a
   });
 
   assert.equal(await projectListRepository.read('user-a', 'completed'), null);
-  const lastSyncedAt = await applyProjects('user-a', [active]);
+  assert.equal(await applyProjects('user-a', [active]), true);
+  const { lastSyncedAt } = await read('user-a', 'in_progress');
   await applyProjects('user-b', [completed]);
 
   assert.deepEqual(await read('user-a', 'in_progress'), { projects: [active], lastSyncedAt });
@@ -275,7 +276,7 @@ test('SQLite rolls back an incomplete replacement and isolates accounts', async 
   assert.equal(await projectListRepository.readSyncSince('user-a'), nextSince);
 
   let checks = 0;
-  assert.equal(await applyProjects('user-a', [], () => ++checks < 3), null);
+  assert.equal(await applyProjects('user-a', [], () => ++checks < 3), false);
   assert.deepEqual((await projectListRepository.read('user-a')).projects, projects);
 
   await applyProjects('user-a', [], canWrite);
@@ -311,7 +312,7 @@ test('migrates a cached list and applies only changes while keeping inactive pro
     ['old', 0], ['p1', 0], ['p2', 1], ['p3', 1],
   ]);
   assert.deepEqual((await projectListRepository.read(userId)).projects.map(({ id }) => id), ['p3', 'p2']);
-  assert.equal(await projectListRepository.applyChanges(userId, nextSince, batchFor([]), () => true), null);
+  assert.equal(await projectListRepository.applyChanges(userId, nextSince, batchFor([]), () => true), false);
 
   const empty = batchFor([], 'delta', '2026-12-05T16:00:00.000Z');
   await projectListRepository.applyChanges(userId, afterDelta, empty, () => true);

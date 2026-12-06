@@ -33,6 +33,6 @@ export interface ProjectListRepository extends ProjectListReader {
     since: string | null,
     batch: ProjectSyncBatch,
     canWrite: () => boolean,
-  ): Promise<number | null>;
+  ): Promise<boolean>;
   remove(userId: string, canWrite: () => boolean): Promise<boolean>;
 }

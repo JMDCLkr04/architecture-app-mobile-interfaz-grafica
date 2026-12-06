@@ -6,7 +6,7 @@ import type {
 } from '@/modules/projects/interfaces/project-list.interface';
 
 export type RefreshProjectsResult =
-  | { status: 'updated'; lastSyncedAt: number }
+  | { status: 'updated' }
   | { status: 'revoked'; error: ApiError }
   | { status: 'stale' };
 
@@ -40,8 +40,8 @@ export function createRefreshProjects({ list, repository, isSameSession }: Refre
     }
 
     if (!canWrite()) return { status: 'stale' };
-    const lastSyncedAt = await repository.applyChanges(session.userId, since, batch, canWrite);
-    if (lastSyncedAt === null || !canWrite()) return { status: 'stale' };
-    return { status: 'updated', lastSyncedAt };
+    const saved = await repository.applyChanges(session.userId, since, batch, canWrite);
+    if (!saved || !canWrite()) return { status: 'stale' };
+    return { status: 'updated' };
   };
 }

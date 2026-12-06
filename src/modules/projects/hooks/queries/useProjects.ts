@@ -7,14 +7,13 @@ import type { ProjectStatus } from '@/modules/projects/interfaces/project.interf
 export function useProjects(status?: ProjectStatus) {
   const userId = useSessionStore((state) => state.userId);
   const local = useLocalProjects(projectListReader, userId, status);
-  const isLocalReady = local.data !== undefined;
-  const remote = useRefreshProjects(userId, isLocalReady);
+  const remote = useRefreshProjects(userId);
   const snapshot = local.data;
 
   function refresh() {
     if (local.isError) {
       void local.refetch();
-    } else if (isLocalReady) {
+    } else {
       void remote.refetch({ cancelRefetch: false });
     }
   }

@@ -61,9 +61,9 @@ export const projectListRepository: ProjectListRepository = {
     return readCheckpoint(await getDatabase(), userId);
   },
 
-  async applyChanges(userId, since, batch, canWrite) {
+  applyChanges(userId, since, batch, canWrite) {
     const lastSyncedAt = Date.now();
-    const written = await queueWrite(canWrite, async (db) => {
+    return queueWrite(canWrite, async (db) => {
       if (await readCheckpoint(db, userId) !== since) throw WRITE_DISCARDED;
 
       if (batch.mode === 'full') {
@@ -89,8 +89,6 @@ export const projectListRepository: ProjectListRepository = {
         userId, lastSyncedAt, batch.nextSince,
       );
     });
-
-    return written ? lastSyncedAt : null;
   },
 
   remove(userId, canWrite) {
