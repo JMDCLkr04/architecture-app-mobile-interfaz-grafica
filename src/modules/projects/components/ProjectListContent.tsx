@@ -9,8 +9,8 @@ interface ProjectListContentProps {
   isLoading: boolean;
   isRefreshing: boolean;
   isRefreshPaused: boolean;
-  error: Error | null;
-  refreshError: Error | null;
+  readError: Error | null;
+  syncError: Error | null;
   lastSyncedAt: number | null;
   refresh: () => void;
   onOpenProject: (id: string) => void;
@@ -22,20 +22,20 @@ const emptyMessages = {
 };
 
 export function ProjectListContent({
-  data, status, isLoading, isRefreshing, isRefreshPaused, error, refreshError,
+  data, status, isLoading, isRefreshing, isRefreshPaused, readError, syncError,
   lastSyncedAt, refresh, onOpenProject,
 }: ProjectListContentProps) {
   if (isLoading) return <ActivityIndicator />;
 
   if (!data) {
-    const message = error?.message ?? (isRefreshPaused
+    const message = readError?.message ?? syncError?.message ?? (isRefreshPaused
       ? 'Conéctate a internet para descargar tus proyectos por primera vez.'
       : 'Aún no se han descargado tus proyectos.');
 
     return (
       <View style={styles.notice}>
         <Text>{message}</Text>
-        {!isRefreshPaused && <Button title="Reintentar" onPress={refresh} />}
+        {(readError || !isRefreshPaused) && <Button title="Reintentar" onPress={refresh} />}
       </View>
     );
   }
@@ -50,7 +50,8 @@ export function ProjectListContent({
             <Text>Última actualización: {new Date(lastSyncedAt).toLocaleString('es-EC')}</Text>
           )}
           {isRefreshPaused && <Text>Mostrando la lista guardada. Actualización en espera de conexión.</Text>}
-          {refreshError && !isRefreshPaused && (
+          {readError && <Text>No se pudo volver a leer la lista guardada.</Text>}
+          {syncError && !isRefreshPaused && (
             <Text>No se pudo actualizar la lista. Se muestran los proyectos guardados.</Text>
           )}
         </View>

@@ -20,11 +20,11 @@ export function useProjects(status?: ProjectStatus) {
 
   return {
     data: snapshot?.projects,
-    isLoading: local.isLoading || (!snapshot && remote.isFetching),
-    isRefreshing: !!snapshot && remote.isFetching,
+    isLoading: local.isLoading || (!snapshot && !local.isError && remote.isFetching),
+    isRefreshing: !!snapshot && (local.isFetching || remote.isFetching),
     isRefreshPaused: remote.isPaused,
-    error: snapshot ? null : local.error ?? remote.error,
-    refreshError: snapshot ? remote.error ?? local.error : null,
+    readError: local.error,
+    syncError: remote.error,
     lastSyncedAt: snapshot?.lastSyncedAt ?? null,
     refresh,
   };

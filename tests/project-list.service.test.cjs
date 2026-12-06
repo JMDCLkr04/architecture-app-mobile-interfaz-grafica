@@ -9,6 +9,8 @@ const { test } = require('node:test');
 const { fileURLToPath, pathToFileURL } = require('node:url');
 const ts = require('typescript');
 const { onlineManager, QueryClient, QueryObserver } = require('@tanstack/react-query');
+const { createElement } = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
 
 const sourceRoot = path.resolve(__dirname, '../src');
 let testDatabase;
@@ -48,6 +50,16 @@ registerHooks({
         shortCircuit: true,
       };
     }
+    if (specifier === 'react-native') {
+      return {
+        url: 'data:text/javascript,' + encodeURIComponent(`
+          export const ActivityIndicator = 'progress', FlatList = 'div', Pressable = 'button';
+          export const View = 'div', Text = 'span', StyleSheet = { create: (styles) => styles };
+          export const Button = ({ title }) => title;
+        `),
+        shortCircuit: true,
+      };
+    }
     if (specifier.startsWith('@/')) {
       const filename = path.join(sourceRoot, specifier.slice(2) + '.ts');
       return nextResolve(pathToFileURL(filename).href, context);
@@ -55,10 +67,12 @@ registerHooks({
     return nextResolve(specifier, context);
   },
   load(url, context, nextLoad) {
-    if (url.startsWith('file:') && url.endsWith('.ts')) {
+    if (url.startsWith('file:') && /\.tsx?$/.test(url)) {
       const filename = fileURLToPath(url);
       const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-        compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+        compilerOptions: {
+          module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX,
+        },
         fileName: filename,
       });
       return { format: 'module', source: outputText, shortCircuit: true };
@@ -74,6 +88,7 @@ const { createRefreshProjects } = require('../src/modules/projects/services/refr
 const { createProjects } = require('../src/lib/db/migrations/001-create-projects.ts');
 const { migrateDbIfNeeded } = require('../src/lib/db/migrations/index.ts');
 const { projectListRepository } = require('../src/modules/projects/repositories/project-list.repository.ts');
+const { ProjectListContent } = require('../src/modules/projects/components/ProjectListContent.tsx');
 
 const session = { userId: 'user-a', token: 'token-a' };
 const previous = {
@@ -95,6 +110,29 @@ async function applyProjects(userId, projects, canWrite = () => true) {
   const since = await projectListRepository.readSyncSince(userId);
   return projectListRepository.applyChanges(userId, since, batchFor(projects), canWrite);
 }
+
+test('offers a local-read retry offline without offering a first-download retry', () => {
+  const props = {
+    status: 'in_progress',
+    isLoading: false,
+    isRefreshing: false,
+    isRefreshPaused: true,
+    readError: null,
+    syncError: null,
+    lastSyncedAt: null,
+    refresh() {},
+    onOpenProject() {},
+  };
+  const waitingForConnection = renderToStaticMarkup(createElement(ProjectListContent, props));
+  assert.match(waitingForConnection, /Conéctate a internet/);
+  assert.doesNotMatch(waitingForConnection, /Reintentar/);
+
+  const localError = renderToStaticMarkup(createElement(ProjectListContent, {
+    ...props, readError: new Error('No se pudieron leer los proyectos guardados.'),
+  }));
+  assert.match(localError, /No se pudieron leer los proyectos guardados/);
+  assert.match(localError, /Reintentar/);
+});
 
 function setup(list) {
   let snapshot = previous;
