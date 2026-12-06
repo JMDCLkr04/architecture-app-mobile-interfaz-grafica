@@ -1,21 +1,29 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { mutationOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 
 import { projectKeys } from '@/lib/query/keys/projects.keys';
-import { getSession } from '@/lib/session';
+import { getSession, isSameSession } from '@/lib/session';
 import { saveProject } from '@/modules/projects/services/project-api.dependencies';
+import type { QueryClient } from '@tanstack/react-query';
+import type { Session } from '@/lib/session';
 
-export const useCreateProject = () => {
-  const queryClient = useQueryClient();
+export function useCreateProject() {
+  return useMutation(projectCreationOptions(useQueryClient()));
+}
 
-  return useMutation({
+export function projectCreationOptions(queryClient: QueryClient) {
+  return mutationOptions({
     mutationFn: saveProject,
-    onMutate: () => getSession()?.userId ?? null,
-    onSuccess: (res, _payload, userId) => {
-      if (userId) {
-        void queryClient.invalidateQueries({ queryKey: projectKeys.refresh(userId), exact: true });
-      }
+    onMutate: getSession,
+    onSuccess: (res, _payload, session) => {
+      if (session && isSameSession(session)) void restartProjectRefresh(queryClient, session);
       Toast.show({ type: 'success', text1: res.message });
     },
   });
-};
+}
+
+async function restartProjectRefresh(queryClient: QueryClient, session: Session): Promise<void> {
+  const filters = { queryKey: projectKeys.refresh(session.userId), exact: true };
+  await queryClient.cancelQueries(filters);
+  if (isSameSession(session)) await queryClient.invalidateQueries(filters);
+}

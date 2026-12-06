@@ -22,6 +22,12 @@ globalThis.sessionTestSecureStore = secureStore;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === '@/modules/projects/services/project-api.dependencies') {
+      return {
+        url: 'data:text/javascript,export const saveProject = async () => ({ data: { id: "p2" }, message: "Obra creada.", status: 201 })',
+        shortCircuit: true,
+      };
+    }
     if (specifier === '@/modules/projects/services/project-list.dependencies') {
       return {
         url: 'data:text/javascript,export const refreshProjects = (...args) => globalThis.testRefreshProjects(...args)',
@@ -97,6 +103,7 @@ const { migrateDbIfNeeded } = require('../src/lib/db/migrations/index.ts');
 const { projectListRepository } = require('../src/modules/projects/repositories/project-list.repository.ts');
 const { ProjectListContent } = require('../src/modules/projects/components/ProjectListContent.tsx');
 const { projectRefreshOptions } = require('../src/modules/projects/hooks/queries/useRefreshProjects.ts');
+const { projectCreationOptions } = require('../src/modules/projects/hooks/mutations/useCreateProject.ts');
 
 const session = { userId: 'user-a', token: 'token-a' };
 const previous = {
@@ -271,6 +278,38 @@ test('reads locally offline, pauses the remote query and resumes on reconnect', 
   assert.equal((await promise).status, 'saved');
   assert.deepEqual((await service.readSnapshot()).projects, []);
   assert.equal(downloads, 1);
+});
+
+test('starts a fresh download after creating a project during the initial sync', { timeout: 3000 }, async (context) => {
+  const client = new QueryClient();
+  const first = Promise.withResolvers();
+  const releaseFirst = Promise.withResolvers();
+  const second = Promise.withResolvers();
+  let downloads = 0;
+  useSessionStore.setState(session);
+  globalThis.testRefreshProjects = async () => {
+    downloads += 1;
+    if (downloads === 1) {
+      first.resolve();
+      await releaseFirst.promise;
+      return { status: 'discarded' };
+    }
+    second.resolve();
+    return { status: 'saved' };
+  };
+  const observer = new QueryObserver(client, projectRefreshOptions(client, session.userId));
+  const unsubscribe = observer.subscribe(() => {});
+  context.after(() => {
+    releaseFirst.resolve();
+    unsubscribe();
+    client.clear();
+    useSessionStore.setState({ userId: null, token: null });
+  });
+
+  await first.promise;
+  await client.getMutationCache().build(client, projectCreationOptions(client)).execute({});
+  await second.promise;
+  assert.equal(downloads, 2);
 });
 
 test('invalidates an old local snapshot when a committed refresh is cancelled', async (context) => {
