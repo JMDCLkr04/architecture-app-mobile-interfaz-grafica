@@ -45,7 +45,7 @@ const { ApiError } = require('../src/lib/api/error.ts');
 const { projectKeys } = require('../src/lib/query/keys/projects.keys.ts');
 const { createRefreshProjects } = require('../src/modules/projects/services/refresh-projects.service.ts');
 const { createProjects } = require('../src/lib/db/migrations/001-create-projects.ts');
-const { addProjectSync } = require('../src/lib/db/migrations/002-add-project-sync.ts');
+const { migrateDbIfNeeded } = require('../src/lib/db/migrations/index.ts');
 const { projectListRepository } = require('../src/modules/projects/repositories/project-list.repository.ts');
 
 const session = { userId: 'user-a', token: 'token-a' };
@@ -205,6 +205,9 @@ function sqliteAdapter(sqlite) {
     runAsync: async (sql, ...parameters) => sqlite.prepare(sql).run(...parameters),
     getAllAsync: async (sql, ...parameters) => sqlite.prepare(sql).all(...parameters),
     getFirstAsync: async (sql, ...parameters) => sqlite.prepare(sql).get(...parameters) ?? null,
+    withTransactionAsync(write) {
+      return this.withExclusiveTransactionAsync(write);
+    },
     async withExclusiveTransactionAsync(write) {
       sqlite.exec('BEGIN IMMEDIATE');
       try {
@@ -226,8 +229,7 @@ test('reads and caches each status separately after one download per account', a
     sqlite.close();
   });
   testDatabase = sqliteAdapter(sqlite);
-  await createProjects(testDatabase);
-  await addProjectSync(testDatabase);
+  await migrateDbIfNeeded(testDatabase);
 
   const [active] = previous.projects;
   const completed = { ...active, id: 'p2', status: 'completed' };
@@ -259,8 +261,7 @@ test('SQLite rolls back an incomplete replacement and isolates accounts', async 
   const sqlite = new DatabaseSync(':memory:');
   context.after(() => sqlite.close());
   testDatabase = sqliteAdapter(sqlite);
-  await createProjects(testDatabase);
-  await addProjectSync(testDatabase);
+  await migrateDbIfNeeded(testDatabase);
   const canWrite = () => true;
   const projects = previous.projects;
 
@@ -293,11 +294,14 @@ test('migrates a cached list and applies only changes while keeping inactive pro
   const userId = 'user-a';
   sqlite.exec(`
     INSERT INTO project_list_downloads (owner_id, refreshed_at) VALUES ('user-a', 100);
-    INSERT INTO projects VALUES ('user-a', 'old', 'Legacy', 'Manta', 'in_progress', 0);
+    INSERT INTO projects VALUES ('user-a', 'old-a', 'First legacy project', 'Manta', 'in_progress', 0);
+    INSERT INTO projects VALUES ('user-a', 'old-z', 'Second legacy project', 'Manta', 'in_progress', 1);
+    PRAGMA user_version = 1;
   `);
-  await addProjectSync(testDatabase);
+  await migrateDbIfNeeded(testDatabase);
   assert.equal(await projectListRepository.readSyncSince(userId), null);
-  assert.equal((await projectListRepository.read(userId)).projects[0].id, 'old');
+  assert.deepEqual((await projectListRepository.read(userId)).projects.map(({ id }) => id), ['old-a', 'old-z']);
+  assert.ok(!sqlite.prepare('PRAGMA table_info(projects)').all().some(({ name }) => name === 'list_position'));
 
   const [project] = previous.projects;
   const untouched = { ...project, id: 'p2' };
@@ -309,7 +313,7 @@ test('migrates a cached list and applies only changes while keeping inactive pro
 
   const rows = sqlite.prepare('SELECT id, is_active FROM projects ORDER BY id').all();
   assert.deepEqual(rows.map(({ id, is_active }) => [id, is_active]), [
-    ['old', 0], ['p1', 0], ['p2', 1], ['p3', 1],
+    ['old-a', 0], ['old-z', 0], ['p1', 0], ['p2', 1], ['p3', 1],
   ]);
   assert.deepEqual((await projectListRepository.read(userId)).projects.map(({ id }) => id), ['p3', 'p2']);
   assert.equal(await projectListRepository.applyChanges(userId, nextSince, batchFor([]), () => true), false);
@@ -331,8 +335,7 @@ test('an interrupted SQLite transaction leaves the committed snapshot on disk', 
   const sqlite = new DatabaseSync(databasePath);
   sqlite.exec('PRAGMA journal_mode = WAL');
   testDatabase = sqliteAdapter(sqlite);
-  await createProjects(testDatabase);
-  await addProjectSync(testDatabase);
+  await migrateDbIfNeeded(testDatabase);
   await applyProjects('user-a', previous.projects);
   sqlite.close();
 

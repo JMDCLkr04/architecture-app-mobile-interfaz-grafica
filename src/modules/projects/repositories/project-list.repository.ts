@@ -45,7 +45,7 @@ export const projectListRepository: ProjectListRepository = {
          LEFT JOIN projects AS p
            ON p.owner_id = d.owner_id AND p.is_active = 1 AND (? IS NULL OR p.status = ?)
          WHERE d.owner_id = ?
-         ORDER BY p.created_at DESC, p.list_position ASC, p.id DESC`,
+         ORDER BY p.sort_key DESC, p.id DESC`,
         status ?? null,
         status ?? null,
         userId,
@@ -72,11 +72,11 @@ export const projectListRepository: ProjectListRepository = {
 
       for (const project of batch.projects) {
         await db.runAsync(
-          `INSERT INTO projects (owner_id, id, name, location, status, list_position, is_active, created_at)
-           VALUES (?, ?, ?, ?, ?, 0, ?, ?)
+          `INSERT INTO projects (owner_id, id, name, location, status, is_active, sort_key)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(owner_id, id) DO UPDATE SET name = excluded.name,
-             location = excluded.location, status = excluded.status, list_position = 0,
-             is_active = excluded.is_active, created_at = excluded.created_at`,
+             location = excluded.location, status = excluded.status,
+             is_active = excluded.is_active, sort_key = excluded.sort_key`,
           userId, project.id, project.name, project.location, project.status,
           Number(project.isActive), Date.parse(project.createdAt),
         );
