@@ -107,8 +107,8 @@ function batchFor(projects, mode = 'full', cutoff = nextSince) {
 }
 
 async function applyProjects(userId, projects, canWrite = () => true) {
-  const since = await projectListRepository.readSyncSince(userId);
-  return projectListRepository.applyChanges(userId, since, batchFor(projects), canWrite);
+  const checkpoint = await projectListRepository.readCheckpoint(userId);
+  return projectListRepository.applyChanges(userId, checkpoint, batchFor(projects), canWrite);
 }
 
 test('offers a local-read retry offline without offering a first-download retry', () => {
@@ -138,7 +138,7 @@ function setup(list) {
   let snapshot = previous;
   let current = true;
   const repository = {
-    readSyncSince: async () => initialSince,
+    readCheckpoint: async () => initialSince,
     applyChanges: async (userId, since, batch, canWrite) => {
       assert.equal(userId, session.userId);
       assert.equal(since, initialSince);
@@ -154,7 +154,7 @@ function setup(list) {
     },
   };
   const refreshProjects = createRefreshProjects({
-    list: async (since, signal) => batchFor(await list(since, signal)),
+    downloadChanges: async (since, signal) => batchFor(await list(since, signal)),
     repository,
     isSameSession: (candidate, signal) => current && candidate === session && !signal?.aborted,
   });
@@ -339,7 +339,7 @@ test('SQLite rolls back an incomplete replacement and isolates accounts', async 
     canWrite,
   ));
   assert.deepEqual((await projectListRepository.read('user-a')).projects, projects);
-  assert.equal(await projectListRepository.readSyncSince('user-a'), nextSince);
+  assert.equal(await projectListRepository.readCheckpoint('user-a'), nextSince);
 
   let checks = 0;
   assert.equal(await applyProjects('user-a', [], () => ++checks < 3), false);
@@ -362,7 +362,7 @@ test('logout clears the account, its checkpoint and Query cache while discarding
   const requestStarted = Promise.withResolvers();
   const response = Promise.withResolvers();
   const refresh = createRefreshProjects({
-    list: () => {
+    downloadChanges: () => {
       requestStarted.resolve();
       return response.promise;
     },
@@ -382,7 +382,7 @@ test('logout clears the account, its checkpoint and Query cache while discarding
   assert.equal(secureStore.size, 0);
   assert.equal(sessionQueryClient.getQueryData(projectKeys.local(session.userId)), undefined);
   assert.equal(await projectListRepository.read('user-a'), null);
-  assert.equal(await projectListRepository.readSyncSince('user-a'), null);
+  assert.equal(await projectListRepository.readCheckpoint('user-a'), null);
   assert.deepEqual((await projectListRepository.read('user-b')).projects, previous.projects);
 });
 
@@ -400,7 +400,7 @@ test('migrates a cached list and applies only changes while keeping inactive pro
     PRAGMA user_version = 1;
   `);
   await migrateDbIfNeeded(testDatabase);
-  assert.equal(await projectListRepository.readSyncSince(userId), null);
+  assert.equal(await projectListRepository.readCheckpoint(userId), null);
   assert.deepEqual((await projectListRepository.read(userId)).projects.map(({ id }) => id), ['old-a', 'old-z']);
   assert.ok(!sqlite.prepare('PRAGMA table_info(projects)').all().some(({ name }) => name === 'list_position'));
 
@@ -422,7 +422,7 @@ test('migrates a cached list and applies only changes while keeping inactive pro
   const empty = batchFor([], 'delta', '2026-12-05T16:00:00.000Z');
   await projectListRepository.applyChanges(userId, afterDelta, empty, () => true);
   assert.equal((await projectListRepository.read(userId)).projects.length, 2);
-  assert.equal(await projectListRepository.readSyncSince(userId), empty.nextSince);
+  assert.equal(await projectListRepository.readCheckpoint(userId), empty.nextSince);
 });
 
 test('an interrupted SQLite transaction leaves the committed snapshot on disk', async (context) => {

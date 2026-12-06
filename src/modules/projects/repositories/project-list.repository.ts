@@ -1,7 +1,7 @@
 import { getDatabase } from '@/lib/db';
 import { DISCARD_PROJECT_WRITE, queueProjectWrite, removeSavedProjects } from '@/lib/db/project-list-writes.repository';
 import { mapProjectListRows } from '@/modules/projects/utils/project-list.mapper';
-import type { ProjectListRepository } from '@/modules/projects/interfaces/project-list.interface';
+import type { ProjectListRepository, ProjectSyncBatch } from '@/modules/projects/interfaces/project-list.interface';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 export const projectListRepository: ProjectListRepository = {
@@ -26,46 +26,62 @@ export const projectListRepository: ProjectListRepository = {
     }
   },
 
-  async readSyncSince(userId) {
-    return readCheckpoint(await getDatabase(), userId);
+  async readCheckpoint(userId) {
+    return readStoredCheckpoint(await getDatabase(), userId);
   },
 
-  applyChanges(userId, since, batch, canWrite) {
+  applyChanges(userId, checkpoint, batch, canWrite) {
     const lastSyncedAt = Date.now();
     return queueProjectWrite(canWrite, async (db) => {
-      if (await readCheckpoint(db, userId) !== since) throw DISCARD_PROJECT_WRITE;
+      if (await readStoredCheckpoint(db, userId) !== checkpoint) throw DISCARD_PROJECT_WRITE;
 
       if (batch.mode === 'full') {
         await db.runAsync('UPDATE projects SET is_active = 0 WHERE owner_id = ? AND is_active = 1', userId);
       }
 
-      for (const project of batch.projects) {
-        await db.runAsync(
-          `INSERT INTO projects (owner_id, id, name, location, status, is_active, sort_key)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT(owner_id, id) DO UPDATE SET name = excluded.name,
-             location = excluded.location, status = excluded.status,
-             is_active = excluded.is_active, sort_key = excluded.sort_key`,
-          userId, project.id, project.name, project.location, project.status,
-          Number(project.isActive), Date.parse(project.createdAt),
-        );
-      }
-
-      await db.runAsync(
-        `INSERT INTO project_list_downloads (owner_id, refreshed_at, sync_since) VALUES (?, ?, ?)
-         ON CONFLICT(owner_id) DO UPDATE SET refreshed_at = excluded.refreshed_at,
-           sync_since = excluded.sync_since`,
-        userId, lastSyncedAt, batch.nextSince,
-      );
+      await upsertProjects(db, userId, batch.projects);
+      await saveCheckpoint(db, userId, batch.nextSince, lastSyncedAt);
     });
   },
 
   remove: removeSavedProjects,
 };
 
-async function readCheckpoint(db: SQLiteDatabase, userId: string): Promise<string | null> {
+async function readStoredCheckpoint(db: SQLiteDatabase, userId: string): Promise<string | null> {
   const download = await db.getFirstAsync<{ sync_since: string | null }>(
     'SELECT sync_since FROM project_list_downloads WHERE owner_id = ?', userId,
   );
   return download?.sync_since ?? null;
+}
+
+async function upsertProjects(
+  db: SQLiteDatabase,
+  userId: string,
+  projects: ProjectSyncBatch['projects'],
+): Promise<void> {
+  for (const project of projects) {
+    await db.runAsync(
+      `INSERT INTO projects (owner_id, id, name, location, status, is_active, sort_key)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(owner_id, id) DO UPDATE SET name = excluded.name,
+         location = excluded.location, status = excluded.status,
+         is_active = excluded.is_active, sort_key = excluded.sort_key`,
+      userId, project.id, project.name, project.location, project.status,
+      Number(project.isActive), Date.parse(project.createdAt),
+    );
+  }
+}
+
+async function saveCheckpoint(
+  db: SQLiteDatabase,
+  userId: string,
+  checkpoint: string,
+  lastSyncedAt: number,
+): Promise<void> {
+  await db.runAsync(
+    `INSERT INTO project_list_downloads (owner_id, refreshed_at, sync_since) VALUES (?, ?, ?)
+     ON CONFLICT(owner_id) DO UPDATE SET refreshed_at = excluded.refreshed_at,
+       sync_since = excluded.sync_since`,
+    userId, lastSyncedAt, checkpoint,
+  );
 }

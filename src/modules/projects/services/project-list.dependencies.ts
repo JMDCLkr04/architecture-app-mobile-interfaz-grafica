@@ -7,7 +7,7 @@ import type { ProjectListReader } from '@/modules/projects/interfaces/project-li
 export const projectListReader: ProjectListReader = projectListRepository;
 
 export const refreshProjects = createRefreshProjects({
-  list: getProjectsAction,
+  downloadChanges: getProjectsAction,
   repository: projectListRepository,
   isSameSession,
 });

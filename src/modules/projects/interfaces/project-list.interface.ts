@@ -16,10 +16,10 @@ export interface ProjectListReader {
 }
 
 export interface ProjectListRepository extends ProjectListReader {
-  readSyncSince(userId: string): Promise<string | null>;
+  readCheckpoint(userId: string): Promise<string | null>;
   applyChanges(
     userId: string,
-    since: string | null,
+    checkpoint: string | null,
     batch: ProjectSyncBatch,
     canWrite: () => boolean,
   ): Promise<boolean>;
