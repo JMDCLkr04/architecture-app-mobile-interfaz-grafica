@@ -1,39 +1,8 @@
 import { getDatabase } from '@/lib/db';
+import { DISCARD_PROJECT_WRITE, queueProjectWrite, removeSavedProjects } from '@/lib/db/project-list-writes.repository';
 import { mapProjectListRows } from '@/modules/projects/utils/project-list.mapper';
 import type { ProjectListRepository } from '@/modules/projects/interfaces/project-list.interface';
 import type { SQLiteDatabase } from 'expo-sqlite';
-
-const WRITE_DISCARDED = Symbol('write discarded');
-let pendingWrite = Promise.resolve();
-
-async function runWrite(
-  canWrite: () => boolean,
-  operation: (db: SQLiteDatabase) => Promise<void>,
-): Promise<boolean> {
-  try {
-    const db = await getDatabase();
-    if (!canWrite()) return false;
-
-    await db.withExclusiveTransactionAsync(async (transaction) => {
-      if (!canWrite()) throw WRITE_DISCARDED;
-      await operation(transaction);
-      if (!canWrite()) throw WRITE_DISCARDED;
-    });
-    return true;
-  } catch (error) {
-    if (error === WRITE_DISCARDED) return false;
-    throw new Error('No se pudo actualizar la lista guardada.', { cause: error });
-  }
-}
-
-function queueWrite(
-  canWrite: () => boolean,
-  operation: (db: SQLiteDatabase) => Promise<void>,
-): Promise<boolean> {
-  const write = pendingWrite.then(() => runWrite(canWrite, operation));
-  pendingWrite = write.then(() => undefined, () => undefined);
-  return write;
-}
 
 export const projectListRepository: ProjectListRepository = {
   async read(userId, status) {
@@ -63,8 +32,8 @@ export const projectListRepository: ProjectListRepository = {
 
   applyChanges(userId, since, batch, canWrite) {
     const lastSyncedAt = Date.now();
-    return queueWrite(canWrite, async (db) => {
-      if (await readCheckpoint(db, userId) !== since) throw WRITE_DISCARDED;
+    return queueProjectWrite(canWrite, async (db) => {
+      if (await readCheckpoint(db, userId) !== since) throw DISCARD_PROJECT_WRITE;
 
       if (batch.mode === 'full') {
         await db.runAsync('UPDATE projects SET is_active = 0 WHERE owner_id = ? AND is_active = 1', userId);
@@ -91,12 +60,7 @@ export const projectListRepository: ProjectListRepository = {
     });
   },
 
-  remove(userId, canWrite) {
-    return queueWrite(canWrite, async (db) => {
-      await db.runAsync('DELETE FROM projects WHERE owner_id = ?', userId);
-      await db.runAsync('DELETE FROM project_list_downloads WHERE owner_id = ?', userId);
-    });
-  },
+  remove: removeSavedProjects,
 };
 
 async function readCheckpoint(db: SQLiteDatabase, userId: string): Promise<string | null> {

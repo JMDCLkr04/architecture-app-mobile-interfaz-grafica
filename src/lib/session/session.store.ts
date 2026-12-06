@@ -1,6 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
+import Toast from 'react-native-toast-message';
 import { create } from 'zustand';
 
+import { removeSavedProjects } from '@/lib/db/project-list-writes.repository';
 import { queryClient } from '@/lib/queryClient';
 
 export interface Session {
@@ -18,6 +20,7 @@ interface SessionState {
 }
 
 const SESSION_KEY = 'session';
+let pendingLogout: Promise<void> | undefined;
 
 function readSession(value: string | null): Session | null {
   if (!value) return null;
@@ -40,20 +43,37 @@ function readSession(value: string | null): Session | null {
   return null;
 }
 
-export const useSessionStore = create<SessionState>((set) => ({
+export const useSessionStore = create<SessionState>((set, get) => ({
   token: null,
   userId: null,
   isHydrated: false,
 
   setSession: async (session) => {
+    if (pendingLogout) await pendingLogout;
     await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
     set(session);
   },
 
-  logout: async () => {
-    await SecureStore.deleteItemAsync(SESSION_KEY);
-    set({ token: null, userId: null });
-    queryClient.clear();
+  logout: () => {
+    if (pendingLogout) return pendingLogout;
+    const { userId } = get();
+    if (!userId) return Promise.resolve();
+
+    pendingLogout = SecureStore.deleteItemAsync(SESSION_KEY)
+      .then(async () => {
+        set({ token: null, userId: null });
+        queryClient.clear();
+        await removeSavedProjects(userId);
+      })
+      .catch(() => {
+        const message = get().token
+          ? 'No se pudo cerrar la sesión.'
+          : 'Cerraste sesión, pero no se pudieron borrar los proyectos guardados.';
+        Toast.show({ type: 'error', text1: message });
+      })
+      .finally(() => { pendingLogout = undefined; });
+
+    return pendingLogout;
   },
 
   hydrate: async () => {

@@ -13,12 +13,38 @@ const { onlineManager, QueryClient, QueryObserver } = require('@tanstack/react-q
 const sourceRoot = path.resolve(__dirname, '../src');
 let testDatabase;
 globalThis.getProjectListTestDatabase = async () => testDatabase;
+const sessionQueryClient = new QueryClient();
+globalThis.sessionTestQueryClient = sessionQueryClient;
+const secureStore = new Map();
+globalThis.sessionTestSecureStore = secureStore;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === '@/lib/db') {
       return {
         url: 'data:text/javascript,export const getDatabase = globalThis.getProjectListTestDatabase',
+        shortCircuit: true,
+      };
+    }
+    if (specifier === '@/lib/queryClient') {
+      return {
+        url: 'data:text/javascript,export const queryClient = globalThis.sessionTestQueryClient',
+        shortCircuit: true,
+      };
+    }
+    if (specifier === 'expo-secure-store') {
+      return {
+        url: 'data:text/javascript,' + encodeURIComponent(`
+          const values = globalThis.sessionTestSecureStore;
+          export const setItemAsync = async (key, value) => values.set(key, value);
+          export const deleteItemAsync = async (key) => values.delete(key);
+        `),
+        shortCircuit: true,
+      };
+    }
+    if (specifier === 'react-native-toast-message') {
+      return {
+        url: 'data:text/javascript,export default { show: () => {} }',
         shortCircuit: true,
       };
     }
@@ -43,6 +69,7 @@ registerHooks({
 
 const { ApiError } = require('../src/lib/api/error.ts');
 const { projectKeys } = require('../src/lib/query/keys/projects.keys.ts');
+const { getSession, isSameSession, useSessionStore } = require('../src/lib/session/index.ts');
 const { createRefreshProjects } = require('../src/modules/projects/services/refresh-projects.service.ts');
 const { createProjects } = require('../src/lib/db/migrations/001-create-projects.ts');
 const { migrateDbIfNeeded } = require('../src/lib/db/migrations/index.ts');
@@ -283,6 +310,42 @@ test('SQLite rolls back an incomplete replacement and isolates accounts', async 
   await applyProjects('user-a', [], canWrite);
   assert.deepEqual((await projectListRepository.read('user-a')).projects, []);
   assert.deepEqual((await projectListRepository.read('user-b')).projects, projects);
+});
+
+test('logout clears the account, its checkpoint and Query cache while discarding an in-flight refresh', async (context) => {
+  const sqlite = new DatabaseSync(':memory:');
+  context.after(() => sqlite.close());
+  testDatabase = sqliteAdapter(sqlite);
+  await migrateDbIfNeeded(testDatabase);
+  await applyProjects('user-a', previous.projects);
+  await applyProjects('user-b', previous.projects);
+  await useSessionStore.getState().setSession(session);
+  sessionQueryClient.setQueryData(projectKeys.local(session.userId), previous);
+  const requestStarted = Promise.withResolvers();
+  const response = Promise.withResolvers();
+  const refresh = createRefreshProjects({
+    list: () => {
+      requestStarted.resolve();
+      return response.promise;
+    },
+    repository: projectListRepository,
+    isSameSession,
+  });
+  const syncing = refresh(session);
+  await requestStarted.promise;
+
+  const logout = useSessionStore.getState().logout();
+  assert.equal(useSessionStore.getState().logout(), logout);
+  await logout;
+  response.resolve(batchFor(previous.projects));
+
+  assert.deepEqual(await syncing, { status: 'stale' });
+  assert.equal(getSession(), null);
+  assert.equal(secureStore.size, 0);
+  assert.equal(sessionQueryClient.getQueryData(projectKeys.local(session.userId)), undefined);
+  assert.equal(await projectListRepository.read('user-a'), null);
+  assert.equal(await projectListRepository.readSyncSince('user-a'), null);
+  assert.deepEqual((await projectListRepository.read('user-b')).projects, previous.projects);
 });
 
 test('migrates a cached list and applies only changes while keeping inactive project rows', async (context) => {
