@@ -11,7 +11,7 @@ export const useDeleteBudget = (projectId: string) => {
     return useMutation<ApiResponse<null>, ApiError, void>({
         mutationFn: () => deleteBudgetAction(projectId),
         onSuccess: (res) => {
-            queryClient.invalidateQueries({ queryKey: projectKeys.all });
+            void queryClient.invalidateQueries({ queryKey: projectKeys.detail(projectId), exact: true });
             Toast.show({type: 'success', text1: res.message})
         }
     });

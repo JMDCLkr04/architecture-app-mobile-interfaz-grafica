@@ -13,7 +13,7 @@ export const useCreateBudget = (projectId: string) => {
   return useMutation<ApiResponse<null>, ApiError, BudgetPreview>({
     mutationFn: (preview) => createBudgetAction(projectId, toCreateBudgetPayload(preview)),
     onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: projectKeys.all });
+      void queryClient.invalidateQueries({ queryKey: projectKeys.detail(projectId), exact: true });
       Toast.show({ type: 'success', text1: res.message });
     },
   });
