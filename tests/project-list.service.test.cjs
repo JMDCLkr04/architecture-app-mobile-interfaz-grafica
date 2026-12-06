@@ -460,7 +460,7 @@ test('SQLite rolls back an incomplete replacement and isolates accounts', async 
   assert.deepEqual((await projectListRepository.read('user-b')).projects, projects);
 });
 
-test('rejects an invalid stored checkpoint before downloading and preserves the snapshot', async (context) => {
+test('recovers an invalid checkpoint with a full download and preserves the snapshot until it succeeds', async (context) => {
   const sqlite = new DatabaseSync(':memory:');
   context.after(() => sqlite.close());
   testDatabase = sqliteAdapter(sqlite);
@@ -468,14 +468,26 @@ test('rejects an invalid stored checkpoint before downloading and preserves the 
   await applyProjects(session.userId, previous.projects);
   sqlite.prepare('UPDATE project_list_downloads SET sync_since = ? WHERE owner_id = ?')
     .run('invalid', session.userId);
+  const updatedProject = { ...previous.projects[0], name: 'Obra actualizada' };
+  const networkError = new ApiError('No se pudo conectar.');
+  let isOnline = false;
   const refresh = createRefreshProjects({
-    downloadChanges: async () => assert.fail('The invalid checkpoint reached HTTP'),
+    downloadChanges: async (checkpoint) => {
+      assert.equal(checkpoint, null);
+      if (!isOnline) throw networkError;
+      return batchFor([updatedProject]);
+    },
     repository: projectListRepository,
     isSameSession: () => true,
   });
 
-  await assert.rejects(refresh(session), /La marca de sincronización guardada no es válida/);
+  await assert.rejects(refresh(session), (error) => error === networkError);
   assert.deepEqual((await projectListRepository.read(session.userId)).projects, previous.projects);
+
+  isOnline = true;
+  assert.deepEqual(await refresh(session), { status: 'saved' });
+  assert.deepEqual((await projectListRepository.read(session.userId)).projects, [updatedProject]);
+  assert.equal(await projectListRepository.readCheckpoint(session.userId), nextSince);
 });
 
 test('logout clears the account, its checkpoint and Query cache while discarding an in-flight refresh', async (context) => {

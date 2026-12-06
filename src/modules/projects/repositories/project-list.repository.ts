@@ -55,8 +55,8 @@ async function readStoredCheckpoint(db: SQLiteDatabase, userId: string): Promise
     'SELECT sync_since FROM project_list_downloads WHERE owner_id = ?', userId,
   );
   const parsed = storedCheckpointSchema.safeParse(download === null ? null : download.sync_since);
-  if (!parsed.success) throw new Error('La marca de sincronización guardada no es válida.');
-  return parsed.data;
+  // A full download can recover a bad checkpoint without discarding the saved list first.
+  return parsed.success ? parsed.data : null;
 }
 
 async function upsertProjects(
