@@ -19,6 +19,14 @@ const sessionQueryClient = new QueryClient();
 globalThis.sessionTestQueryClient = sessionQueryClient;
 const secureStore = new Map();
 globalThis.sessionTestSecureStore = secureStore;
+let emitAppState;
+globalThis.projectTestAppState = {
+  currentState: 'active',
+  addEventListener(_event, listener) {
+    emitAppState = listener;
+    return { remove() { emitAppState = undefined; } };
+  },
+};
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -68,6 +76,7 @@ registerHooks({
           export const ActivityIndicator = 'progress', FlatList = 'div', Pressable = 'button';
           export const View = 'div', Text = 'span', StyleSheet = { create: (styles) => styles };
           export const Button = ({ title }) => title;
+          export const AppState = globalThis.projectTestAppState, Platform = { OS: 'android' };
         `),
         shortCircuit: true,
       };
@@ -104,6 +113,7 @@ const { projectListRepository } = require('../src/modules/projects/repositories/
 const { ProjectListContent } = require('../src/modules/projects/components/ProjectListContent.tsx');
 const { projectRefreshOptions } = require('../src/modules/projects/hooks/queries/useRefreshProjects.ts');
 const { projectCreationOptions } = require('../src/modules/projects/hooks/mutations/useCreateProject.ts');
+const { initializeQueryFocus } = require('../src/lib/query/focus.ts');
 
 const session = { userId: 'user-a', token: 'token-a' };
 const previous = {
@@ -278,6 +288,42 @@ test('reads locally offline, pauses the remote query and resumes on reconnect', 
   assert.equal((await promise).status, 'saved');
   assert.deepEqual((await service.readSnapshot()).projects, []);
   assert.equal(downloads, 1);
+});
+
+test('refreshes the list when the app returns to the foreground on the same connection', { timeout: 3000 }, async (context) => {
+  const { focusManager, QueryClient, QueryObserver } = await import('@tanstack/react-query');
+  const client = new QueryClient();
+  const initial = Promise.withResolvers();
+  const resumed = Promise.withResolvers();
+  let downloads = 0;
+  useSessionStore.setState(session);
+  globalThis.testRefreshProjects = async () => {
+    downloads += 1;
+    return { status: 'saved' };
+  };
+  initializeQueryFocus();
+  client.mount();
+  const observer = new QueryObserver(client, projectRefreshOptions(client, session.userId));
+  const unsubscribe = observer.subscribe((result) => {
+    if (!result.isSuccess || result.isFetching) return;
+    if (downloads === 1) initial.resolve();
+    if (downloads === 2) resumed.resolve();
+  });
+  context.after(() => {
+    unsubscribe();
+    client.clear();
+    client.unmount();
+    focusManager.setEventListener(() => undefined);
+    focusManager.setFocused(undefined);
+    useSessionStore.setState({ userId: null, token: null });
+  });
+
+  await initial.promise;
+  emitAppState('background');
+  assert.equal(downloads, 1);
+  emitAppState('active');
+  await resumed.promise;
+  assert.equal(downloads, 2);
 });
 
 test('starts a fresh download after creating a project during the initial sync', { timeout: 3000 }, async (context) => {

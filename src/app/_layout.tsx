@@ -1,5 +1,6 @@
 import { queryClient } from "@/lib/queryClient";
 import { useSessionStore } from "@/lib/session";
+import { initializeQueryFocus } from "@/lib/query/focus";
 import { initializeQueryNetwork } from "@/lib/query/online";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
@@ -7,6 +8,7 @@ import { useEffect } from "react";
 import Toast from 'react-native-toast-message';
 
 initializeQueryNetwork();
+initializeQueryFocus();
 
 export default function RootLayout() {
   const token = useSessionStore((s) => s.token);
