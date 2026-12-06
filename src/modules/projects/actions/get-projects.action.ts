@@ -6,14 +6,14 @@ import { projectListItemSchema } from '@/modules/projects/interfaces/project-lis
 import type { ProjectSyncBatch } from '@/modules/projects/interfaces/project-list.interface';
 
 const projectListResponseSchema = z.object({
-  data: z.array(projectListItemSchema.extend({
-    isActive: z.boolean(),
-    createdAt: z.iso.datetime(),
-  })),
-});
-const syncHeadersSchema = z.object({
-  nextSince: z.iso.datetime({ precision: 3 }),
-  mode: z.enum(['full', 'delta']),
+  data: z.object({
+    projects: z.array(projectListItemSchema.extend({
+      isActive: z.boolean(),
+      createdAt: z.iso.datetime(),
+    })),
+    nextSince: z.iso.datetime({ precision: 3 }),
+    mode: z.enum(['full', 'delta']),
+  }),
 });
 
 export async function getProjectsAction(since: string | null, signal?: AbortSignal): Promise<ProjectSyncBatch> {
@@ -22,17 +22,9 @@ export async function getProjectsAction(since: string | null, signal?: AbortSign
     signal,
   });
   const parsed = projectListResponseSchema.safeParse(response.data);
-  const sync = syncHeadersSchema.safeParse({
-    nextSince: response.headers['x-projects-sync-until'],
-    mode: response.headers['x-projects-sync-mode'],
-  });
-
-  if (!parsed.success || !sync.success) {
+  if (!parsed.success) {
     throw new ApiError('El servidor devolvió una lista de proyectos inválida.');
   }
 
-  return {
-    projects: parsed.data.data,
-    ...sync.data,
-  };
+  return parsed.data.data;
 }
