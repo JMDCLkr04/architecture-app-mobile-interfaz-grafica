@@ -7,7 +7,7 @@ import type {
 
 export type RefreshProjectsResult =
   | { status: 'saved' }
-  | { status: 'revoked'; error: ApiError; cleanupError?: unknown }
+  | { status: 'revoked'; error: ApiError }
   | { status: 'discarded' };
 
 interface RefreshProjectsDependencies {
@@ -54,10 +54,18 @@ async function handleDownloadError(
   if (!canWrite()) return { status: 'discarded' };
   if (!(error instanceof ApiError) || error.status !== 403) throw error;
 
+  let cleanupError: unknown;
   try {
-    await repository.remove(userId, canWrite);
-  } catch (cleanupError) {
-    return { status: 'revoked', error, cleanupError };
+    if (await repository.remove(userId, canWrite)) return { status: 'revoked', error };
+  } catch (cause) {
+    cleanupError = cause;
   }
-  return { status: 'revoked', error };
+  return {
+    status: 'revoked',
+    error: new ApiError(
+      'Se retiró el acceso a la lista. No se pudo borrar la copia local.',
+      error.status,
+      { cause: cleanupError },
+    ),
+  };
 }

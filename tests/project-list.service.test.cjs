@@ -414,7 +414,11 @@ test('clears cached projects on forbidden even if local cleanup fails', async (c
   });
   const { queryFn } = projectRefreshOptions(client, session.userId);
   const args = { signal: new AbortController().signal };
-  assert.deepEqual(await queryFn(args), { status: 'revoked', error, cleanupError });
+  const revoked = await queryFn(args);
+  assert.equal(revoked.status, 'revoked');
+  assert.equal(revoked.error.status, 403);
+  assert.equal(revoked.error.cause, cleanupError);
+  assert.match(revoked.error.message, /No se pudo borrar la copia local/);
   assert.equal(client.getQueryData(key), null);
   await queryFn(args);
   assert.deepEqual(checkpoints, [initialSince, null]);
