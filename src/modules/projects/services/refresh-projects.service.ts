@@ -1,8 +1,8 @@
 import { ApiError } from '@/lib/api/error';
 import type { Session } from '@/lib/session';
 import type {
-  ProjectListItem,
   ProjectListRepository,
+  ProjectSyncBatch,
 } from '@/modules/projects/interfaces/project-list.interface';
 
 export type RefreshProjectsResult =
@@ -11,8 +11,8 @@ export type RefreshProjectsResult =
   | { status: 'stale' };
 
 interface RefreshProjectsDependencies {
-  list: (signal?: AbortSignal) => Promise<ProjectListItem[]>;
-  repository: Pick<ProjectListRepository, 'replace' | 'remove'>;
+  list: (since: string | null, signal?: AbortSignal) => Promise<ProjectSyncBatch>;
+  repository: Pick<ProjectListRepository, 'readSyncSince' | 'applyChanges' | 'remove'>;
   isSameSession: (session: Session, signal?: AbortSignal) => boolean;
 }
 
@@ -24,9 +24,12 @@ export function createRefreshProjects({ list, repository, isSameSession }: Refre
     const canWrite = () => isSameSession(session, signal);
     if (!canWrite()) return { status: 'stale' };
 
-    let projects: ProjectListItem[];
+    const since = await repository.readSyncSince(session.userId);
+    if (!canWrite()) return { status: 'stale' };
+
+    let batch: ProjectSyncBatch;
     try {
-      projects = await list(signal);
+      batch = await list(since, signal);
     } catch (error) {
       if (!canWrite()) return { status: 'stale' };
       if (!(error instanceof ApiError) || error.status !== 403) throw error;
@@ -37,7 +40,7 @@ export function createRefreshProjects({ list, repository, isSameSession }: Refre
     }
 
     if (!canWrite()) return { status: 'stale' };
-    const lastSyncedAt = await repository.replace(session.userId, projects, canWrite);
+    const lastSyncedAt = await repository.applyChanges(session.userId, since, batch, canWrite);
     if (lastSyncedAt === null || !canWrite()) return { status: 'stale' };
     return { status: 'updated', lastSyncedAt };
   };

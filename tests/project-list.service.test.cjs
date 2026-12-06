@@ -45,6 +45,7 @@ const { ApiError } = require('../src/lib/api/error.ts');
 const { projectKeys } = require('../src/lib/query/keys/projects.keys.ts');
 const { createRefreshProjects } = require('../src/modules/projects/services/refresh-projects.service.ts');
 const { createProjects } = require('../src/lib/db/migrations/001-create-projects.ts');
+const { addProjectSync } = require('../src/lib/db/migrations/002-add-project-sync.ts');
 const { projectListRepository } = require('../src/modules/projects/repositories/project-list.repository.ts');
 
 const session = { userId: 'user-a', token: 'token-a' };
@@ -52,15 +53,32 @@ const previous = {
   projects: [{ id: 'p1', name: 'Obra', location: 'Manta', status: 'in_progress' }],
   lastSyncedAt: 100,
 };
+const initialSince = '2026-12-05T13:00:00.000Z';
+const nextSince = '2026-12-05T14:00:00.000Z';
+
+function batchFor(projects, mode = 'full', cutoff = nextSince) {
+  return {
+    mode,
+    nextSince: cutoff,
+    projects: projects.map((project) => ({ isActive: true, createdAt: initialSince, ...project })),
+  };
+}
+
+async function applyProjects(userId, projects, canWrite = () => true) {
+  const since = await projectListRepository.readSyncSince(userId);
+  return projectListRepository.applyChanges(userId, since, batchFor(projects), canWrite);
+}
 
 function setup(list) {
   let snapshot = previous;
   let current = true;
   const repository = {
-    replace: async (userId, projects, canWrite) => {
+    readSyncSince: async () => initialSince,
+    applyChanges: async (userId, since, batch, canWrite) => {
       assert.equal(userId, session.userId);
+      assert.equal(since, initialSince);
       if (!canWrite()) return null;
-      snapshot = { projects, lastSyncedAt: 200 };
+      snapshot = { projects: batch.projects, lastSyncedAt: 200 };
       return snapshot.lastSyncedAt;
     },
     remove: async (userId, canWrite) => {
@@ -71,7 +89,7 @@ function setup(list) {
     },
   };
   const refreshProjects = createRefreshProjects({
-    list,
+    list: async (since, signal) => batchFor(await list(since, signal)),
     repository,
     isSameSession: (candidate, signal) => current && candidate === session && !signal?.aborted,
   });
@@ -108,9 +126,14 @@ test('removes the snapshot when the collection returns a confirmed 403', async (
 
 test('ignores a response after changing sessions', async () => {
   const { promise, resolve } = Promise.withResolvers();
-  const service = setup(() => promise);
+  const request = Promise.withResolvers();
+  const service = setup(() => {
+    request.resolve();
+    return promise;
+  });
   const refresh = service.refreshProjects(session);
 
+  await request.promise;
   service.changeSession();
   resolve([]);
 
@@ -120,10 +143,15 @@ test('ignores a response after changing sessions', async () => {
 
 test('ignores a late 403 after cancellation', async () => {
   const { promise, reject } = Promise.withResolvers();
-  const service = setup(() => promise);
+  const request = Promise.withResolvers();
+  const service = setup(() => {
+    request.resolve();
+    return promise;
+  });
   const controller = new AbortController();
   const refresh = service.refreshProjects(session, controller.signal);
 
+  await request.promise;
   controller.abort();
   reject(new ApiError('Acceso denegado.', 403));
 
@@ -176,6 +204,7 @@ function sqliteAdapter(sqlite) {
     execAsync: async (sql) => sqlite.exec(sql),
     runAsync: async (sql, ...parameters) => sqlite.prepare(sql).run(...parameters),
     getAllAsync: async (sql, ...parameters) => sqlite.prepare(sql).all(...parameters),
+    getFirstAsync: async (sql, ...parameters) => sqlite.prepare(sql).get(...parameters) ?? null,
     async withExclusiveTransactionAsync(write) {
       sqlite.exec('BEGIN IMMEDIATE');
       try {
@@ -198,6 +227,7 @@ test('reads and caches each status separately after one download per account', a
   });
   testDatabase = sqliteAdapter(sqlite);
   await createProjects(testDatabase);
+  await addProjectSync(testDatabase);
 
   const [active] = previous.projects;
   const completed = { ...active, id: 'p2', status: 'completed' };
@@ -209,14 +239,14 @@ test('reads and caches each status separately after one download per account', a
   });
 
   assert.equal(await projectListRepository.read('user-a', 'completed'), null);
-  const lastSyncedAt = await projectListRepository.replace('user-a', [active], () => true);
-  await projectListRepository.replace('user-b', [completed], () => true);
+  const lastSyncedAt = await applyProjects('user-a', [active]);
+  await applyProjects('user-b', [completed]);
 
   assert.deepEqual(await read('user-a', 'in_progress'), { projects: [active], lastSyncedAt });
   assert.deepEqual(await read('user-a', 'completed'), { projects: [], lastSyncedAt });
   assert.deepEqual((await read('user-b', 'completed')).projects, [completed]);
 
-  await projectListRepository.replace('user-a', [completed], () => true);
+  await applyProjects('user-a', [completed]);
   await client.invalidateQueries({ queryKey: projectKeys.localLists('user-a') });
 
   assert.deepEqual((await read('user-a', 'in_progress')).projects, []);
@@ -229,22 +259,64 @@ test('SQLite rolls back an incomplete replacement and isolates accounts', async 
   context.after(() => sqlite.close());
   testDatabase = sqliteAdapter(sqlite);
   await createProjects(testDatabase);
+  await addProjectSync(testDatabase);
   const canWrite = () => true;
   const projects = previous.projects;
 
   assert.equal(await projectListRepository.read('user-a'), null);
-  await projectListRepository.replace('user-a', projects, canWrite);
-  await projectListRepository.replace('user-b', projects, canWrite);
-  await assert.rejects(projectListRepository.replace('user-a', [...projects, ...projects], canWrite));
+  await applyProjects('user-a', projects, canWrite);
+  await applyProjects('user-b', projects, canWrite);
+  await assert.rejects(projectListRepository.applyChanges(
+    'user-a', nextSince,
+    batchFor([{ ...projects[0], name: 'Changed' }, { ...projects[0], status: 'invalid' }], 'delta', '2026-12-05T15:00:00.000Z'),
+    canWrite,
+  ));
   assert.deepEqual((await projectListRepository.read('user-a')).projects, projects);
+  assert.equal(await projectListRepository.readSyncSince('user-a'), nextSince);
 
   let checks = 0;
-  assert.equal(await projectListRepository.replace('user-a', [], () => ++checks < 3), null);
+  assert.equal(await applyProjects('user-a', [], () => ++checks < 3), null);
   assert.deepEqual((await projectListRepository.read('user-a')).projects, projects);
 
-  await projectListRepository.replace('user-a', [], canWrite);
+  await applyProjects('user-a', [], canWrite);
   assert.deepEqual((await projectListRepository.read('user-a')).projects, []);
   assert.deepEqual((await projectListRepository.read('user-b')).projects, projects);
+});
+
+test('migrates a cached list and applies only changes while keeping inactive project rows', async (context) => {
+  const sqlite = new DatabaseSync(':memory:');
+  context.after(() => sqlite.close());
+  testDatabase = sqliteAdapter(sqlite);
+  await createProjects(testDatabase);
+
+  const userId = 'user-a';
+  sqlite.exec(`
+    INSERT INTO project_list_downloads (owner_id, refreshed_at) VALUES ('user-a', 100);
+    INSERT INTO projects VALUES ('user-a', 'old', 'Legacy', 'Manta', 'in_progress', 0);
+  `);
+  await addProjectSync(testDatabase);
+  assert.equal(await projectListRepository.readSyncSince(userId), null);
+  assert.equal((await projectListRepository.read(userId)).projects[0].id, 'old');
+
+  const [project] = previous.projects;
+  const untouched = { ...project, id: 'p2' };
+  await applyProjects(userId, [project, untouched]);
+  const afterDelta = '2026-12-05T15:00:00.000Z';
+  const newest = { ...project, id: 'p3', createdAt: afterDelta };
+  const delta = batchFor([{ ...project, isActive: false }, newest], 'delta', afterDelta);
+  await projectListRepository.applyChanges(userId, nextSince, delta, () => true);
+
+  const rows = sqlite.prepare('SELECT id, is_active FROM projects ORDER BY id').all();
+  assert.deepEqual(rows.map(({ id, is_active }) => [id, is_active]), [
+    ['old', 0], ['p1', 0], ['p2', 1], ['p3', 1],
+  ]);
+  assert.deepEqual((await projectListRepository.read(userId)).projects.map(({ id }) => id), ['p3', 'p2']);
+  assert.equal(await projectListRepository.applyChanges(userId, nextSince, batchFor([]), () => true), null);
+
+  const empty = batchFor([], 'delta', '2026-12-05T16:00:00.000Z');
+  await projectListRepository.applyChanges(userId, afterDelta, empty, () => true);
+  assert.equal((await projectListRepository.read(userId)).projects.length, 2);
+  assert.equal(await projectListRepository.readSyncSince(userId), empty.nextSince);
 });
 
 test('an interrupted SQLite transaction leaves the committed snapshot on disk', async (context) => {
@@ -259,7 +331,8 @@ test('an interrupted SQLite transaction leaves the committed snapshot on disk', 
   sqlite.exec('PRAGMA journal_mode = WAL');
   testDatabase = sqliteAdapter(sqlite);
   await createProjects(testDatabase);
-  await projectListRepository.replace('user-a', previous.projects, () => true);
+  await addProjectSync(testDatabase);
+  await applyProjects('user-a', previous.projects);
   sqlite.close();
 
   const child = spawnSync(process.execPath, ['-e', `

@@ -11,6 +11,12 @@ export const projectListItemSchema = z.object({
 
 export type ProjectListItem = Pick<Project, 'id' | 'name' | 'location' | 'status'>;
 
+export interface ProjectSyncBatch {
+  projects: (ProjectListItem & { isActive: boolean; createdAt: string })[];
+  nextSince: string;
+  mode: 'full' | 'delta';
+}
+
 export interface ProjectListSnapshot {
   projects: ProjectListItem[];
   lastSyncedAt: number;
@@ -21,9 +27,11 @@ export interface ProjectListReader {
 }
 
 export interface ProjectListRepository extends ProjectListReader {
-  replace(
+  readSyncSince(userId: string): Promise<string | null>;
+  applyChanges(
     userId: string,
-    projects: ProjectListItem[],
+    since: string | null,
+    batch: ProjectSyncBatch,
     canWrite: () => boolean,
   ): Promise<number | null>;
   remove(userId: string, canWrite: () => boolean): Promise<boolean>;
