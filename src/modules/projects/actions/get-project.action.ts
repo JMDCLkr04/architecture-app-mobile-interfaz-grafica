@@ -1,9 +1,12 @@
-import { api } from "@/lib/api/client";
-import { ApiResponse } from "@/lib/api/interfaces/api-response.interface";
-import { ProjectDetail } from "../interfaces/project-detail.interface";
+import { api } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/error';
+import { projectDetailResponseSchema } from '@/modules/projects/schemas/project-detail.schema';
+import type { ProjectDetail } from '@/modules/projects/interfaces/project-detail.interface';
 
-export const getProjectAction = async(id: string): Promise<ProjectDetail> => {
-    const { data: res } = await api.get<ApiResponse<ProjectDetail>>(`/projects/${id}`);
-      console.log(res.data)
-    return res.data;
+export async function getProjectAction(id: string, signal?: AbortSignal): Promise<ProjectDetail> {
+  const response = await api.get<unknown>(`/projects/${id}`, { signal });
+  const parsed = projectDetailResponseSchema.safeParse(response.data);
+  if (!parsed.success) throw new ApiError('El servidor devolvió un detalle de obra inválido.');
+
+  return parsed.data.data;
 }

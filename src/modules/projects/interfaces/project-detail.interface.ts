@@ -1,6 +1,5 @@
-import type { ProjectBudget } from '@/modules/budget/interfaces/budget.interface';
-import { Project } from './project.interface';
+import type { z } from 'zod';
 
-export interface ProjectDetail extends Project {
-  budget: ProjectBudget;
-}
+import type { projectDetailSchema } from '@/modules/projects/schemas/project-detail.schema';
+
+export type ProjectDetail = z.infer<typeof projectDetailSchema>;
