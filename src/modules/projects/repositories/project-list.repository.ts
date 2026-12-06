@@ -1,8 +1,11 @@
 import { getDatabase } from '@/lib/db';
 import { DISCARD_PROJECT_WRITE, queueProjectWrite, removeSavedProjects } from '@/lib/db/project-list-writes.repository';
+import { projectSyncCheckpointSchema } from '@/modules/projects/schemas/project-list.schema';
 import { mapProjectListRows } from '@/modules/projects/utils/project-list.mapper';
 import type { ProjectListRepository, ProjectSyncBatch } from '@/modules/projects/interfaces/project-list.interface';
 import type { SQLiteDatabase } from 'expo-sqlite';
+
+const storedCheckpointSchema = projectSyncCheckpointSchema.nullable();
 
 export const projectListRepository: ProjectListRepository = {
   async read(userId, status) {
@@ -48,10 +51,12 @@ export const projectListRepository: ProjectListRepository = {
 };
 
 async function readStoredCheckpoint(db: SQLiteDatabase, userId: string): Promise<string | null> {
-  const download = await db.getFirstAsync<{ sync_since: string | null }>(
+  const download = await db.getFirstAsync<{ sync_since: unknown }>(
     'SELECT sync_since FROM project_list_downloads WHERE owner_id = ?', userId,
   );
-  return download?.sync_since ?? null;
+  const parsed = storedCheckpointSchema.safeParse(download === null ? null : download.sync_since);
+  if (!parsed.success) throw new Error('La marca de sincronización guardada no es válida.');
+  return parsed.data;
 }
 
 async function upsertProjects(

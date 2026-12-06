@@ -350,6 +350,24 @@ test('SQLite rolls back an incomplete replacement and isolates accounts', async 
   assert.deepEqual((await projectListRepository.read('user-b')).projects, projects);
 });
 
+test('rejects an invalid stored checkpoint before downloading and preserves the snapshot', async (context) => {
+  const sqlite = new DatabaseSync(':memory:');
+  context.after(() => sqlite.close());
+  testDatabase = sqliteAdapter(sqlite);
+  await migrateDbIfNeeded(testDatabase);
+  await applyProjects(session.userId, previous.projects);
+  sqlite.prepare('UPDATE project_list_downloads SET sync_since = ? WHERE owner_id = ?')
+    .run('invalid', session.userId);
+  const refresh = createRefreshProjects({
+    downloadChanges: async () => assert.fail('The invalid checkpoint reached HTTP'),
+    repository: projectListRepository,
+    isSameSession: () => true,
+  });
+
+  await assert.rejects(refresh(session), /La marca de sincronización guardada no es válida/);
+  assert.deepEqual((await projectListRepository.read(session.userId)).projects, previous.projects);
+});
+
 test('logout clears the account, its checkpoint and Query cache while discarding an in-flight refresh', async (context) => {
   const sqlite = new DatabaseSync(':memory:');
   context.after(() => sqlite.close());
