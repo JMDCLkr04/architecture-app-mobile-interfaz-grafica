@@ -6,9 +6,9 @@ import type {
 } from '@/modules/projects/interfaces/project-list.interface';
 
 export type RefreshProjectsResult =
-  | { status: 'updated' }
-  | { status: 'revoked'; error: ApiError }
-  | { status: 'stale' };
+  | { status: 'saved' }
+  | { status: 'revoked'; error: ApiError; cleanupError?: unknown }
+  | { status: 'discarded' };
 
 interface RefreshProjectsDependencies {
   downloadChanges: (checkpoint: string | null, signal?: AbortSignal) => Promise<ProjectSyncBatch>;
@@ -24,24 +24,24 @@ export function createRefreshProjects({
   return async function refreshProjects(
     session: Session,
     signal?: AbortSignal,
+    options?: { fullDownload?: boolean },
   ): Promise<RefreshProjectsResult> {
     const canWrite = () => isSameSession(session, signal);
-    if (!canWrite()) return { status: 'stale' };
+    if (!canWrite()) return { status: 'discarded' };
 
     const checkpoint = await repository.readCheckpoint(session.userId);
-    if (!canWrite()) return { status: 'stale' };
+    if (!canWrite()) return { status: 'discarded' };
 
     let batch: ProjectSyncBatch;
     try {
-      batch = await downloadChanges(checkpoint, signal);
+      batch = await downloadChanges(options?.fullDownload ? null : checkpoint, signal);
     } catch (error) {
       return handleDownloadError(error, session.userId, repository, canWrite);
     }
 
-    if (!canWrite()) return { status: 'stale' };
+    if (!canWrite()) return { status: 'discarded' };
     const saved = await repository.applyChanges(session.userId, checkpoint, batch, canWrite);
-    if (!saved || !canWrite()) return { status: 'stale' };
-    return { status: 'updated' };
+    return saved ? { status: 'saved' } : { status: 'discarded' };
   };
 }
 
@@ -51,10 +51,13 @@ async function handleDownloadError(
   repository: Pick<ProjectListRepository, 'remove'>,
   canWrite: () => boolean,
 ): Promise<RefreshProjectsResult> {
-  if (!canWrite()) return { status: 'stale' };
+  if (!canWrite()) return { status: 'discarded' };
   if (!(error instanceof ApiError) || error.status !== 403) throw error;
 
-  const removed = await repository.remove(userId, canWrite);
-  if (!removed || !canWrite()) return { status: 'stale' };
+  try {
+    await repository.remove(userId, canWrite);
+  } catch (cleanupError) {
+    return { status: 'revoked', error, cleanupError };
+  }
   return { status: 'revoked', error };
 }

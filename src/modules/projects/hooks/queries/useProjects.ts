@@ -8,10 +8,12 @@ export function useProjects(status?: ProjectStatus) {
   const userId = useSessionStore((state) => state.userId);
   const local = useLocalProjects(projectListReader, userId, status);
   const remote = useRefreshProjects(userId);
-  const snapshot = local.data;
+  const revoked = remote.data?.status === 'revoked' ? remote.data : null;
+  const snapshot = revoked ? null : local.data;
+  const readError = revoked ? null : local.error;
 
   function refresh() {
-    if (local.isError) {
+    if (readError) {
       void local.refetch();
     } else {
       void remote.refetch({ cancelRefetch: false });
@@ -20,11 +22,11 @@ export function useProjects(status?: ProjectStatus) {
 
   return {
     data: snapshot?.projects,
-    isLoading: local.isLoading || (!snapshot && !local.isError && remote.isFetching),
+    isLoading: !revoked && (local.isLoading || (!snapshot && !readError && remote.isFetching)),
     isRefreshing: !!snapshot && (local.isFetching || remote.isFetching),
     isRefreshPaused: remote.isPaused,
-    readError: local.error,
-    syncError: remote.error,
+    readError,
+    syncError: revoked?.error ?? remote.error,
     lastSyncedAt: snapshot?.lastSyncedAt ?? null,
     refresh,
   };

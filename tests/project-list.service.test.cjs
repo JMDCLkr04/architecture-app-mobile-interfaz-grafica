@@ -22,6 +22,12 @@ globalThis.sessionTestSecureStore = secureStore;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === '@/modules/projects/services/project-list.dependencies') {
+      return {
+        url: 'data:text/javascript,export const refreshProjects = (...args) => globalThis.testRefreshProjects(...args)',
+        shortCircuit: true,
+      };
+    }
     if (specifier === '@/lib/db') {
       return {
         url: 'data:text/javascript,export const getDatabase = globalThis.getProjectListTestDatabase',
@@ -61,7 +67,8 @@ registerHooks({
       };
     }
     if (specifier.startsWith('@/')) {
-      const filename = path.join(sourceRoot, specifier.slice(2) + '.ts');
+      const target = path.join(sourceRoot, specifier.slice(2));
+      const filename = fs.existsSync(target + '.ts') ? target + '.ts' : path.join(target, 'index.ts');
       return nextResolve(pathToFileURL(filename).href, context);
     }
     return nextResolve(specifier, context);
@@ -89,6 +96,7 @@ const { createProjects } = require('../src/lib/db/migrations/001-create-projects
 const { migrateDbIfNeeded } = require('../src/lib/db/migrations/index.ts');
 const { projectListRepository } = require('../src/modules/projects/repositories/project-list.repository.ts');
 const { ProjectListContent } = require('../src/modules/projects/components/ProjectListContent.tsx');
+const { projectRefreshOptions } = require('../src/modules/projects/hooks/queries/useRefreshProjects.ts');
 
 const session = { userId: 'user-a', token: 'token-a' };
 const previous = {
@@ -156,7 +164,8 @@ function setup(list) {
   const refreshProjects = createRefreshProjects({
     downloadChanges: async (since, signal) => batchFor(await list(since, signal)),
     repository,
-    isSameSession: (candidate, signal) => current && candidate === session && !signal?.aborted,
+    isSameSession: (candidate, signal) => current &&
+      candidate.userId === session.userId && candidate.token === session.token && !signal?.aborted,
   });
 
   return {
@@ -169,7 +178,7 @@ function setup(list) {
 test('publishes a confirmed empty list', async () => {
   const service = setup(async () => []);
   const result = await service.refreshProjects(session);
-  assert.deepEqual(result, { status: 'updated' });
+  assert.deepEqual(result, { status: 'saved' });
   assert.deepEqual(await service.readSnapshot(), { projects: [], lastSyncedAt: 200 });
 });
 
@@ -202,7 +211,7 @@ test('ignores a response after changing sessions', async () => {
   service.changeSession();
   resolve([]);
 
-  assert.deepEqual(await refresh, { status: 'stale' });
+  assert.deepEqual(await refresh, { status: 'discarded' });
   assert.deepEqual(await service.readSnapshot(), previous);
 });
 
@@ -220,7 +229,7 @@ test('ignores a late 403 after cancellation', async () => {
   controller.abort();
   reject(new ApiError('Acceso denegado.', 403));
 
-  assert.deepEqual(await refresh, { status: 'stale' });
+  assert.deepEqual(await refresh, { status: 'discarded' });
   assert.deepEqual(await service.readSnapshot(), previous);
 });
 
@@ -232,12 +241,15 @@ test('reads locally offline, pauses the remote query and resumes on reconnect', 
   });
   const client = new QueryClient();
   const { promise, resolve } = Promise.withResolvers();
+  useSessionStore.setState(session);
+  globalThis.testRefreshProjects = service.refreshProjects;
   onlineManager.setOnline(false);
   client.mount();
   context.after(() => {
     client.clear();
     client.unmount();
     onlineManager.setOnline(true);
+    useSessionStore.setState({ userId: null, token: null });
   });
 
   const local = await client.fetchQuery({
@@ -247,10 +259,7 @@ test('reads locally offline, pauses the remote query and resumes on reconnect', 
   });
   assert.deepEqual(local, previous);
 
-  const observer = new QueryObserver(client, {
-    queryKey: projectKeys.refresh(session.userId),
-    queryFn: ({ signal }) => service.refreshProjects(session, signal),
-  });
+  const observer = new QueryObserver(client, projectRefreshOptions(client, session.userId));
   const unsubscribe = observer.subscribe((result) => {
     if (result.isSuccess) resolve(result.data);
   });
@@ -259,9 +268,71 @@ test('reads locally offline, pauses the remote query and resumes on reconnect', 
   assert.equal(observer.getCurrentResult().isPaused, true);
   assert.equal(downloads, 0);
   onlineManager.setOnline(true);
-  assert.equal((await promise).status, 'updated');
+  assert.equal((await promise).status, 'saved');
   assert.deepEqual((await service.readSnapshot()).projects, []);
   assert.equal(downloads, 1);
+});
+
+test('invalidates an old local snapshot when a committed refresh is cancelled', async (context) => {
+  const client = new QueryClient();
+  const key = projectKeys.local(session.userId);
+  const controller = new AbortController();
+  useSessionStore.setState(session);
+  context.after(() => {
+    client.clear();
+    useSessionStore.setState({ userId: null, token: null });
+  });
+  client.setQueryData(key, previous);
+
+  const saved = { projects: [], lastSyncedAt: 200 };
+  globalThis.testRefreshProjects = createRefreshProjects({
+    downloadChanges: async () => batchFor([]),
+    repository: {
+      readCheckpoint: async () => initialSince,
+      applyChanges: async () => {
+        controller.abort();
+        return true;
+      },
+    },
+    isSameSession,
+  });
+  const { queryFn } = projectRefreshOptions(client, session.userId);
+  assert.deepEqual(await queryFn({ signal: controller.signal }), { status: 'saved' });
+  assert.deepEqual(await client.fetchQuery({
+    queryKey: key, queryFn: async () => saved, networkMode: 'always', staleTime: Infinity,
+  }), saved);
+});
+
+test('clears cached projects on forbidden even if local cleanup fails', async (context) => {
+  const client = new QueryClient();
+  const key = projectKeys.local(session.userId);
+  const error = new ApiError('Acceso denegado.', 403);
+  const cleanupError = new Error('SQLite');
+  useSessionStore.setState(session);
+  context.after(() => {
+    client.clear();
+    useSessionStore.setState({ userId: null, token: null });
+  });
+  client.setQueryData(key, previous);
+
+  const checkpoints = [];
+  globalThis.testRefreshProjects = createRefreshProjects({
+    downloadChanges: async (checkpoint) => {
+      checkpoints.push(checkpoint);
+      throw error;
+    },
+    repository: {
+      readCheckpoint: async () => initialSince,
+      remove: async () => { throw cleanupError; },
+    },
+    isSameSession,
+  });
+  const { queryFn } = projectRefreshOptions(client, session.userId);
+  const args = { signal: new AbortController().signal };
+  assert.deepEqual(await queryFn(args), { status: 'revoked', error, cleanupError });
+  assert.equal(client.getQueryData(key), null);
+  await queryFn(args);
+  assert.deepEqual(checkpoints, [initialSince, null]);
 });
 
 function sqliteAdapter(sqlite) {
@@ -395,7 +466,7 @@ test('logout clears the account, its checkpoint and Query cache while discarding
   await logout;
   response.resolve(batchFor(previous.projects));
 
-  assert.deepEqual(await syncing, { status: 'stale' });
+  assert.deepEqual(await syncing, { status: 'discarded' });
   assert.equal(getSession(), null);
   assert.equal(secureStore.size, 0);
   assert.equal(sessionQueryClient.getQueryData(projectKeys.local(session.userId)), undefined);
