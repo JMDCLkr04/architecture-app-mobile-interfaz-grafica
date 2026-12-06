@@ -1,21 +1,10 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 
-import type { Project, ProjectStatus } from '@/modules/projects/interfaces/project.interface';
+import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
+import type { projectListItemSchema, projectSyncBatchSchema } from '@/modules/projects/schemas/project-list.schema';
 
-export const projectListItemSchema = z.object({
-  id: z.string().min(1),
-  name: z.string(),
-  location: z.string(),
-  status: z.enum(['in_progress', 'completed']),
-});
-
-export type ProjectListItem = Pick<Project, 'id' | 'name' | 'location' | 'status'>;
-
-export interface ProjectSyncBatch {
-  projects: (ProjectListItem & { isActive: boolean; createdAt: string })[];
-  nextSince: string;
-  mode: 'full' | 'delta';
-}
+export type ProjectListItem = z.infer<typeof projectListItemSchema>;
+export type ProjectSyncBatch = z.infer<typeof projectSyncBatchSchema>;
 
 export interface ProjectListSnapshot {
   projects: ProjectListItem[];

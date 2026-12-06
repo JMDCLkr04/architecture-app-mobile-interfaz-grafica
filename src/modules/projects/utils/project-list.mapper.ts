@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { projectListItemSchema } from '@/modules/projects/interfaces/project-list.interface';
+import { projectListItemSchema } from '@/modules/projects/schemas/project-list.schema';
 import type { ProjectListSnapshot } from '@/modules/projects/interfaces/project-list.interface';
 
 const rowSchema = z.union([
