@@ -17,8 +17,8 @@ const syncHeadersSchema = z.object({
 });
 
 export async function getProjectsAction(since: string | null, signal?: AbortSignal): Promise<ProjectSyncBatch> {
-  const response = await api.get<unknown>('/projects', {
-    params: { sync: 'true', status: 'all', since: since ?? undefined },
+  const response = await api.get<unknown>('/projects/sync', {
+    params: { since: since ?? undefined },
     signal,
   });
   const parsed = projectListResponseSchema.safeParse(response.data);
