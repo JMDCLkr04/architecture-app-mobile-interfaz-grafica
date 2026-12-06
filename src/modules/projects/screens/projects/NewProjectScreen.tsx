@@ -1,10 +1,13 @@
-import { notifyLocal } from '@/lib/notifications';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { ActivityIndicator, Button, ScrollView, Text, TextInput, View } from 'react-native';
-import { useCreateProject } from '../../hooks/mutations/useCreateProject';
-import { CreateProjectForm, createProjectSchema } from '../../schemas/create-project.schema';
+
+import { notifyLocal } from '@/lib/notifications';
+import { useCreateProject } from '@/modules/projects/hooks/mutations/useCreateProject';
+import { createProjectSchema } from '@/modules/projects/schemas/create-project.schema';
+import type { CreateProjectPayload } from '@/modules/projects/interfaces/create-project-payload.interface';
+import type { CreateProjectForm } from '@/modules/projects/schemas/create-project.schema';
 
 const fields: {
   name: keyof CreateProjectForm;
@@ -28,7 +31,7 @@ export function NewProjectScreen() {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<CreateProjectForm>({
+  } = useForm<CreateProjectForm, unknown, CreateProjectPayload>({
     resolver: zodResolver(createProjectSchema),
     defaultValues: {
       name: '',
@@ -40,14 +43,14 @@ export function NewProjectScreen() {
     },
   });
 
-  const onSubmit = (values: CreateProjectForm) => {
-  mutate(values, {
-    onSuccess: (res) => {
-      notifyLocal('Project created', `"${values.name}" was registered successfully.`);
-      router.replace(`/projects/${res.data.id}`);
-    },
-  });
-};
+  const onSubmit = (payload: CreateProjectPayload) => {
+    mutate(payload, {
+      onSuccess: (res) => {
+        void notifyLocal('Obra creada', `Se registró «${payload.name}» correctamente.`);
+        router.replace(`/projects/${res.data.id}`);
+      },
+    });
+  };
 
   return (
     <ScrollView
