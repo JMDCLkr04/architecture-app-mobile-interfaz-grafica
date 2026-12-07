@@ -40,6 +40,7 @@ export function ProgressSummaryScreen() {
           {summary.items.length > 0 && (
             <Button title="Registrar avance" onPress={() => router.push(`/projects/${projectId}/progress/new`)} />
           )}
+          <Button title="Historial" onPress={() => router.push(`/projects/${projectId}/progress/history`)} />
           {error && <Text style={styles.caption}>No se pudo actualizar. Se muestran los últimos datos.</Text>}
         </View>
       }
