@@ -1,0 +1,71 @@
+import { useRouter } from 'expo-router';
+import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text } from 'react-native';
+
+import { colors, fontSize, spacing } from '@/lib/theme';
+import { ProgressForm } from '@/modules/progress/components/ProgressForm';
+import { useDeactivateProgress } from '@/modules/progress/hooks/mutations/useDeactivateProgress';
+import { useUpdateProgress } from '@/modules/progress/hooks/mutations/useUpdateProgress';
+import { useBudgetItemProgress } from '@/modules/progress/hooks/queries/useBudgetItemProgress';
+import { ErrorState } from '@/shared/components/ErrorState';
+import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
+import type { ProgressFormInput, ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
+
+interface EditProgressContentProps {
+  projectId: string;
+  entry: ProgressEntry;
+  defaultValues: ProgressFormInput;
+}
+
+export function EditProgressContent({ projectId, entry, defaultValues }: EditProgressContentProps) {
+  const router = useRouter();
+  const { data: items, isLoading, error, refetch } = useBudgetItemProgress(projectId, entry.budgetItem.id);
+  const update = useUpdateProgress(projectId, entry);
+  const deactivate = useDeactivateProgress(projectId);
+
+  if (isLoading) return <ActivityIndicator style={styles.loader} />;
+
+  if (!items) {
+    return (
+      <ErrorState
+        message={error?.message ?? 'No se pudo cargar el rubro del avance.'}
+        onRetry={() => void refetch()}
+        onBack={() => router.back()}
+      />
+    );
+  }
+
+  const submit = (values: ProgressFormValues) => update.mutate(values, { onSuccess: () => router.back() });
+  const confirmVoid = () =>
+    Alert.alert('Anular avance', 'El avance dejará de contar en el progreso de la obra. ¿Continuar?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Anular',
+        style: 'destructive',
+        onPress: () => deactivate.mutate(entry.id, { onSuccess: () => router.back() }),
+      },
+    ]);
+
+  return (
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <Text style={styles.title}>Editar avance</Text>
+      <ProgressForm
+        items={items}
+        defaultValues={defaultValues}
+        previousQuantity={entry.quantity}
+        submitLabel="Guardar cambios"
+        isSubmitting={update.isPending}
+        onSubmit={submit}
+      />
+      {deactivate.isPending
+        ? <ActivityIndicator />
+        : <Button title="Anular avance" color={colors.danger} onPress={confirmVoid} />}
+      <Button title="Cancelar" color={colors.muted} onPress={() => router.back()} />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  loader: { flex: 1 },
+  container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.md },
+  title: { fontSize: fontSize.title, fontWeight: '600' },
+});

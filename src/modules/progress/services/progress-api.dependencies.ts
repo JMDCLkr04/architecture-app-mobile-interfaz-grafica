@@ -1,11 +1,15 @@
 import { getCurrentCoordinates } from '@/lib/location';
 import { createProgressAction } from '@/modules/progress/actions/create-progress.action';
 import { getProgressEntriesAction } from '@/modules/progress/actions/get-progress-entries.action';
+import { updateProgressAction } from '@/modules/progress/actions/update-progress.action';
 import { createRegisterProgress } from '@/modules/progress/services/register-progress.service';
 import { toProgressEntryQuery } from '@/modules/progress/utils/progress-entry-query';
-import type { ProgressEntryFilters } from '@/modules/progress/interfaces/progress-entry.interface';
+import { toUpdateProgressPayload } from '@/modules/progress/utils/progress.mapper';
+import type { ProgressEntry, ProgressEntryFilters } from '@/modules/progress/interfaces/progress-entry.interface';
+import type { ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
 export { getProgressSummaryAction as loadProgressSummary } from '@/modules/progress/actions/get-progress-summary.action';
+export { deactivateProgressAction as voidProgress } from '@/modules/progress/actions/deactivate-progress.action';
 
 export const registerProgress = createRegisterProgress({
   saveProgress: (projectId, payload) => createProgressAction(projectId, payload),
@@ -18,3 +22,6 @@ export const loadProgressEntries = (
   page: number,
   signal?: AbortSignal,
 ) => getProgressEntriesAction(projectId, toProgressEntryQuery(filters, page), signal);
+
+export const saveProgressChanges = (projectId: string, entry: ProgressEntry, form: ProgressFormValues) =>
+  updateProgressAction(projectId, entry.id, toUpdateProgressPayload(form, entry, new Date()));
