@@ -51,9 +51,10 @@ async function handleDownloadError(
   repository: Pick<ProjectListRepository, 'remove'>,
   canWrite: () => boolean,
 ): Promise<RefreshProjectsResult> {
-  if (!canWrite()) return { status: 'discarded' };
+  if (!canWrite()) return { status: 'discarded' }; // La sesion cambio o se cancelo
   if (!(error instanceof ApiError) || error.status !== 403) throw error;
 
+  // El servidor confirmo que esta cuenta no tiene permiso para consultar esta lista
   let cleanupError: unknown;
   try {
     if (await repository.remove(userId, canWrite)) return { status: 'revoked', error };
