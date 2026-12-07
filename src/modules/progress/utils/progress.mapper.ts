@@ -23,7 +23,7 @@ export function toProgressFormInput(entry: ProgressEntry): ProgressFormInput {
 export function toCreateProgressPayload(
   form: ProgressFormValues,
   now: Date,
-  coordinates?: Coordinates,
+  coordinates: Coordinates,
 ): CreateProgressPayload {
   return {
     budgetItemId: form.budgetItemId,

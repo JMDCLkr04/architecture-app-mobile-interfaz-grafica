@@ -3,8 +3,8 @@ export interface CreateProgressPayload {
   quantity: number;
   recordedAt: string;
   notes?: string;
-  latitude?: number;
-  longitude?: number;
+  latitude: number;
+  longitude: number;
 }
 
 export type UpdateProgressPayload = Partial<Pick<CreateProgressPayload, 'quantity' | 'recordedAt' | 'notes'>>;

@@ -1,4 +1,5 @@
 import type { LocationResult } from '@/lib/location';
+import { LOCATION_REQUIRED_MESSAGES } from '@/modules/progress/constants/progress.constants';
 import type {
   CreateProgressPayload,
   ProgressMutationResponse,
@@ -11,19 +12,12 @@ interface RegisterProgressDependencies {
   getLocation: () => Promise<LocationResult>;
 }
 
-export interface RegisterProgressResult {
-  message: string;
-  locationStatus: LocationResult['status'];
-}
-
-// Sin ubicación el avance igual se registra: el permiso es opcional para el residente.
+// La ubicación es obligatoria: sin ella el avance no se envía al servidor.
 export function createRegisterProgress({ saveProgress, getLocation }: RegisterProgressDependencies) {
-  return async (projectId: string, form: ProgressFormValues): Promise<RegisterProgressResult> => {
+  return async (projectId: string, form: ProgressFormValues): Promise<ProgressMutationResponse> => {
     const location = await getLocation();
-    const coordinates = location.status === 'captured' ? location.coordinates : undefined;
-    const payload = toCreateProgressPayload(form, new Date(), coordinates);
-    const { message } = await saveProgress(projectId, payload);
+    if (location.status !== 'captured') throw new Error(LOCATION_REQUIRED_MESSAGES[location.status]);
 
-    return { message, locationStatus: location.status };
+    return saveProgress(projectId, toCreateProgressPayload(form, new Date(), location.coordinates));
   };
 }
