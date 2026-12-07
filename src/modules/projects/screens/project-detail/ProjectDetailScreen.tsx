@@ -4,6 +4,8 @@ import { ActivityIndicator, Alert, Button, ScrollView, Text, View } from 'react-
 import { BudgetCategoryCard } from '@/modules/budget/components/BudgetCategoryCard';
 import { useDeleteBudget } from '@/modules/budget/hooks/mutations/useDeleteBudget';
 import { useOverallProgress } from '@/modules/progress/hooks/queries/useOverallProgress';
+import { ResidentSection } from '@/modules/projects/components/ResidentSection';
+import { useProjectResident } from '@/modules/projects/hooks/mutations/useProjectResident';
 import { useProjectDetail } from '../../hooks/queries/useProjectDetail';
 
 export function ProjectDetailScreen() {
@@ -12,6 +14,7 @@ export function ProjectDetailScreen() {
   const { data: project, isLoading, error, refetch } = useProjectDetail(projectId);
   const { mutate: deleteBudget, isPending: isDeleting } = useDeleteBudget(projectId);
   const { data: overallPercent } = useOverallProgress(projectId);
+  const resident = useProjectResident(projectId);
 
   const confirmDelete = () =>
     Alert.alert(
@@ -51,6 +54,13 @@ export function ProjectDetailScreen() {
       <Button
         title={overallPercent === undefined ? 'Avances' : `Avances (${formatPercent(overallPercent)})`}
         onPress={() => router.push(`/projects/${projectId}/progress`)}
+      />
+
+      <ResidentSection
+        resident={project.resident}
+        isSaving={resident.isSaving}
+        onAssign={resident.assign}
+        onRemove={resident.remove}
       />
 
       <Text style={{ marginTop: 16, fontSize: 18, fontWeight: '600' }}>Presupuesto</Text>

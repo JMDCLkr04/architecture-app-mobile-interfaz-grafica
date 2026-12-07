@@ -19,7 +19,14 @@ const budgetCategorySchema = z.object({
   items: z.array(budgetItemSchema),
 });
 
+export const projectResidentSchema = z.object({
+  id: z.string(),
+  fullName: z.string(),
+  email: z.string(),
+});
+
 export const projectDetailSchema = projectListItemSchema.extend({
+  resident: projectResidentSchema.nullable(),
   client: z.string(),
   startDate: z.iso.date(),
   durationDays: z.number().int(),
