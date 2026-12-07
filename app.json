@@ -39,7 +39,13 @@
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "La ubicación se guarda con cada avance de obra que registras."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

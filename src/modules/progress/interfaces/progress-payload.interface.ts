@@ -1,0 +1,14 @@
+export interface CreateProgressPayload {
+  budgetItemId: string;
+  quantity: number;
+  recordedAt: string;
+  notes?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+export type UpdateProgressPayload = Partial<Pick<CreateProgressPayload, 'quantity' | 'recordedAt' | 'notes'>>;
+
+export interface ProgressMutationResponse {
+  message: string;
+}

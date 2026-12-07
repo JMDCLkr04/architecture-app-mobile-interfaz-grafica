@@ -37,6 +37,9 @@ export function ProgressSummaryScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>Avance de obra</Text>
           <Text>Avance general: {formatPercent(overallPercent)}</Text>
+          {summary.items.length > 0 && (
+            <Button title="Registrar avance" onPress={() => router.push(`/projects/${projectId}/progress/new`)} />
+          )}
           {error && <Text style={styles.caption}>No se pudo actualizar. Se muestran los últimos datos.</Text>}
         </View>
       }
