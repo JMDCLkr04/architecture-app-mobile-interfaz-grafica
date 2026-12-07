@@ -1,1 +1,1 @@
-export { ProjectsListScreen as default } from '@/modules/projects/screens/projects/ProjectsListScreen';
+export { HomeScreen as default } from '@/modules/projects/screens/home/HomeScreen';

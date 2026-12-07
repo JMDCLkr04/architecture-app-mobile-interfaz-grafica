@@ -6,5 +6,6 @@ export const projectKeys = {
   localLists,
   local: (userId: string | null, status?: string) => [...localLists(userId), status ?? 'all'] as const,
   refresh: (userId: string | null) => [...all, userId, 'refresh'] as const,
+  assigned: (userId: string | null) => [...all, userId, 'assigned'] as const,
   detail: (id: string) => [...all, 'detail', id] as const,
 };

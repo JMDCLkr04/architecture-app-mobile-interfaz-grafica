@@ -1,0 +1,15 @@
+import { useQuery } from '@tanstack/react-query';
+
+import { projectKeys } from '@/lib/query/keys/projects.keys';
+import { useSessionStore } from '@/lib/session';
+import { loadAssignedProjects } from '@/modules/projects/services/project-api.dependencies';
+
+export function useAssignedProjects() {
+  const userId = useSessionStore((state) => state.userId);
+
+  return useQuery({
+    queryKey: projectKeys.assigned(userId),
+    queryFn: ({ signal }) => loadAssignedProjects(signal),
+    enabled: userId !== null,
+  });
+}

@@ -4,15 +4,19 @@ import { create } from 'zustand';
 
 import { removeSavedProjects } from '@/lib/db/project-list-writes.repository';
 import { queryClient } from '@/lib/queryClient';
+import { toUserRoles } from '@/lib/session/roles';
+import type { UserRole } from '@/lib/session/roles';
 
 export interface Session {
   token: string;
   userId: string;
+  roles: UserRole[];
 }
 
 interface SessionState {
   token: string | null;
   userId: string | null;
+  roles: UserRole[];
   isHydrated: boolean;
   setSession: (session: Session) => Promise<void>;
   logout: () => Promise<void>;
@@ -34,7 +38,9 @@ function readSession(value: string | null): Session | null {
       typeof session.token === 'string' && session.token &&
       typeof session.userId === 'string' && session.userId
     ) {
-      return { token: session.token, userId: session.userId };
+      // Una sesión guardada antes de conocer los roles obliga a iniciar sesión de nuevo.
+      const roles = 'roles' in session ? toUserRoles(session.roles) : null;
+      return roles ? { token: session.token, userId: session.userId, roles } : null;
     }
   } catch {
     return null;
@@ -46,6 +52,7 @@ function readSession(value: string | null): Session | null {
 export const useSessionStore = create<SessionState>((set, get) => ({
   token: null,
   userId: null,
+  roles: [],
   isHydrated: false,
 
   setSession: async (session) => {
@@ -61,7 +68,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
 
     pendingLogout = SecureStore.deleteItemAsync(SESSION_KEY)
       .then(async () => {
-        set({ token: null, userId: null });
+        set({ token: null, userId: null, roles: [] });
         queryClient.clear();
         await removeSavedProjects(userId);
       })
@@ -82,10 +89,11 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       set({
         token: session?.token ?? null,
         userId: session?.userId ?? null,
+        roles: session?.roles ?? [],
         isHydrated: true,
       });
     } catch {
-      set({ token: null, userId: null, isHydrated: true });
+      set({ token: null, userId: null, roles: [], isHydrated: true });
     }
   },
 }));
