@@ -1,0 +1,1 @@
+export const FULL_PROGRESS_PERCENT = 100;

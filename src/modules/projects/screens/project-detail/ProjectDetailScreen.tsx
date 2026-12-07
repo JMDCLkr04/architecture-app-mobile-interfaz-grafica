@@ -1,8 +1,9 @@
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatPercent } from '@/lib/format';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, Button, ScrollView, Text, View } from 'react-native';
 import { BudgetCategoryCard } from '@/modules/budget/components/BudgetCategoryCard';
 import { useDeleteBudget } from '@/modules/budget/hooks/mutations/useDeleteBudget';
+import { useOverallProgress } from '@/modules/progress/hooks/queries/useOverallProgress';
 import { useProjectDetail } from '../../hooks/queries/useProjectDetail';
 
 export function ProjectDetailScreen() {
@@ -10,6 +11,7 @@ export function ProjectDetailScreen() {
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { data: project, isLoading, error, refetch } = useProjectDetail(projectId);
   const { mutate: deleteBudget, isPending: isDeleting } = useDeleteBudget(projectId);
+  const { data: overallPercent } = useOverallProgress(projectId);
 
   const confirmDelete = () =>
     Alert.alert(
@@ -46,6 +48,10 @@ export function ProjectDetailScreen() {
       <Text>Inicio: {project.startDate} · Plazo: {project.durationDays} días</Text>
       <Text>Fin estimado: {project.estimatedEndDate}</Text>
       <Text>Presupuesto contratado: {formatMoney(project.totalBudget)}</Text>
+      <Button
+        title={overallPercent === undefined ? 'Avances' : `Avances (${formatPercent(overallPercent)})`}
+        onPress={() => router.push(`/projects/${projectId}/progress`)}
+      />
 
       <Text style={{ marginTop: 16, fontSize: 18, fontWeight: '600' }}>Presupuesto</Text>
 
