@@ -5,27 +5,55 @@ import type {
   ProjectSyncBatch,
 } from '@/modules/projects/interfaces/project-list.interface';
 
-export type RefreshProjectsResult =
+export type ProjectListSync =
   | { status: 'saved' }
-  | { status: 'revoked'; error: ApiError }
-  | { status: 'discarded' };
+  | { status: 'revoked'; error: ApiError };
+
+// published: hay un resultado nuevo que la UI debe aplicar. skipped: se conserva el resultado anterior.
+export type RefreshProjectsOutcome =
+  | { status: 'published'; session: Session; result: ProjectListSync }
+  | { status: 'skipped'; result: ProjectListSync | null };
+
+type SyncAttempt = ProjectListSync | { status: 'discarded' };
+
+type SyncRepository = Pick<ProjectListRepository, 'readCheckpoint' | 'applyChanges' | 'remove'>;
 
 interface RefreshProjectsDependencies {
   downloadChanges: (checkpoint: string | null, signal?: AbortSignal) => Promise<ProjectSyncBatch>;
-  repository: Pick<ProjectListRepository, 'readCheckpoint' | 'applyChanges' | 'remove'>;
+  repository: SyncRepository;
+  getSession: () => Session | null;
   isSameSession: (session: Session, signal?: AbortSignal) => boolean;
 }
 
-export function createRefreshProjects({
-  downloadChanges,
-  repository,
-  isSameSession,
-}: RefreshProjectsDependencies) {
+const SKIPPED_WITHOUT_RESULT: RefreshProjectsOutcome = { status: 'skipped', result: null };
+
+export function createRefreshProjects(dependencies: RefreshProjectsDependencies) {
+  const { getSession, isSameSession } = dependencies;
+  const syncOnce = createSyncOnce(dependencies);
+
   return async function refreshProjects(
-    session: Session,
+    userId: string | null,
+    previous: ProjectListSync | null,
     signal?: AbortSignal,
-    options?: { fullDownload?: boolean },
-  ): Promise<RefreshProjectsResult> {
+  ): Promise<RefreshProjectsOutcome> {
+    const session = getSession();
+    if (!session || session.userId !== userId) return SKIPPED_WITHOUT_RESULT;
+
+    // Tras un revoke ya no hay copia local: se pide la lista completa.
+    const attempt = await syncOnce(session, previous?.status === 'revoked', signal);
+    if (!isSameSession(session)) return SKIPPED_WITHOUT_RESULT;
+    if (attempt.status === 'discarded') return { status: 'skipped', result: previous };
+
+    return { status: 'published', session, result: attempt };
+  };
+}
+
+function createSyncOnce({ downloadChanges, repository, isSameSession }: RefreshProjectsDependencies) {
+  return async function syncOnce(
+    session: Session,
+    isFullDownload: boolean,
+    signal?: AbortSignal,
+  ): Promise<SyncAttempt> {
     const canWrite = () => isSameSession(session, signal);
     if (!canWrite()) return { status: 'discarded' };
 
@@ -34,39 +62,35 @@ export function createRefreshProjects({
 
     let batch: ProjectSyncBatch;
     try {
-      batch = await downloadChanges(options?.fullDownload ? null : checkpoint, signal);
+      batch = await downloadChanges(isFullDownload ? null : checkpoint, signal);
     } catch (error) {
       return handleDownloadError(error, session.userId, repository, canWrite);
     }
 
     if (!canWrite()) return { status: 'discarded' };
-    const saved = await repository.applyChanges(session.userId, checkpoint, batch, canWrite);
-    return saved ? { status: 'saved' } : { status: 'discarded' };
+    const isSaved = await repository.applyChanges(session.userId, checkpoint, batch, canWrite);
+    return isSaved ? { status: 'saved' } : { status: 'discarded' };
   };
 }
 
 async function handleDownloadError(
   error: unknown,
   userId: string,
-  repository: Pick<ProjectListRepository, 'remove'>,
+  repository: Pick<SyncRepository, 'remove'>,
   canWrite: () => boolean,
-): Promise<RefreshProjectsResult> {
-  if (!canWrite()) return { status: 'discarded' }; // La sesion cambio o se cancelo
+): Promise<SyncAttempt> {
+  if (!canWrite()) return { status: 'discarded' };
   if (!(error instanceof ApiError) || error.status !== 403) throw error;
 
-  // El servidor confirmo que esta cuenta no tiene permiso para consultar esta lista
-  let cleanupError: unknown;
+  // El servidor confirmó que esta cuenta ya no puede consultar la lista: se borra la copia local.
   try {
     if (await repository.remove(userId, canWrite)) return { status: 'revoked', error };
+    return { status: 'revoked', error: localCopyNotRemoved(error) };
   } catch (cause) {
-    cleanupError = cause;
+    return { status: 'revoked', error: localCopyNotRemoved(error, cause) };
   }
-  return {
-    status: 'revoked',
-    error: new ApiError(
-      'Se retiró el acceso a la lista. No se pudo borrar la copia local.',
-      error.status,
-      { cause: cleanupError },
-    ),
-  };
+}
+
+function localCopyNotRemoved(error: ApiError, cause?: unknown): ApiError {
+  return new ApiError('Se retiró el acceso a la lista. No se pudo borrar la copia local.', error.status, { cause });
 }

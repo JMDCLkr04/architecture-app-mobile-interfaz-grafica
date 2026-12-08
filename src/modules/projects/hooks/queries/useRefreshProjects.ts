@@ -1,60 +1,43 @@
-import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 
 import { projectKeys } from '@/lib/query/keys/projects.keys';
-import { getSession, isSameSession } from '@/lib/session';
+import { isSameSession } from '@/lib/session';
 import { refreshProjects } from '@/modules/projects/services/project-list.dependencies';
-import type { QueryClient } from '@tanstack/react-query';
 import type { Session } from '@/lib/session';
-import type { RefreshProjectsResult } from '@/modules/projects/services/refresh-projects.service';
-
-type PublishedRefresh = Exclude<RefreshProjectsResult, { status: 'discarded' }>;
+import type { ProjectListSync } from '@/modules/projects/services/refresh-projects.service';
 
 export function useRefreshProjects(userId: string | null) {
-  return useQuery(projectRefreshOptions(useQueryClient(), userId));
-}
-
-export function projectRefreshOptions(queryClient: QueryClient, userId: string | null) {
+  const queryClient = useQueryClient();
   const queryKey = projectKeys.refresh(userId);
 
-  return queryOptions({
+  return useQuery({
     queryKey,
     enabled: userId !== null,
     staleTime: 0,
     gcTime: Infinity,
     retry: false,
     queryFn: async ({ signal }) => {
-      const session = getSession();
-      if (!session || session.userId !== userId) return null;
-
-      const previous = queryClient.getQueryData<PublishedRefresh | null>(queryKey);
-      const result = await refreshProjects(session, signal, {
-        fullDownload: previous?.status === 'revoked',
-      });
-      if (!isSameSession(session)) return null;
-      if (result.status === 'discarded') return previous ?? null;
-
-      if (result.status === 'revoked') queryClient.setQueryData(queryKey, result);
-      await refreshLocalQueries(queryClient, session, result);
-      return result;
+      const previous = queryClient.getQueryData<ProjectListSync | null>(queryKey) ?? null;
+      const outcome = await refreshProjects(userId, previous, signal);
+      if (outcome.status === 'published') await publishSync(queryClient, outcome.session, outcome.result);
+      return outcome.result;
     },
   });
 }
 
-async function refreshLocalQueries(
-  queryClient: QueryClient,
-  session: Session,
-  result: PublishedRefresh,
-): Promise<void> {
-  const filters = { queryKey: projectKeys.localLists(session.userId) };
+// Aplica el resultado a la caché: las lecturas locales releen SQLite o se vacían tras un revoke.
+async function publishSync(queryClient: QueryClient, session: Session, result: ProjectListSync): Promise<void> {
+  const localLists = { queryKey: projectKeys.localLists(session.userId) };
+  if (result.status === 'revoked') queryClient.setQueryData(projectKeys.refresh(session.userId), result);
 
-  // An in-flight local read may still contain rows from before the transaction.
-  await queryClient.cancelQueries(filters);
+  // Una lectura local en curso puede traer filas anteriores a la transacción.
+  await queryClient.cancelQueries(localLists);
   if (!isSameSession(session)) return;
 
   if (result.status === 'revoked') {
-    queryClient.setQueriesData(filters, null);
+    queryClient.setQueriesData(localLists, null);
     return;
   }
-
-  await queryClient.invalidateQueries(filters);
+  await queryClient.invalidateQueries(localLists);
 }
