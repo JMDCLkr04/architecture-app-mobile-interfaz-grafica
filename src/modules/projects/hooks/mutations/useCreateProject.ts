@@ -14,7 +14,8 @@ export function useCreateProject() {
 export function projectCreationOptions(queryClient: QueryClient) {
   return mutationOptions({
     mutationFn: saveProject,
-    onMutate: getSession,
+    // La sesión al enviar viaja como contexto para no refrescar la lista de otro usuario al terminar.
+    onMutate: () => getSession(),
     onSuccess: (res, _payload, session) => {
       if (session && isSameSession(session)) void restartProjectRefresh(queryClient, session);
       Toast.show({ type: 'success', text1: res.message });
