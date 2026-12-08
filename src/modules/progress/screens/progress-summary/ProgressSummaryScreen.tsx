@@ -5,18 +5,18 @@ import { formatPercent } from '@/lib/format';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProgressItemRow } from '@/modules/progress/components/ProgressItemRow';
 import { useOverallProgress } from '@/modules/progress/hooks/queries/useOverallProgress';
-import { useProgressSummary } from '@/modules/progress/hooks/queries/useProgressSummary';
+import { useBudgetItems } from '@/modules/progress/hooks/queries/useBudgetItems';
 import { ErrorState } from '@/shared/components/ErrorState';
 
 export function ProgressSummaryScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
-  const { data: summary, isLoading, isRefetching, error, refetch } = useProgressSummary(projectId);
+  const { data: items, isLoading, isRefetching, error, refetch } = useBudgetItems(projectId);
   const { data: overallPercent = 0 } = useOverallProgress(projectId);
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
 
-  if (!summary) {
+  if (!items) {
     return (
       <ErrorState
         message={error?.message ?? 'No se pudo cargar el avance de la obra.'}
@@ -29,7 +29,7 @@ export function ProgressSummaryScreen() {
   return (
     <FlatList
       contentContainerStyle={styles.container}
-      data={summary.items}
+      data={items}
       keyExtractor={(item) => item.budgetItemId}
       refreshing={isRefetching}
       onRefresh={() => void refetch()}
@@ -37,7 +37,7 @@ export function ProgressSummaryScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>Avance de obra</Text>
           <Text>Avance general: {formatPercent(overallPercent)}</Text>
-          {summary.items.length > 0 && (
+          {items.length > 0 && (
             <Button title="Registrar avance" onPress={() => router.push(`/projects/${projectId}/progress/new`)} />
           )}
           <Button title="Historial" onPress={() => router.push(`/projects/${projectId}/progress/history`)} />

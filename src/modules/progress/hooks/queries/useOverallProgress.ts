@@ -1,6 +1,8 @@
 import { useProgressSummary } from '@/modules/progress/hooks/queries/useProgressSummary';
-import { overallProgressPercent } from '@/modules/progress/utils/overall-progress';
+import type { ProgressSummary } from '@/modules/progress/interfaces/progress-summary.interface';
+
+const selectProgressPercent = (summary: ProgressSummary): number => summary.progressPercent;
 
 export function useOverallProgress(projectId: string) {
-  return useProgressSummary(projectId, overallProgressPercent);
+  return useProgressSummary(projectId, selectProgressPercent);
 }

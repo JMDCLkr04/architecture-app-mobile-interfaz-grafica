@@ -5,20 +5,20 @@ import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useRegisterProgress } from '@/modules/progress/hooks/mutations/useRegisterProgress';
 import { useNewProgressForm } from '@/modules/progress/hooks/useNewProgressForm';
-import { useProgressSummary } from '@/modules/progress/hooks/queries/useProgressSummary';
+import { useBudgetItems } from '@/modules/progress/hooks/queries/useBudgetItems';
 import { ErrorState } from '@/shared/components/ErrorState';
 import type { ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
 export function NewProgressScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
-  const { data: summary, isLoading, error, refetch } = useProgressSummary(projectId);
+  const { data: items, isLoading, error, refetch } = useBudgetItems(projectId);
   const defaultValues = useNewProgressForm();
   const { mutate, isPending } = useRegisterProgress(projectId);
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
 
-  if (!summary) {
+  if (!items) {
     return (
       <ErrorState
         message={error?.message ?? 'No se pudieron cargar los rubros de la obra.'}
@@ -33,11 +33,11 @@ export function NewProgressScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Registrar avance</Text>
-      {summary.items.length === 0 ? (
+      {items.length === 0 ? (
         <Text style={styles.caption}>La obra aún no tiene presupuesto cargado.</Text>
       ) : (
         <ProgressForm
-          items={summary.items}
+          items={items}
           defaultValues={defaultValues}
           submitLabel="Registrar avance"
           isSubmitting={isPending}
