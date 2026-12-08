@@ -60,15 +60,13 @@ function createSyncOnce({ downloadChanges, repository, isSameSession }: RefreshP
     const checkpoint = await repository.readCheckpoint(session.userId);
     if (!canWrite()) return { status: 'discarded' };
 
-    let batch: ProjectSyncBatch;
-    try {
-      batch = await downloadChanges(isFullDownload ? null : checkpoint, signal);
-    } catch (error) {
-      return handleDownloadError(error, session.userId, repository, canWrite);
-    }
+    const download = await downloadChanges(isFullDownload ? null : checkpoint, signal)
+      .then((batch) => ({ batch }))
+      .catch((error: unknown) => ({ failure: error }));
+    if ('failure' in download) return handleDownloadError(download.failure, session.userId, repository, canWrite);
 
     if (!canWrite()) return { status: 'discarded' };
-    const isSaved = await repository.applyChanges(session.userId, checkpoint, batch, canWrite);
+    const isSaved = await repository.applyChanges(session.userId, checkpoint, download.batch, canWrite);
     return isSaved ? { status: 'saved' } : { status: 'discarded' };
   };
 }
