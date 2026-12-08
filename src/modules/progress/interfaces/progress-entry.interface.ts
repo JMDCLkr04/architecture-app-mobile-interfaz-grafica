@@ -5,6 +5,7 @@ import type { progressEntrySchema } from '@/modules/progress/schemas/progress-en
 export type ProgressEntry = z.infer<typeof progressEntrySchema>;
 
 export interface ProgressEntryFilters {
+  budgetItemId?: string;
   from?: string;
   to?: string;
 }
@@ -18,6 +19,7 @@ export interface ProgressEntryPage {
 export interface ProgressEntryQuery {
   page: number;
   limit: number;
+  budgetItemId?: string;
   from?: string;
   to?: string;
 }

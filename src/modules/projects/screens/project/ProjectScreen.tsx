@@ -11,8 +11,8 @@ import { ProjectHeader } from '@/modules/projects/components/ProjectHeader';
 import { ProjectTabs } from '@/modules/projects/components/ProjectTabs';
 import { useProjectTabs } from '@/modules/projects/hooks/useProjectTabs';
 import { ErrorState } from '@/shared/components/ErrorState';
-import type { ProjectTabKey } from '@/modules/projects/constants/project-tabs.constants';
 import { Fab } from '@/shared/components/Fab';
+import type { ProjectTabKey } from '@/modules/projects/constants/project-tabs.constants';
 
 export function ProjectScreen() {
   const router = useRouter();
