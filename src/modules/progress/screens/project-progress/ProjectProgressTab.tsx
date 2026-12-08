@@ -1,0 +1,61 @@
+import { useRouter } from 'expo-router';
+import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
+
+import { colors, fontSize, spacing } from '@/lib/theme';
+import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
+import { ProgressFiltersBar } from '@/modules/progress/components/ProgressFiltersBar';
+import { useProgressTimeline } from '@/modules/progress/hooks/queries/useProgressTimeline';
+import { useProgressFilters } from '@/modules/progress/hooks/useProgressFilters';
+import type { ProgressSummaryCategory } from '@/modules/progress/interfaces/progress-summary.interface';
+
+interface ProjectProgressTabProps {
+  projectId: string;
+  categories: ProgressSummaryCategory[];
+}
+
+export function ProjectProgressTab({ projectId, categories }: ProjectProgressTabProps) {
+  const router = useRouter();
+  const { selection, filters, select, authors } = useProgressFilters();
+  const timeline = useProgressTimeline(projectId, filters);
+
+  const loadMore = () => {
+    if (timeline.hasNextPage && !timeline.isFetchingNextPage) void timeline.fetchNextPage();
+  };
+
+  return (
+    <SectionList
+      contentContainerStyle={styles.list}
+      sections={timeline.data ?? []}
+      keyExtractor={(entry) => entry.id}
+      refreshing={timeline.isRefetching && !timeline.isFetchingNextPage}
+      onRefresh={() => void timeline.refetch()}
+      onEndReached={loadMore}
+      stickySectionHeadersEnabled={false}
+      ListHeaderComponent={
+        <View>
+          <ProgressFiltersBar selection={selection} categories={categories} authors={authors} onChange={select} />
+          {timeline.error && <Text style={styles.caption}>{timeline.error.message}</Text>}
+        </View>
+      }
+      ListEmptyComponent={
+        timeline.isLoading
+          ? <ActivityIndicator />
+          : <Text style={styles.caption}>No hay avances con estos filtros.</Text>
+      }
+      ListFooterComponent={timeline.isFetchingNextPage ? <ActivityIndicator /> : undefined}
+      renderSectionHeader={({ section }) => <Text style={styles.day}>{section.title}</Text>}
+      renderItem={({ item }) => (
+        <ProgressEntryCard
+          entry={item}
+          onPress={(entryId) => router.push(`/projects/${projectId}/progress/${entryId}`)}
+        />
+      )}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  list: { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxxl * 2 },
+  day: { fontSize: fontSize.bodyLg, fontWeight: '600', marginTop: spacing.md, textTransform: 'capitalize' },
+  caption: { color: colors.muted },
+});

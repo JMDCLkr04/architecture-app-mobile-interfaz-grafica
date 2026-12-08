@@ -6,6 +6,8 @@ export type ProgressEntry = z.infer<typeof progressEntrySchema>;
 
 export interface ProgressEntryFilters {
   budgetItemId?: string;
+  categoryId?: string;
+  recordedById?: string;
   from?: string;
   to?: string;
 }
@@ -16,10 +18,14 @@ export interface ProgressEntryPage {
   totalPages: number;
 }
 
-export interface ProgressEntryQuery {
+export type ProgressEntryQuery = Omit<ProgressEntryFilters, 'from' | 'to'> & {
   page: number;
   limit: number;
-  budgetItemId?: string;
   from?: string;
   to?: string;
+};
+
+export interface ProgressDaySection {
+  title: string;
+  data: ProgressEntry[];
 }

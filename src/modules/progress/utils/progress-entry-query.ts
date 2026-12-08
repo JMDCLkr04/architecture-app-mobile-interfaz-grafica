@@ -4,13 +4,13 @@ import { endOfLocalDay, startOfLocalDay } from '@/modules/progress/utils/progres
 export const PROGRESS_PAGE_SIZE = 20;
 
 export function toProgressEntryQuery(
-  { budgetItemId, from, to }: ProgressEntryFilters,
+  { from, to, ...filters }: ProgressEntryFilters,
   page: number,
 ): ProgressEntryQuery {
   return {
+    ...filters,
     page,
     limit: PROGRESS_PAGE_SIZE,
-    budgetItemId,
     from: from ? startOfLocalDay(from) : undefined,
     to: to ? endOfLocalDay(to) : undefined,
   };

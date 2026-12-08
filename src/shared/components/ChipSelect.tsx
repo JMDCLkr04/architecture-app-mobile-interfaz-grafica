@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { colors, fontSize, radius, spacing } from '@/lib/theme';
+
+export interface ChipOption {
+  value: string;
+  label: string;
+}
+
+interface ChipSelectProps {
+  placeholder: string;
+  options: ChipOption[];
+  value?: string;
+  onChange: (value?: string) => void;
+}
+
+// Chip que abre una lista para elegir una opción o quitar el filtro.
+export function ChipSelect({ placeholder, options, value, onChange }: ChipSelectProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const selected = options.find((option) => option.value === value);
+
+  const choose = (next?: string) => {
+    onChange(next);
+    setIsOpen(false);
+  };
+
+  return (
+    <>
+      <Pressable onPress={() => setIsOpen(true)} style={[styles.chip, selected && styles.chipActive]}>
+        <Text numberOfLines={1} style={[styles.chipLabel, selected && styles.chipLabelActive]}>
+          {selected?.label ?? placeholder} ▾
+        </Text>
+      </Pressable>
+      <Modal visible={isOpen} transparent animationType="slide" onRequestClose={() => setIsOpen(false)}>
+        <Pressable style={styles.backdrop} onPress={() => setIsOpen(false)} />
+        <View style={styles.sheet}>
+          <Text style={styles.title}>{placeholder}</Text>
+          <FlatList
+            data={[{ value: '', label: 'Todos' }, ...options]}
+            keyExtractor={(option) => option.value || 'all'}
+            renderItem={({ item }) => (
+              <Pressable onPress={() => choose(item.value || undefined)} style={styles.option}>
+                <Text style={item.value === (value ?? '') && styles.optionActive}>{item.label}</Text>
+              </Pressable>
+            )}
+          />
+        </View>
+      </Modal>
+    </>
+  );
+}
+
+const SHEET_MAX_HEIGHT = '60%';
+const BACKDROP_OPACITY = 0.3;
+
+const styles = StyleSheet.create({
+  chip: {
+    maxWidth: 200, paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
+    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
+  },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipLabel: { fontSize: fontSize.label, color: colors.muted },
+  chipLabelActive: { color: colors.onPrimary },
+  backdrop: { flex: 1, backgroundColor: 'black', opacity: BACKDROP_OPACITY },
+  sheet: { maxHeight: SHEET_MAX_HEIGHT, backgroundColor: colors.surface, padding: spacing.lg, gap: spacing.sm },
+  title: { fontSize: fontSize.section, fontWeight: '600' },
+  option: { paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  optionActive: { color: colors.primary, fontWeight: '600' },
+});

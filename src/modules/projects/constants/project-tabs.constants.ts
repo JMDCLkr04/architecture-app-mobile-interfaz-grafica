@@ -9,9 +9,9 @@ export interface ProjectTab {
   roles: UserRole[];
 }
 
-// Avances y Resumen se muestran deshabilitadas hasta construirlas.
+// Una pestaña aún no construida se muestra deshabilitada.
 export const PROJECT_TABS: ProjectTab[] = [
   { key: 'budget', label: 'Presupuesto', isAvailable: true, roles: ['architect', 'resident'] },
-  { key: 'progress', label: 'Avances', isAvailable: false, roles: ['architect', 'resident'] },
+  { key: 'progress', label: 'Avances', isAvailable: true, roles: ['architect', 'resident'] },
   { key: 'summary', label: 'Resumen', isAvailable: false, roles: ['architect'] },
 ];
