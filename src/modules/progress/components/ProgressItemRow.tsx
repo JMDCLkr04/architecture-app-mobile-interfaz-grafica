@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatPercent, formatQuantity } from '@/lib/format';
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
@@ -7,13 +7,18 @@ import type { ProgressSummaryItem } from '@/modules/progress/interfaces/progress
 
 interface ProgressItemRowProps {
   item: ProgressSummaryItem;
+  onPress: (budgetItemId: string) => void;
 }
 
-export function ProgressItemRow({ item }: ProgressItemRowProps) {
+export function ProgressItemRow({ item, onPress }: ProgressItemRowProps) {
   const isOver = item.remainingQuantity < 0;
 
   return (
-    <View style={styles.row}>
+    <Pressable
+      onPress={() => onPress(item.budgetItemId)}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       <Text style={styles.title}>
         {item.code ? `${item.code} · ` : ''}
         {item.description}
@@ -28,14 +33,15 @@ export function ProgressItemRow({ item }: ProgressItemRowProps) {
       <Text style={[styles.caption, isOver && styles.over]}>
         {isOver
           ? `Excedido en ${formatQuantity(-item.remainingQuantity)} ${item.unit}`
-          : `Restante: ${formatQuantity(item.remainingQuantity)} ${item.unit}`}
+          : `Falta: ${formatQuantity(item.remainingQuantity)} ${item.unit}`}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: { padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, gap: spacing.xs },
+  pressed: { opacity: 0.75 },
   title: { fontWeight: '600' },
   figures: { flexDirection: 'row', justifyContent: 'space-between' },
   caption: { color: colors.muted, fontSize: fontSize.caption },

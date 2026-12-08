@@ -1,0 +1,45 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import type { ProjectTab, ProjectTabKey } from '@/modules/projects/constants/project-tabs.constants';
+
+interface ProjectTabsProps {
+  tabs: ProjectTab[];
+  activeKey: ProjectTabKey;
+  onChange: (key: ProjectTabKey) => void;
+}
+
+export function ProjectTabs({ tabs, activeKey, onChange }: ProjectTabsProps) {
+  return (
+    <View style={styles.row}>
+      {tabs.map((tab) => {
+        const isActive = tab.key === activeKey;
+        return (
+          <Pressable
+            key={tab.key}
+            disabled={!tab.isAvailable}
+            onPress={() => onChange(tab.key)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive, disabled: !tab.isAvailable }}
+            style={[styles.tab, isActive && styles.tabActive]}
+          >
+            <Text style={[styles.label, isActive && styles.labelActive, !tab.isAvailable && styles.labelDisabled]}>
+              {tab.label}
+            </Text>
+            {!tab.isAvailable && <Text style={styles.soon}>Pronto</Text>}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tabActive: { borderBottomColor: colors.primary },
+  label: { fontSize: fontSize.body, fontWeight: '500', color: colors.muted },
+  labelActive: { color: colors.primary },
+  labelDisabled: { opacity: 0.5 },
+  soon: { fontSize: fontSize.caption, color: colors.muted },
+});

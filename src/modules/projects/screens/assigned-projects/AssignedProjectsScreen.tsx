@@ -29,7 +29,7 @@ export function AssignedProjectsScreen() {
         projects={projects}
         isRefreshing={isRefetching}
         onRefresh={() => void refetch()}
-        onOpenProject={(id) => router.push(`/projects/${id}/progress`)}
+        onOpenProject={(id) => router.push(`/projects/${id}`)}
       />
     </View>
   );
