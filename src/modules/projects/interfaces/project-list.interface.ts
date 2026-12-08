@@ -23,5 +23,5 @@ export interface ProjectListRepository extends ProjectListReader {
     batch: ProjectSyncBatch,
     canWrite: () => boolean,
   ): Promise<boolean>;
-  remove(userId: string, canWrite: () => boolean): Promise<boolean>;
+  remove(userId: string, canWrite?: () => boolean): Promise<boolean>;
 }

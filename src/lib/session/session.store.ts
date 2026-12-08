@@ -2,7 +2,6 @@ import * as SecureStore from 'expo-secure-store';
 import Toast from 'react-native-toast-message';
 import { create } from 'zustand';
 
-import { removeSavedProjects } from '@/lib/db/project-list-writes.repository';
 import { queryClient } from '@/lib/queryClient';
 import { toUserRoles } from '@/lib/session/roles';
 import type { UserRole } from '@/lib/session/roles';
@@ -30,6 +29,14 @@ interface SessionState {
 const SESSION_KEY = 'session';
 const SIGNED_OUT = { token: null, userId: null, roles: [], fullName: null, email: null };
 let pendingLogout: Promise<void> | undefined;
+
+type LocalDataCleanup = (userId: string) => Promise<unknown>;
+let clearLocalData: LocalDataCleanup = async () => undefined;
+
+// La raíz de la app indica qué datos locales borrar al cerrar sesión: así la sesión no depende de cada feature.
+export function configureLocalDataCleanup(cleanup: LocalDataCleanup): void {
+  clearLocalData = cleanup;
+}
 
 function readSession(value: string | null): Session | null {
   if (!value) return null;
@@ -77,7 +84,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       .then(async () => {
         set(SIGNED_OUT);
         queryClient.clear();
-        await removeSavedProjects(userId);
+        await clearLocalData(userId);
       })
       .catch(() => {
         const message = get().token

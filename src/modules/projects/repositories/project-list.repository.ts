@@ -1,11 +1,13 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
 import { getDatabase } from '@/lib/db';
-import { DISCARD_PROJECT_WRITE, queueProjectWrite, removeSavedProjects } from '@/lib/db/project-list-writes.repository';
+import { runGuardedTransaction } from '@/lib/db/transaction';
 import { projectSyncCheckpointSchema } from '@/modules/projects/schemas/project-list.schema';
 import { mapProjectListRows } from '@/modules/projects/utils/project-list.mapper';
 import type { ProjectListRepository, ProjectSyncBatch } from '@/modules/projects/interfaces/project-list.interface';
-import type { SQLiteDatabase } from 'expo-sqlite';
 
 const storedCheckpointSchema = projectSyncCheckpointSchema.nullable();
+const alwaysWritable = () => true;
 
 export const projectListRepository: ProjectListRepository = {
   async read(userId, status) {
@@ -35,27 +37,45 @@ export const projectListRepository: ProjectListRepository = {
 
   applyChanges(userId, checkpoint, batch, canWrite) {
     const lastSyncedAt = Date.now();
-    return queueProjectWrite(canWrite, async (db) => {
-      if (await readStoredCheckpoint(db, userId) !== checkpoint) throw DISCARD_PROJECT_WRITE;
+    return writeProjects(canWrite, async (db) => {
+      // Otra sincronización ya avanzó el checkpoint: este lote quedó viejo.
+      if (await readStoredCheckpoint(db, userId) !== checkpoint) return false;
 
       if (batch.mode === 'full') {
         await db.runAsync('UPDATE projects SET is_active = 0 WHERE owner_id = ? AND is_active = 1', userId);
       }
-
       await upsertProjects(db, userId, batch.projects);
       await saveCheckpoint(db, userId, batch.nextSince, lastSyncedAt);
+      return true;
     });
   },
 
-  remove: removeSavedProjects,
+  remove(userId, canWrite = alwaysWritable) {
+    return writeProjects(canWrite, async (db) => {
+      await db.runAsync('DELETE FROM projects WHERE owner_id = ?', userId);
+      await db.runAsync('DELETE FROM project_list_downloads WHERE owner_id = ?', userId);
+      return true;
+    });
+  },
 };
+
+async function writeProjects(
+  canWrite: () => boolean,
+  step: (db: SQLiteDatabase) => Promise<boolean>,
+): Promise<boolean> {
+  try {
+    return await runGuardedTransaction(canWrite, step);
+  } catch (error) {
+    throw new Error('No se pudo actualizar la lista guardada.', { cause: error });
+  }
+}
 
 async function readStoredCheckpoint(db: SQLiteDatabase, userId: string): Promise<string | null> {
   const download = await db.getFirstAsync<{ sync_since: unknown }>(
     'SELECT sync_since FROM project_list_downloads WHERE owner_id = ?', userId,
   );
   const parsed = storedCheckpointSchema.safeParse(download === null ? null : download.sync_since);
-  // A full download can recover a bad checkpoint without discarding the saved list first.
+  // Un checkpoint dañado se trata como ausente: la descarga completa lo repara sin borrar la lista.
   return parsed.success ? parsed.data : null;
 }
 

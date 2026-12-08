@@ -6,6 +6,8 @@ import type { ProjectListReader } from '@/modules/projects/interfaces/project-li
 
 export const projectListReader: ProjectListReader = projectListRepository;
 
+export const removeSavedProjects = (userId: string) => projectListRepository.remove(userId);
+
 export const refreshProjects = createRefreshProjects({
   downloadChanges: getProjectsAction,
   repository: projectListRepository,
