@@ -1,0 +1,71 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
+
+const TABS: { label: string; value: ProjectStatus }[] = [
+  { label: 'En progreso', value: 'in_progress' },
+  { label: 'Finalizadas', value: 'completed' },
+];
+
+interface Props {
+  value: ProjectStatus;
+  onChange: (status: ProjectStatus) => void;
+}
+
+export function StatusTabs({ value, onChange }: Props) {
+  return (
+    <View style={styles.row}>
+      {TABS.map((tab) => {
+        const active = tab.value === value;
+        return (
+          <Pressable
+            key={tab.value}
+            onPress={() => onChange(tab.value)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            style={[styles.tab, active ? styles.tabActive : styles.tabInactive]}
+          >
+            <Text style={[styles.label, active ? styles.labelActive : styles.labelInactive]}>
+              {tab.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginVertical: spacing.md,
+  },
+  tab: {
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tabActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  tabInactive: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+  },
+  label: {
+    fontSize: fontSize.body,
+    fontWeight: '500',
+  },
+  labelActive: {
+    color: colors.onPrimary,
+  },
+  labelInactive: {
+    color: colors.muted,
+  },
+});

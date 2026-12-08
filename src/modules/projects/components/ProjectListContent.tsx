@@ -1,7 +1,11 @@
-import { ActivityIndicator, Button, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
+import { colors, fontSize, spacing } from '@/lib/theme';
 import type { ProjectListItem } from '@/modules/projects/interfaces/project-list.interface';
 import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
+import { ProjectCard } from '@/modules/projects/components/ProjectCard';
+import { ProjectListState } from '@/modules/projects/components/ProjectListState';
+import { ProjectSyncNotice } from '@/modules/projects/components/ProjectSyncNotice';
 
 interface ProjectListContentProps {
   data?: ProjectListItem[];
@@ -16,61 +20,73 @@ interface ProjectListContentProps {
   onOpenProject: (id: string) => void;
 }
 
-const emptyMessages = {
-  in_progress: 'No tienes obras en progreso',
-  completed: 'Aún no hay obras finalizadas',
+const emptyMessages: Record<ProjectStatus, string> = {
+  in_progress: 'No tienes obras en progreso.',
+  completed: 'Aún no hay obras finalizadas.',
 };
 
 export function ProjectListContent({
-  data, status, isLoading, isRefreshing, isRefreshPaused, readError, syncError,
-  lastSyncedAt, refresh, onOpenProject,
+  data,
+  status,
+  isLoading,
+  isRefreshing,
+  isRefreshPaused,
+  readError,
+  syncError,
+  lastSyncedAt,
+  refresh,
+  onOpenProject,
 }: ProjectListContentProps) {
-  if (isLoading) return <ActivityIndicator />;
+  if (isLoading) {
+    return <ProjectListState kind="loading" />;
+  }
 
   if (!data) {
-    const message = readError?.message ?? syncError?.message ?? (isRefreshPaused
-      ? 'Conéctate a internet para descargar tus proyectos por primera vez.'
-      : 'Aún no se han descargado tus proyectos.');
-
-    return (
-      <View style={styles.notice}>
-        <Text>{message}</Text>
-        {(readError || !isRefreshPaused) && <Button title="Reintentar" onPress={refresh} />}
-      </View>
-    );
+    if (readError) {
+      return <ProjectListState kind="error" message={readError.message} onRetry={refresh} />;
+    }
+    if (syncError) {
+      return <ProjectListState kind="error" message={syncError.message} onRetry={refresh} />;
+    }
+    if (isRefreshPaused) {
+      return <ProjectListState kind="offline" />;
+    }
+    return <ProjectListState kind="not-downloaded" onRetry={refresh} />;
   }
 
   return (
     <FlatList
       data={data}
       keyExtractor={(project) => project.id}
+      contentContainerStyle={styles.list}
+      ItemSeparatorComponent={() => <View style={styles.separator} />}
       ListHeaderComponent={
-        <View style={styles.notice}>
-          {lastSyncedAt !== null && (
-            <Text>Última actualización: {new Date(lastSyncedAt).toLocaleString('es-EC')}</Text>
-          )}
-          {isRefreshPaused && <Text>Mostrando la lista guardada. Actualización en espera de conexión.</Text>}
-          {readError && <Text>No se pudo volver a leer la lista guardada.</Text>}
-          {syncError && !isRefreshPaused && (
-            <Text>No se pudo actualizar la lista. Se muestran los proyectos guardados.</Text>
-          )}
-        </View>
+        <ProjectSyncNotice
+          lastSyncedAt={lastSyncedAt}
+          isRefreshPaused={isRefreshPaused}
+          readError={readError}
+          syncError={syncError}
+        />
       }
-      ListEmptyComponent={<Text>{emptyMessages[status]}</Text>}
+      ListEmptyComponent={<Text style={styles.empty}>{emptyMessages[status]}</Text>}
       refreshing={isRefreshing}
       onRefresh={refresh}
-      renderItem={({ item }) => (
-        <Pressable onPress={() => onOpenProject(item.id)} style={styles.project}>
-          <Text style={styles.name}>{item.name}</Text>
-          <Text>{item.location}</Text>
-        </Pressable>
-      )}
+      renderItem={({ item }) => <ProjectCard item={item} onPress={onOpenProject} />}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  notice: { gap: 8 },
-  project: { padding: 12, borderWidth: 1, borderColor: '#ddd', borderRadius: 8, marginTop: 8 },
-  name: { fontWeight: '600' },
+  list: {
+    paddingBottom: spacing.lg,
+  },
+  separator: {
+    height: spacing.sm,
+  },
+  empty: {
+    color: colors.muted,
+    textAlign: 'center',
+    marginTop: spacing.xxl,
+    fontSize: fontSize.body,
+  },
 });
