@@ -8,6 +8,7 @@ export const progressKeys = {
   all,
   project,
   summary: (userId: string | null, projectId: string) => [...project(userId, projectId), 'summary'] as const,
+  financial: (userId: string | null, projectId: string) => [...project(userId, projectId), 'financial'] as const,
   entryLists,
   entries: (userId: string | null, projectId: string, filters: ProgressEntryFilters) =>
     [...entryLists(userId, projectId), filters] as const,

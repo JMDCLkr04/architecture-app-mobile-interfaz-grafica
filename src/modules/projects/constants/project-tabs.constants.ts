@@ -13,5 +13,5 @@ export interface ProjectTab {
 export const PROJECT_TABS: ProjectTab[] = [
   { key: 'budget', label: 'Presupuesto', isAvailable: true, roles: ['architect', 'resident'] },
   { key: 'progress', label: 'Avances', isAvailable: true, roles: ['architect', 'resident'] },
-  { key: 'summary', label: 'Resumen', isAvailable: false, roles: ['architect'] },
+  { key: 'summary', label: 'Resumen', isAvailable: true, roles: ['architect'] },
 ];

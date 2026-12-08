@@ -8,6 +8,7 @@ import { toUpdateProgressPayload } from '@/modules/progress/utils/progress.mappe
 import type { ProgressEntry, ProgressEntryFilters } from '@/modules/progress/interfaces/progress-entry.interface';
 import type { ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
+export { getFinancialSummaryAction as loadFinancialSummary } from '@/modules/progress/actions/get-financial-summary.action';
 export { getProgressSummaryAction as loadProgressSummary } from '@/modules/progress/actions/get-progress-summary.action';
 export { deactivateProgressAction as voidProgress } from '@/modules/progress/actions/deactivate-progress.action';
 

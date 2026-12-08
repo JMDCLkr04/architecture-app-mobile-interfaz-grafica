@@ -6,6 +6,7 @@ import { useIsArchitect } from '@/lib/session';
 import { colors, spacing } from '@/lib/theme';
 import { useProgressSummary } from '@/modules/progress/hooks/queries/useProgressSummary';
 import { ProjectProgressTab } from '@/modules/progress/screens/project-progress/ProjectProgressTab';
+import { ProjectSummaryTab } from '@/modules/progress/screens/project-summary/ProjectSummaryTab';
 import { ProjectHeader } from '@/modules/projects/components/ProjectHeader';
 import { ProjectTabs } from '@/modules/projects/components/ProjectTabs';
 import { useProjectTabs } from '@/modules/projects/hooks/useProjectTabs';
@@ -55,6 +56,7 @@ export function ProjectScreen() {
         />
       )}
       {activeTab === 'progress' && <ProjectProgressTab projectId={projectId} categories={summary.categories} />}
+      {activeTab === 'summary' && <ProjectSummaryTab projectId={projectId} />}
       {summary.categories.length > 0 && (
         <Fab label="+ Avance" onPress={() => router.push(`/projects/${projectId}/progress/new`)} />
       )}
