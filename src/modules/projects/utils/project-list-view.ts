@@ -1,4 +1,4 @@
-import type { ProjectListItem, ProjectListSnapshot } from '@/modules/projects/interfaces/project-list.interface';
+import type { ProjectListSnapshot, ProjectListView } from '@/modules/projects/interfaces/project-list.interface';
 import type { ProjectListSync } from '@/modules/projects/services/refresh-projects.service';
 
 interface LocalRead {
@@ -15,18 +15,8 @@ interface RemoteSync {
   isPaused: boolean;
 }
 
-export interface ProjectListState {
-  data: ProjectListItem[] | undefined;
-  isLoading: boolean;
-  isRefreshing: boolean;
-  isRefreshPaused: boolean;
-  readError: Error | null;
-  syncError: Error | null;
-  lastSyncedAt: number | null;
-}
-
 // Une la copia de SQLite con el estado de la sincronización en lo que la pantalla necesita mostrar.
-export function resolveProjectListState(local: LocalRead, remote: RemoteSync): ProjectListState {
+export function resolveProjectListView(local: LocalRead, remote: RemoteSync): ProjectListView {
   if (remote.data?.status === 'revoked') return revokedState(remote.data.error, remote.isPaused);
 
   const snapshot = local.data ?? null;
@@ -42,7 +32,7 @@ export function resolveProjectListState(local: LocalRead, remote: RemoteSync): P
 }
 
 // Sin acceso no se muestra la copia local aunque la lectura aún no se haya vaciado.
-function revokedState(error: Error, isRefreshPaused: boolean): ProjectListState {
+function revokedState(error: Error, isRefreshPaused: boolean): ProjectListView {
   return {
     data: undefined,
     isLoading: false,

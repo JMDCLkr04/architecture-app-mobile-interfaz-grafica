@@ -33,8 +33,8 @@ export function ProjectsListScreen() {
       <StatusTabs value={status} onChange={setStatus} />
 
       <ProjectListContent
-        {...projects}
-        refresh={refresh}
+        view={projects}
+        onRefresh={refresh}
         overviews={overviews}
         status={status}
         onOpenProject={(id) => router.push(`/projects/${id}`)}

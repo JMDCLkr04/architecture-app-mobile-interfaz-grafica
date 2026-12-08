@@ -11,6 +11,17 @@ export interface ProjectListSnapshot {
   lastSyncedAt: number;
 }
 
+// Lo que la pantalla de Obras necesita saber de la copia local y de la sincronización.
+export interface ProjectListView {
+  data: ProjectListItem[] | undefined;
+  isLoading: boolean;
+  isRefreshing: boolean;
+  isRefreshPaused: boolean;
+  readError: Error | null;
+  syncError: Error | null;
+  lastSyncedAt: number | null;
+}
+
 export interface ProjectListReader {
   read(userId: string, status?: ProjectStatus): Promise<ProjectListSnapshot | null>;
 }
