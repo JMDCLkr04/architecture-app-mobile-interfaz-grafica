@@ -1,7 +1,7 @@
-import { configureLocalDataCleanup, useSessionStore } from '@/lib/session/session.store';
-import type { Session } from '@/lib/session/session.store';
+import { useSessionStore } from '@/lib/session/session.store';
+import type { Session } from '@/lib/session/session.interface';
 
-export { configureLocalDataCleanup, useSessionStore };
+export { useSessionStore };
 export type { Session };
 export type { UserRole } from '@/lib/session/roles';
 export { toUserRoles } from '@/lib/session/roles';
