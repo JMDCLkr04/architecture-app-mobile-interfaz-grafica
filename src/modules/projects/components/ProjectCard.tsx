@@ -1,14 +1,17 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { ProjectOverviewDetails } from '@/modules/projects/components/ProjectOverviewDetails';
 import type { ProjectListItem } from '@/modules/projects/interfaces/project-list.interface';
+import type { ProjectOverview } from '@/modules/projects/interfaces/project-overview.interface';
 
 interface Props {
   item: ProjectListItem;
+  overview?: ProjectOverview;
   onPress: (id: string) => void;
 }
 
-export function ProjectCard({ item, onPress }: Props) {
+export function ProjectCard({ item, overview, onPress }: Props) {
   return (
     <Pressable
       onPress={() => onPress(item.id)}
@@ -18,6 +21,7 @@ export function ProjectCard({ item, onPress }: Props) {
     >
       <Text style={styles.name}>{item.name}</Text>
       <Text style={styles.location}>{item.location}</Text>
+      {overview && <ProjectOverviewDetails overview={overview} />}
     </Pressable>
   );
 }

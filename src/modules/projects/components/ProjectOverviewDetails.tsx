@@ -1,0 +1,37 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { formatDateTime, formatPercent } from '@/lib/format';
+import { colors, fontSize, spacing } from '@/lib/theme';
+import { ProgressBar } from '@/modules/progress/components/ProgressBar';
+import type { ProjectOverview } from '@/modules/projects/interfaces/project-overview.interface';
+
+interface ProjectOverviewDetailsProps {
+  overview: ProjectOverview;
+}
+
+export function ProjectOverviewDetails({ overview }: ProjectOverviewDetailsProps) {
+  return (
+    <View style={styles.container}>
+      <View style={styles.row}>
+        <View style={styles.bar}>
+          <ProgressBar percent={overview.progressPercent} />
+        </View>
+        <Text style={styles.percent}>{formatPercent(overview.progressPercent)}</Text>
+      </View>
+      <Text style={styles.caption}>
+        {overview.resident ? `Residente: ${overview.resident.fullName}` : 'Sin residente asignado'}
+      </Text>
+      <Text style={styles.caption}>
+        {overview.lastProgressAt ? `Último avance: ${formatDateTime(overview.lastProgressAt)}` : 'Sin avances registrados'}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { gap: spacing.xs, marginTop: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  bar: { flex: 1 },
+  percent: { fontWeight: '600', fontSize: fontSize.label },
+  caption: { color: colors.muted, fontSize: fontSize.caption },
+});

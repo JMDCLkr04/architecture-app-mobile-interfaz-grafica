@@ -7,6 +7,7 @@ import { spacing } from '@/lib/theme';
 import { ProjectListContent } from '@/modules/projects/components/ProjectListContent';
 import { ProjectsHeader } from '@/modules/projects/components/ProjectsHeader';
 import { StatusTabs } from '@/modules/projects/components/StatusTabs';
+import { useProjectOverviews } from '@/modules/projects/hooks/queries/useProjectOverviews';
 import { useProjects } from '@/modules/projects/hooks/queries/useProjects';
 import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
 
@@ -15,6 +16,12 @@ export function ProjectsListScreen() {
   const logout = useSessionStore((s) => s.logout);
   const [status, setStatus] = useState<ProjectStatus>('in_progress');
   const projects = useProjects(status);
+  const { data: overviews, refetch: refetchOverviews } = useProjectOverviews();
+
+  const refresh = () => {
+    projects.refresh();
+    void refetchOverviews();
+  };
 
   return (
     <View style={styles.screen}>
@@ -27,6 +34,8 @@ export function ProjectsListScreen() {
 
       <ProjectListContent
         {...projects}
+        refresh={refresh}
+        overviews={overviews}
         status={status}
         onOpenProject={(id) => router.push(`/projects/${id}`)}
       />

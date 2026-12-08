@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
+import { projectKeys } from '@/lib/query/keys/projects.keys';
 import { useSessionStore } from '@/lib/session';
 import { saveProgressChanges } from '@/modules/progress/services/progress-api.dependencies';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
@@ -15,6 +16,7 @@ export function useUpdateProgress(projectId: string, entry: ProgressEntry) {
     mutationFn: (form: ProgressFormValues) => saveProgressChanges(projectId, entry, form),
     onSuccess: ({ message }) => {
       void queryClient.invalidateQueries({ queryKey: progressKeys.project(userId, projectId) });
+      void queryClient.invalidateQueries({ queryKey: projectKeys.overview(userId) });
       Toast.show({ type: 'success', text1: message });
     },
   });

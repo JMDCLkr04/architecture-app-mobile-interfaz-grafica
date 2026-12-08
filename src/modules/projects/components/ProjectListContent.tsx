@@ -2,6 +2,7 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
 import type { ProjectListItem } from '@/modules/projects/interfaces/project-list.interface';
+import type { ProjectOverviewIndex } from '@/modules/projects/interfaces/project-overview.interface';
 import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
 import { ProjectCard } from '@/modules/projects/components/ProjectCard';
 import { ProjectListState } from '@/modules/projects/components/ProjectListState';
@@ -9,6 +10,7 @@ import { ProjectSyncNotice } from '@/modules/projects/components/ProjectSyncNoti
 
 interface ProjectListContentProps {
   data?: ProjectListItem[];
+  overviews?: ProjectOverviewIndex;
   status: ProjectStatus;
   isLoading: boolean;
   isRefreshing: boolean;
@@ -27,6 +29,7 @@ const emptyMessages: Record<ProjectStatus, string> = {
 
 export function ProjectListContent({
   data,
+  overviews,
   status,
   isLoading,
   isRefreshing,
@@ -71,7 +74,7 @@ export function ProjectListContent({
       ListEmptyComponent={<Text style={styles.empty}>{emptyMessages[status]}</Text>}
       refreshing={isRefreshing}
       onRefresh={refresh}
-      renderItem={({ item }) => <ProjectCard item={item} onPress={onOpenProject} />}
+      renderItem={({ item }) => <ProjectCard item={item} overview={overviews?.[item.id]} onPress={onOpenProject} />}
     />
   );
 }
