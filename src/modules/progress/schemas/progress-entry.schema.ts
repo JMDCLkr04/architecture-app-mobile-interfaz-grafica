@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { pageMetadataSchema } from '@/lib/api/pagination.schema';
+
 export const progressEntrySchema = z.object({
   id: z.string().min(1),
   budgetItem: z.object({
@@ -18,8 +20,5 @@ export const progressEntrySchema = z.object({
 
 export const progressEntryPageResponseSchema = z.object({
   data: z.array(progressEntrySchema),
-  metadata: z.object({
-    page: z.number().int(),
-    totalPages: z.number().int(),
-  }),
+  metadata: pageMetadataSchema,
 });

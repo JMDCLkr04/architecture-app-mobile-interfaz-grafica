@@ -7,6 +7,8 @@ import { ProjectContractDetails } from '@/modules/projects/components/ProjectCon
 import { ResidentSection } from '@/modules/projects/components/ResidentSection';
 import { useProjectResident } from '@/modules/projects/hooks/mutations/useProjectResident';
 import { useProjectDetail } from '@/modules/projects/hooks/queries/useProjectDetail';
+import { useResidents } from '@/modules/residents/hooks/queries/useResidents';
+import { toResidentOptions } from '@/modules/residents/utils/resident-options';
 import { ErrorState } from '@/shared/components/ErrorState';
 
 export function ProjectInfoScreen() {
@@ -15,6 +17,7 @@ export function ProjectInfoScreen() {
   const { data: project, isLoading, error, refetch } = useProjectDetail(projectId);
   const { mutate: deleteBudget, isPending: isDeleting } = useDeleteBudget(projectId);
   const resident = useProjectResident(projectId);
+  const { data: residentOptions = [] } = useResidents(toResidentOptions);
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
 
@@ -40,6 +43,7 @@ export function ProjectInfoScreen() {
       <ProjectContractDetails project={project} />
       <ResidentSection
         resident={project.resident}
+        residentOptions={residentOptions}
         isSaving={resident.isSaving}
         onAssign={resident.assign}
         onRemove={resident.remove}

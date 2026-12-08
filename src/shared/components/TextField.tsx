@@ -5,7 +5,7 @@ import { colors, fontSize, radius, spacing } from '@/lib/theme';
 
 type TextFieldProps = Pick<
   TextInputProps,
-  'value' | 'onChangeText' | 'onBlur' | 'placeholder' | 'keyboardType' | 'autoCapitalize' | 'multiline'
+  'value' | 'onChangeText' | 'onBlur' | 'placeholder' | 'keyboardType' | 'autoCapitalize' | 'multiline' | 'secureTextEntry'
 > & {
   label: string;
   error?: string;

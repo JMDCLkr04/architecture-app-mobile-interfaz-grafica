@@ -13,10 +13,11 @@ interface ChipSelectProps {
   options: ChipOption[];
   value?: string;
   onChange: (value?: string) => void;
+  clearLabel?: string;
 }
 
 // Chip que abre una lista para elegir una opción o quitar el filtro.
-export function ChipSelect({ placeholder, options, value, onChange }: ChipSelectProps) {
+export function ChipSelect({ placeholder, options, value, onChange, clearLabel = 'Todos' }: ChipSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
 
@@ -37,7 +38,7 @@ export function ChipSelect({ placeholder, options, value, onChange }: ChipSelect
         <View style={styles.sheet}>
           <Text style={styles.title}>{placeholder}</Text>
           <FlatList
-            data={[{ value: '', label: 'Todos' }, ...options]}
+            data={[{ value: '', label: clearLabel }, ...options]}
             keyExtractor={(option) => option.value || 'all'}
             renderItem={({ item }) => (
               <Pressable onPress={() => choose(item.value || undefined)} style={styles.option}>

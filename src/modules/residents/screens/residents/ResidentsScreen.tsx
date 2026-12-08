@@ -1,0 +1,53 @@
+import { useRouter } from 'expo-router';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+
+import { colors, fontSize, spacing } from '@/lib/theme';
+import { ResidentCard } from '@/modules/residents/components/ResidentCard';
+import { useResidents } from '@/modules/residents/hooks/queries/useResidents';
+import { ErrorState } from '@/shared/components/ErrorState';
+import { Fab } from '@/shared/components/Fab';
+
+export function ResidentsScreen() {
+  const router = useRouter();
+  const { data: residents, isLoading, isRefetching, error, refetch } = useResidents();
+
+  if (isLoading) return <ActivityIndicator style={styles.loader} />;
+  if (!residents) {
+    return <ErrorState message={error?.message ?? 'No se pudieron cargar los residentes.'} onRetry={() => void refetch()} />;
+  }
+
+  return (
+    <View style={styles.screen}>
+      <FlatList
+        contentContainerStyle={styles.list}
+        data={residents}
+        keyExtractor={(resident) => resident.id}
+        refreshing={isRefetching}
+        onRefresh={() => void refetch()}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text style={styles.title}>Residentes</Text>
+            {error && <Text style={styles.caption}>No se pudo actualizar. Se muestran los últimos datos.</Text>}
+          </View>
+        }
+        ListEmptyComponent={<Text style={styles.caption}>Aún no tienes residentes. Crea el primero.</Text>}
+        renderItem={({ item }) => (
+          <ResidentCard
+            resident={item}
+            onPress={(residentId) => router.push({ pathname: '/residents/[residentId]', params: { residentId } })}
+          />
+        )}
+      />
+      <Fab label="+ Residente" onPress={() => router.push('/residents/new')} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  loader: { flex: 1 },
+  screen: { flex: 1 },
+  list: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.sm, paddingBottom: spacing.xxxl * 2 },
+  header: { gap: spacing.xs, marginBottom: spacing.sm },
+  title: { fontSize: fontSize.title, fontWeight: '600' },
+  caption: { color: colors.muted },
+});
