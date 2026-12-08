@@ -11,12 +11,16 @@ export interface Session {
   token: string;
   userId: string;
   roles: UserRole[];
+  fullName: string;
+  email: string;
 }
 
 interface SessionState {
   token: string | null;
   userId: string | null;
   roles: UserRole[];
+  fullName: string | null;
+  email: string | null;
   isHydrated: boolean;
   setSession: (session: Session) => Promise<void>;
   logout: () => Promise<void>;
@@ -24,6 +28,7 @@ interface SessionState {
 }
 
 const SESSION_KEY = 'session';
+const SIGNED_OUT = { token: null, userId: null, roles: [], fullName: null, email: null };
 let pendingLogout: Promise<void> | undefined;
 
 function readSession(value: string | null): Session | null {
@@ -36,11 +41,15 @@ function readSession(value: string | null): Session | null {
       typeof session === 'object' && session !== null &&
       'token' in session && 'userId' in session &&
       typeof session.token === 'string' && session.token &&
-      typeof session.userId === 'string' && session.userId
+      typeof session.userId === 'string' && session.userId &&
+      'fullName' in session && typeof session.fullName === 'string' &&
+      'email' in session && typeof session.email === 'string'
     ) {
-      // Una sesión guardada antes de conocer los roles obliga a iniciar sesión de nuevo.
+      // Una sesión guardada antes de conocer roles y perfil obliga a iniciar sesión de nuevo.
       const roles = 'roles' in session ? toUserRoles(session.roles) : null;
-      return roles ? { token: session.token, userId: session.userId, roles } : null;
+      if (!roles) return null;
+
+      return { token: session.token, userId: session.userId, roles, fullName: session.fullName, email: session.email };
     }
   } catch {
     return null;
@@ -50,9 +59,7 @@ function readSession(value: string | null): Session | null {
 }
 
 export const useSessionStore = create<SessionState>((set, get) => ({
-  token: null,
-  userId: null,
-  roles: [],
+  ...SIGNED_OUT,
   isHydrated: false,
 
   setSession: async (session) => {
@@ -68,7 +75,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
 
     pendingLogout = SecureStore.deleteItemAsync(SESSION_KEY)
       .then(async () => {
-        set({ token: null, userId: null, roles: [] });
+        set(SIGNED_OUT);
         queryClient.clear();
         await removeSavedProjects(userId);
       })
@@ -86,14 +93,9 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   hydrate: async () => {
     try {
       const session = readSession(await SecureStore.getItemAsync(SESSION_KEY));
-      set({
-        token: session?.token ?? null,
-        userId: session?.userId ?? null,
-        roles: session?.roles ?? [],
-        isHydrated: true,
-      });
+      set({ ...(session ?? SIGNED_OUT), isHydrated: true });
     } catch {
-      set({ token: null, userId: null, roles: [], isHydrated: true });
+      set({ ...SIGNED_OUT, isHydrated: true });
     }
   },
 }));

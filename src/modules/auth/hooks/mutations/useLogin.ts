@@ -9,6 +9,12 @@ export const useLogin = () => {
 
   return useMutation<LoginResponse, ApiError, LoginPayload>({
     mutationFn: loginAction,
-    onSuccess: ({ token, user }) => setSession({ token, userId: user.id, roles: toUserRoles(user.roles) ?? [] }),
+    onSuccess: ({ token, user }) => setSession({
+      token,
+      userId: user.id,
+      roles: toUserRoles(user.roles) ?? [],
+      fullName: user.fullName,
+      email: user.email,
+    }),
   });
 };

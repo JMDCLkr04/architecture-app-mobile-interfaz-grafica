@@ -8,9 +8,11 @@ export { toUserRoles } from '@/lib/session/roles';
 export { useIsArchitect } from '@/lib/session/useIsArchitect';
 
 export function getSession(): Session | null {
-  const { token, userId, roles } = useSessionStore.getState();
+  const { token, userId, roles, fullName, email } = useSessionStore.getState();
 
-  return token && userId ? { token, userId, roles } : null;
+  return token && userId && fullName !== null && email !== null
+    ? { token, userId, roles, fullName, email }
+    : null;
 }
 
 export function isSameSession(session: Session, signal?: AbortSignal): boolean {
