@@ -1,104 +1,95 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
-import { ActivityIndicator, Button, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
+import type { TextInputProps } from 'react-native';
 
 import { notifyLocal } from '@/lib/notifications';
+import { colors, fontSize, spacing } from '@/lib/theme';
 import { useCreateProject } from '@/modules/projects/hooks/mutations/useCreateProject';
 import { createProjectSchema } from '@/modules/projects/schemas/create-project.schema';
+import { TextField } from '@/shared/components/TextField';
 import type { CreateProjectPayload } from '@/modules/projects/interfaces/create-project-payload.interface';
 import type { CreateProjectForm } from '@/modules/projects/schemas/create-project.schema';
 
-const fields: {
+const FIELDS: {
   name: keyof CreateProjectForm;
   label: string;
-  placeholder?: string;
-  keyboardType?: 'default' | 'number-pad' | 'decimal-pad';
+  inputProps?: Pick<TextInputProps, 'placeholder' | 'keyboardType' | 'autoCapitalize'>;
 }[] = [
   { name: 'name', label: 'Nombre de obra' },
   { name: 'location', label: 'Ubicación' },
   { name: 'client', label: 'Contratante' },
-  { name: 'startDate', label: 'Fecha de inicio', placeholder: 'AAAA-MM-DD (ej. 2027-01-15)' },
-  { name: 'durationDays', label: 'Plazo en días', keyboardType: 'number-pad' },
-  { name: 'totalBudget', label: 'Presupuesto total (USD)', keyboardType: 'decimal-pad' },
+  {
+    name: 'startDate',
+    label: 'Fecha de inicio',
+    inputProps: { placeholder: 'AAAA-MM-DD (ej. 2027-01-15)', autoCapitalize: 'none' },
+  },
+  { name: 'durationDays', label: 'Plazo en días', inputProps: { keyboardType: 'number-pad' } },
+  { name: 'totalBudget', label: 'Presupuesto total (USD)', inputProps: { keyboardType: 'decimal-pad' } },
 ];
+
+const EMPTY_FORM: CreateProjectForm = {
+  name: '',
+  location: '',
+  client: '',
+  startDate: '',
+  durationDays: '',
+  totalBudget: '',
+};
 
 export function NewProjectScreen() {
   const router = useRouter();
   const { mutate, isPending, error } = useCreateProject();
-
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<CreateProjectForm, unknown, CreateProjectPayload>({
+  const { control, handleSubmit } = useForm<CreateProjectForm, unknown, CreateProjectPayload>({
     resolver: zodResolver(createProjectSchema),
-    defaultValues: {
-      name: '',
-      location: '',
-      client: '',
-      startDate: '',
-      durationDays: '',
-      totalBudget: '',
-    },
+    defaultValues: EMPTY_FORM,
   });
 
-  const onSubmit = (payload: CreateProjectPayload) => {
+  const create = (payload: CreateProjectPayload) =>
     mutate(payload, {
       onSuccess: (res) => {
         void notifyLocal('Obra creada', `Se registró «${payload.name}» correctamente.`);
         router.replace(`/projects/${res.data.id}`);
       },
     });
-  };
 
   return (
-    <ScrollView
-      contentContainerStyle={{ padding: 16, paddingTop: 60, gap: 12 }}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Text style={{ fontSize: 22, fontWeight: '600' }}>Nuevo proyecto</Text>
-
-      {fields.map(({ name, label, placeholder, keyboardType }) => (
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <Text style={styles.title}>Nuevo proyecto</Text>
+      {FIELDS.map(({ name, label, inputProps }) => (
         <Controller
           key={name}
           control={control}
           name={name}
-          render={({ field: { value, onChange, onBlur } }) => (
-            <View style={{ gap: 4 }}>
-              <Text>{label}</Text>
-              <TextInput
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder={placeholder}
-                keyboardType={keyboardType}
-                autoCapitalize={name === 'startDate' ? 'none' : 'sentences'}
-                style={{
-                  borderWidth: 1,
-                  borderColor: errors[name] ? '#dc2626' : '#ccc',
-                  borderRadius: 8,
-                  padding: 12,
-                }}
-              />
-              {errors[name] && (
-                <Text style={{ color: '#dc2626', fontSize: 12 }}>{errors[name]?.message}</Text>
-              )}
-            </View>
+          render={({ field, fieldState }) => (
+            <TextField
+              autoCapitalize="sentences"
+              {...inputProps}
+              label={label}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
           )}
         />
       ))}
-
-      {error && <Text style={{ color: '#dc2626' }}>{error.message}</Text>}
-
+      {error && <Text style={styles.error}>{error.message}</Text>}
       {isPending ? (
         <ActivityIndicator />
       ) : (
         <>
-          <Button title="Crear proyecto" onPress={() => handleSubmit(onSubmit)()} />
-          <Button title="Cancelar" color="#64748b" onPress={() => router.back()} />
+          <Button title="Crear proyecto" onPress={() => void handleSubmit(create)()} />
+          <Button title="Cancelar" color={colors.muted} onPress={() => router.back()} />
         </>
       )}
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.md },
+  title: { fontSize: fontSize.title, fontWeight: '600' },
+  error: { color: colors.danger },
+});
