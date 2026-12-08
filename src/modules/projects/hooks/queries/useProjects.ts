@@ -1,33 +1,20 @@
 import { useSessionStore } from '@/lib/session';
 import { useLocalProjects } from '@/modules/projects/hooks/queries/useLocalProjects';
 import { useRefreshProjects } from '@/modules/projects/hooks/queries/useRefreshProjects';
-import { projectListReader } from '@/modules/projects/services/project-list.dependencies';
+import { resolveProjectListState } from '@/modules/projects/utils/project-list-state';
 import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
 
 export function useProjects(status?: ProjectStatus) {
   const userId = useSessionStore((state) => state.userId);
-  const local = useLocalProjects(projectListReader, userId, status);
+  const local = useLocalProjects(userId, status);
   const remote = useRefreshProjects(userId);
-  const revoked = remote.data?.status === 'revoked' ? remote.data : null;
-  const snapshot = revoked ? null : local.data;
-  const readError = revoked ? null : local.error;
+  const state = resolveProjectListState(local, remote);
 
-  function refresh() {
-    if (readError) {
-      void local.refetch();
-    } else {
-      void remote.refetch({ cancelRefetch: false });
-    }
-  }
-
-  return {
-    data: snapshot?.projects,
-    isLoading: !revoked && (local.isLoading || (!snapshot && !readError && remote.isFetching)),
-    isRefreshing: !!snapshot && (local.isFetching || remote.isFetching),
-    isRefreshPaused: remote.isPaused,
-    readError,
-    syncError: revoked?.error ?? remote.error,
-    lastSyncedAt: snapshot?.lastSyncedAt ?? null,
-    refresh,
+  // Si falló la lectura de SQLite se reintenta esa lectura; si no, se vuelve a sincronizar.
+  const refresh = () => {
+    if (state.readError) void local.refetch();
+    else void remote.refetch({ cancelRefetch: false });
   };
+
+  return { ...state, refresh };
 }
