@@ -4,10 +4,9 @@ import { colors, fontSize, hitSlop, radius, spacing } from '@/lib/theme';
 
 interface Props {
   onNewProject: () => void;
-  onLogout: () => void;
 }
 
-export function ProjectsHeader({ onNewProject, onLogout }: Props) {
+export function ProjectsHeader({ onNewProject }: Props) {
   return (
     <View style={styles.row}>
       <Text style={styles.title} numberOfLines={1}>
@@ -21,16 +20,7 @@ export function ProjectsHeader({ onNewProject, onLogout }: Props) {
           hitSlop={hitSlop}
           style={({ pressed }) => [styles.btnPrimary, pressed && styles.pressed]}
         >
-          <Text style={styles.btnPrimaryLabel}>+ Nueva obra</Text>
-        </Pressable>
-        <Pressable
-          onPress={onLogout}
-          accessibilityRole="button"
-          accessibilityLabel="Cerrar sesión"
-          hitSlop={hitSlop}
-          style={({ pressed }) => [styles.btnGhost, pressed && styles.pressed]}
-        >
-          <Text style={styles.btnGhostLabel}>Cerrar sesión</Text>
+          <Text style={styles.btnPrimaryLabel}>Agregar Proyecto +</Text>
         </Pressable>
       </View>
     </View>
