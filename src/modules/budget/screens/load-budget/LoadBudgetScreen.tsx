@@ -88,7 +88,7 @@ export function LoadBudgetScreen() {
       ) : (
         <>
           <Button title="Confirmar y guardar" onPress={confirm} />
-          <Button title="Elegir otro archivo" color={colors.muted} onPress={() => void pickAnotherFile()} />
+          <Button title="Cancelar" color={colors.muted} onPress={() => router.back()} />
         </>
       )}
     </ScrollView>
