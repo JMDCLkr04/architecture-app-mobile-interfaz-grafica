@@ -30,11 +30,6 @@ export function ProgressItemRow({ item, onPress }: ProgressItemRowProps) {
         </Text>
         <Text style={[styles.caption, isOver && styles.over]}>{formatPercent(item.progressPercent)}</Text>
       </View>
-      <Text style={[styles.caption, isOver && styles.over]}>
-        {isOver
-          ? `Excedido en ${formatQuantity(-item.remainingQuantity)} ${item.unit}`
-          : `Falta: ${formatQuantity(item.remainingQuantity)} ${item.unit}`}
-      </Text>
     </Pressable>
   );
 }

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, hitSlop, spacing } from '@/lib/theme';
+import { BackButton } from '@/shared/components/BackButton';
 
 interface ProjectHeaderProps {
   name: string;
@@ -12,9 +13,7 @@ interface ProjectHeaderProps {
 export function ProjectHeader({ name, location, onBack, onOpenInfo }: ProjectHeaderProps) {
   return (
     <View style={styles.header}>
-      <Pressable onPress={onBack} hitSlop={hitSlop} accessibilityRole="button" accessibilityLabel="Volver">
-        <Text style={styles.icon}>‹</Text>
-      </Pressable>
+      <BackButton onPress={onBack} />
       <View style={styles.titles}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.location}>{location}</Text>
@@ -30,7 +29,6 @@ export function ProjectHeader({ name, location, onBack, onOpenInfo }: ProjectHea
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, paddingBottom: spacing.md },
-  icon: { fontSize: fontSize.title * 1.5, lineHeight: fontSize.title * 1.3, color: colors.primary },
   titles: { flex: 1, gap: spacing.xs },
   name: { fontSize: fontSize.title, fontWeight: '600' },
   location: { color: colors.muted },

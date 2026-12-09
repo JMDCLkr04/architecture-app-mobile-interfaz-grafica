@@ -8,8 +8,3 @@ export const formatPercent = (value: number): string => `${formatQuantity(value)
 
 export const formatDateTime = (iso: string): string => new Date(iso).toLocaleString('es-EC');
 
-// Recibe una fecha de calendario YYYY-MM-DD y devuelve DD/MM sin pasar por Date para no desplazarla de zona.
-export const formatShortDate = (calendarDate: string): string => {
-  const [, month, day] = calendarDate.split('-');
-  return `${day}/${month}`;
-};
