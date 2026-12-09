@@ -3,6 +3,7 @@ import { FlatList, StyleSheet } from 'react-native';
 
 import { useIsArchitect } from '@/lib/session';
 import { spacing } from '@/lib/theme';
+import { usePickBudgetFile } from '@/modules/budget/hooks/usePickBudgetFile';
 import { CategoryProgressCard } from '@/modules/progress/components/CategoryProgressCard';
 import { EmptyBudget } from '@/modules/projects/components/EmptyBudget';
 import type { ProgressSummaryCategory } from '@/modules/progress/interfaces/progress-summary.interface';
@@ -17,6 +18,12 @@ interface ProjectBudgetTabProps {
 export function ProjectBudgetTab({ projectId, categories, isRefreshing, onRefresh }: ProjectBudgetTabProps) {
   const router = useRouter();
   const isArchitect = useIsArchitect();
+  const pickBudgetFile = usePickBudgetFile();
+
+  const loadBudget = async () => {
+    const file = await pickBudgetFile();
+    if (file) router.push({ pathname: '/projects/[projectId]/budget', params: { projectId, ...file } });
+  };
 
   return (
     <FlatList
@@ -26,7 +33,7 @@ export function ProjectBudgetTab({ projectId, categories, isRefreshing, onRefres
       refreshing={isRefreshing}
       onRefresh={onRefresh}
       ListEmptyComponent={
-        <EmptyBudget onLoadBudget={isArchitect ? () => router.push(`/projects/${projectId}/budget`) : undefined} />
+        <EmptyBudget onLoadBudget={isArchitect ? () => void loadBudget() : undefined} />
       }
       renderItem={({ item }) => (
         <CategoryProgressCard

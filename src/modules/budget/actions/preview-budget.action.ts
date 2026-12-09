@@ -1,12 +1,12 @@
 import { api } from "@/lib/api/client";
 import { ApiResponse } from "@/lib/api/interfaces/api-response.interface";
-import type { DocumentPickerAsset } from 'expo-document-picker';
 import { XLSX_MIME } from "../constants/budget.constants";
+import type { BudgetFile } from "../interfaces/budget-file.interface";
 import { BudgetPreview } from "../interfaces/budget-preview.interface";
 
 export const previewBudgetAction = async (
     projectId: string,
-    file: DocumentPickerAsset
+    file: BudgetFile
 ): Promise<BudgetPreview> => {
     const formData = new FormData();
 

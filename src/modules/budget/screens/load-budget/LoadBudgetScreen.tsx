@@ -1,33 +1,32 @@
 import { formatMoney } from '@/lib/format';
-import * as DocumentPicker from 'expo-document-picker';
+import { colors, fontSize, radius, spacing } from '@/lib/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Button, ScrollView, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { ActivityIndicator, Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BudgetCategoryCard } from '../../components/BudgetCategoryCard';
-import { XLSX_MIME } from '../../constants/budget.constants';
 import { useCreateBudget } from '../../hooks/mutations/useCreateBudget';
 import { usePreviewBudget } from '../../hooks/mutations/usePreviewBudget';
+import { usePickBudgetFile } from '../../hooks/usePickBudgetFile';
+
+type LoadBudgetParams = { projectId: string; uri?: string; name?: string; mimeType?: string };
 
 export function LoadBudgetScreen() {
   const router = useRouter();
-  const { projectId } = useLocalSearchParams<{ projectId: string }>();
+  const { projectId, uri, name, mimeType } = useLocalSearchParams<LoadBudgetParams>();
+  const pickBudgetFile = usePickBudgetFile();
 
-  const {
-    mutate: previewFile,
-    data: preview,
-    isPending: isPreviewing,
-    error: previewError,
-    reset,
-  } = usePreviewBudget(projectId);
-
+  const { mutate: previewFile, data: preview, isPending: isPreviewing, error: previewError } =
+    usePreviewBudget(projectId);
   const { mutate: createBudget, isPending: isCreating } = useCreateBudget(projectId);
 
-  const pickFile = async () => {
-    const result = await DocumentPicker.getDocumentAsync({
-      type: XLSX_MIME,
-      copyToCacheDirectory: true,
-    });
-    if (result.canceled) return;
-    previewFile(result.assets[0]);
+  useEffect(() => {
+    if (uri && name) previewFile({ uri, name, mimeType });
+  }, [uri, name, mimeType, previewFile]);
+
+  // Picking another file updates the route params, which re-runs the preview above.
+  const pickAnotherFile = async () => {
+    const file = await pickBudgetFile();
+    if (file) router.setParams({ ...file });
   };
 
   const confirm = () => {
@@ -35,54 +34,45 @@ export function LoadBudgetScreen() {
     createBudget(preview, { onSuccess: () => router.back() });
   };
 
-  // Estado 1: elegir archivo
-  if (!preview) {
+  if (isPreviewing || (!preview && !previewError && uri)) {
     return (
-      <View style={{ flex: 1, padding: 16, paddingTop: 60, gap: 12 }}>
-        <Text style={{ fontSize: 22, fontWeight: '600' }}>Cargar presupuesto</Text>
-        <Text style={{ color: '#64748b' }}>
-          Elige un .xlsx con la hoja PRESUPUESTO y las columnas CATEGORIA, CODIGO, DESCRIPCION,
-          UNIDAD, CANTIDAD y PRECIO_UNITARIO.
-        </Text>
-
-        {previewError && (
-          <ScrollView
-            style={{ maxHeight: 220, backgroundColor: '#fee2e2', padding: 10, borderRadius: 8 }}
-          >
-            <Text style={{ color: '#991b1b' }}>{previewError.message}</Text>
-          </ScrollView>
-        )}
-
-        {isPreviewing ? (
-          <ActivityIndicator />
-        ) : (
-          <>
-            <Button title="Elegir archivo" onPress={pickFile} />
-            <Button title="Cancelar" color="#64748b" onPress={() => router.back()} />
-          </>
-        )}
+      <View style={styles.centered}>
+        <ActivityIndicator />
+        <Text style={styles.muted}>Leyendo archivo…</Text>
       </View>
     );
   }
 
-  // Estado 2: revisar
+  if (!preview) {
+    return (
+      <View style={styles.screen}>
+        <Text style={styles.title}>Cargar presupuesto</Text>
+        {previewError && (
+          <ScrollView style={styles.errorBox}>
+            <Text style={styles.errorText}>{previewError.message}</Text>
+          </ScrollView>
+        )}
+        <Button title="Elegir otro archivo" onPress={() => void pickAnotherFile()} />
+        <Button title="Cancelar" color={colors.muted} onPress={() => router.back()} />
+      </View>
+    );
+  }
+
   const { summary, warnings, categories } = preview;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 60, gap: 8 }}>
-      <Text style={{ fontSize: 22, fontWeight: '600' }}>Revisar presupuesto</Text>
+    <ScrollView contentContainerStyle={styles.review}>
+      <Text style={styles.title}>Revisar presupuesto</Text>
       <Text>
         {summary.categories} categorías · {summary.items} rubros
       </Text>
-      <Text style={{ fontSize: 16, fontWeight: '700' }}>Total: {formatMoney(summary.total)}</Text>
+      <Text style={styles.total}>Total: {formatMoney(summary.total)}</Text>
 
       {warnings.length > 0 && (
-        <View style={{ backgroundColor: '#fef3c7', padding: 10, borderRadius: 8, gap: 4 }}>
-          <Text style={{ fontWeight: '600', color: '#92400e' }}>
-            Advertencias ({warnings.length})
-          </Text>
+        <View style={styles.warningBox}>
+          <Text style={styles.warningTitle}>Advertencias ({warnings.length})</Text>
           {warnings.map((w, i) => (
-            <Text key={i} style={{ color: '#92400e', fontSize: 12 }}>
+            <Text key={i} style={styles.warningText}>
               • {w}
             </Text>
           ))}
@@ -98,9 +88,23 @@ export function LoadBudgetScreen() {
       ) : (
         <>
           <Button title="Confirmar y guardar" onPress={confirm} />
-          <Button title="Elegir otro archivo" color="#64748b" onPress={() => reset()} />
+          <Button title="Elegir otro archivo" color={colors.muted} onPress={() => void pickAnotherFile()} />
         </>
       )}
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.md },
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  review: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.sm },
+  title: { fontSize: fontSize.title, fontWeight: '600' },
+  total: { fontSize: 16, fontWeight: '700' },
+  muted: { color: colors.muted },
+  errorBox: { maxHeight: 220, backgroundColor: colors.errorBackground, padding: 10, borderRadius: radius.md },
+  errorText: { color: colors.errorText },
+  warningBox: { backgroundColor: colors.warningBackground, padding: 10, borderRadius: radius.md, gap: spacing.xs },
+  warningTitle: { fontWeight: '600', color: colors.warningText },
+  warningText: { color: colors.warningText, fontSize: fontSize.caption },
+});
