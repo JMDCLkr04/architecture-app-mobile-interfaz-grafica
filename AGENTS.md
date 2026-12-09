@@ -20,7 +20,7 @@ App móvil de gestión de obras. Roles: `architect` (contratista, dueño de la o
 - Entrega código listo para producción: sin `console.log`, sin TODOs sueltos, sin código muerto.
 - Comenta solo el "por qué" no obvio. Jamás comentarios que repitan el código.
 - Paquetes de Expo: `npx expo install`, no `npm install`. Si el paquete es nativo, avísame: requiere nuevo build de EAS.
-- Al terminar cada tarea, **autoevalúate** con la tabla de la sección 13 y dime qué reglas incumpliste y por qué.
+- Al terminar cada tarea, **autoevalúate** con la tabla de la sección 15 y dime qué reglas incumpliste y por qué.
 
 ## 3. MODO ACTUAL: REFACTOR PRIMERO
 
@@ -29,7 +29,6 @@ El código existente NO cumple este instructivo y tú tiendes a imitar lo que ya
 ### Reglas del refactor
 
 - Preserva el comportamiento: mismas pantallas, mismos endpoints, mismos mensajes. Si encuentras un bug, repórtalo, no lo mezcles.
-- Escribe primero los tests del servicio (o confirma que existen) y luego mueve la lógica.
 - Cada slice termina con un commit `refactor(<scope>): ...` y con lo viejo ya borrado. Nada de dejar dos implementaciones conviviendo.
 - No toques slices que no te pedí. Si ves violaciones fuera del alcance, lístalas al final.
 - El primer slice completo se convierte en **la implementación de referencia**: los siguientes la copian en estructura y estilo.
@@ -103,10 +102,10 @@ Un hook conecta TanStack Query con un servicio o un contrato de lectura y expone
 Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 `{ data, isLoading, isRefreshing, error, refreshError, lastSyncedAt, refresh }`.
 
-### Servicios: TS puro y testeable
+### Servicios: TS puro
 
 - Sin React, sin hooks, sin Zustand-hook. La sesión entra como parámetro (`Session`) o inyectada (`getSession`).
-- Reciben sus dependencias (repositorio, action) por parámetro o por factoría, para poder testear sin red ni SQLite:
+- Reciben sus dependencias (repositorio, action) por parámetro o por factoría:
   `createProjectsService({ api, repository })`.
 - Devuelven resultados explícitos, no efectos escondidos:
   ```ts
@@ -224,7 +223,7 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 - Multi-escritura o riesgo de carrera: `dataSource.transaction` (y bloqueo pesimista si hay unicidad lógica).
 - Columnas `decimal`: siempre con `decimalTransformer` de `common/transformers`.
 - Nunca devuelvas el hash del password. `password` tiene `select: false`: selecciónalo solo en login y quítalo antes de responder.
-- `synchronize: true` es solo desarrollo. Si un cambio requiere migración en producción, avísame.
+- En desarrollo el esquema sale de las entidades con `synchronize: true`: no se escriben migraciones. Antes de producción se define cómo migrar.
 - Sin `console.log`: usa `Logger` de Nest. Los mismos principios de la sección 9 aplican (funciones ≤30 líneas, SRP, sin código muerto).
 
 ## 13. Reglas de dominio
@@ -235,13 +234,7 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 - El `architect` es dueño de la obra; el `resident` solo accede a obras donde es miembro y no ve precios.
 - Un solo presupuesto por obra; para reemplazarlo se elimina el anterior.
 
-## 14. Testing
-
-- Servicios y repositorios: tests unitarios sin React.
-- Casos obligatorios en sync: respuesta vacía, error de red, 404/403, cambio de sesión a mitad de request, app cerrada a mitad de transacción.
-- Backend: tests de servicio para reglas nuevas (permisos, unicidad, cálculos de dinero).
-
-## 15. Señales de alerta: si escribes esto, está mal
+## 14. Señales de alerta: si escribes esto, está mal
 
 - Un hook que importa `useSQLiteContext`, una implementación concreta de repositorio o una action fuera de login o registro.
 - Un `queryFn` de más de ~10 líneas o con `try/catch` anidado.
@@ -254,7 +247,7 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 - Estilos o colores literales repetidos en varios archivos.
 - `any`, `!`, `console.log`, funciones largas, comentarios que narran el código.
 
-## 16. Checklist final (responde en una tabla: regla / cumplida / por qué no)
+## 15. Checklist final (responde en una tabla: regla / cumplida / por qué no)
 
 - ¿Cada archivo y función tiene una sola responsabilidad?
 - ¿Se respeta la tabla de imports por capa (sección 4)?
@@ -265,8 +258,9 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 - ¿Extraje lo repetido y evité duplicar lógica?
 - ¿Textos de UI y errores en español, código en inglés?
 - ¿Toqué solo lo que se pidió y borré lo viejo?
-- Front: `npx tsc --noEmit`. Back: `npm run lint` y `npm test`.
+- Front: `npx tsc --noEmit`. Back: `npm run lint` y `npx tsc --noEmit`.
+- En desarrollo no se escriben tests (front ni back).
 
-## 17. Commits
+## 16. Commits
 
 Conventional Commits en inglés, imperativo y con scope: `refactor(projects): split useProjects into service, repository and hooks`, `feat(auth): ...`, `fix(budget): ...`. Un cambio lógico por commit.
