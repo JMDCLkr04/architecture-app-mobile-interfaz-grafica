@@ -45,6 +45,14 @@
         {
           "locationWhenInUsePermission": "La ubicación se guarda con cada avance de obra que registras."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "La cámara se usa para tomar fotos de los avances de obra.",
+          "photosPermission": "Tus fotos se usan para adjuntarlas a los avances de obra.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
