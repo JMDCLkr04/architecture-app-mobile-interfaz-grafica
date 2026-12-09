@@ -18,6 +18,8 @@ export const progressEntrySchema = z.object({
   longitude: z.number().nullable(),
 });
 
+export const progressEntryResponseSchema = z.object({ data: progressEntrySchema });
+
 export const progressEntryPageResponseSchema = z.object({
   data: z.array(progressEntrySchema),
   metadata: pageMetadataSchema,

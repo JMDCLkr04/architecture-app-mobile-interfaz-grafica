@@ -12,6 +12,8 @@ export const progressKeys = {
   filterOptions: (userId: string | null, projectId: string) =>
     [...project(userId, projectId), 'filter-options'] as const,
   entryLists,
+  entry: (userId: string | null, projectId: string, progressId: string) =>
+    [...project(userId, projectId), 'entry', progressId] as const,
   entries: (userId: string | null, projectId: string, filters: ProgressEntryFilters) =>
     [...entryLists(userId, projectId), filters] as const,
 };
