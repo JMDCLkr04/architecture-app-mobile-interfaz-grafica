@@ -41,7 +41,7 @@ export function ProjectScreen() {
         <ProjectHeader
           name={summary.project.name}
           location={summary.project.location}
-          progressPercent={summary.progressPercent}
+          onBack={() => router.back()}
           onOpenInfo={isArchitect ? () => router.push(`/projects/${projectId}/info`) : undefined}
         />
         <ProjectTabs tabs={tabs} activeKey={activeTab} onChange={setActiveTab} />
