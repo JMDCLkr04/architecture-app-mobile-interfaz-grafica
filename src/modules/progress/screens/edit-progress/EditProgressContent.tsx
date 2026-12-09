@@ -5,7 +5,7 @@ import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useDeactivateProgress } from '@/modules/progress/hooks/mutations/useDeactivateProgress';
 import { useUpdateProgress } from '@/modules/progress/hooks/mutations/useUpdateProgress';
-import { useBudgetItemProgress } from '@/modules/progress/hooks/queries/useBudgetItemProgress';
+import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
 import { ErrorState } from '@/shared/components/ErrorState';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
 import type { ProgressFormInput, ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
@@ -18,7 +18,10 @@ interface EditProgressContentProps {
 
 export function EditProgressContent({ projectId, entry, defaultValues }: EditProgressContentProps) {
   const router = useRouter();
-  const { data: items, isLoading, error, refetch } = useBudgetItemProgress(projectId, entry.budgetItem.id);
+  const { data: items, isLoading, error, refetch } = useRecordableItems(projectId, {
+    budgetItemId: entry.budgetItem.id,
+    excludeProgressId: entry.id,
+  });
   const update = useUpdateProgress(projectId, entry);
   const deactivate = useDeactivateProgress(projectId);
 
@@ -51,7 +54,6 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
       <ProgressForm
         items={items}
         defaultValues={defaultValues}
-        previousQuantity={entry.quantity}
         submitLabel="Guardar cambios"
         isSubmitting={update.isPending}
         onSubmit={submit}

@@ -5,14 +5,14 @@ import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useRegisterProgress } from '@/modules/progress/hooks/mutations/useRegisterProgress';
 import { useNewProgressForm } from '@/modules/progress/hooks/useNewProgressForm';
-import { useBudgetItems } from '@/modules/progress/hooks/queries/useBudgetItems';
+import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
 import { ErrorState } from '@/shared/components/ErrorState';
 import type { ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
 export function NewProgressScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
-  const { data: items, isLoading, error, refetch } = useBudgetItems(projectId);
+  const { data: items, isLoading, error, refetch } = useRecordableItems(projectId);
   const defaultValues = useNewProgressForm();
   const { mutate, isPending } = useRegisterProgress(projectId);
 

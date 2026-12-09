@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
-import type { ProgressSummaryItem } from '@/modules/progress/interfaces/progress-summary.interface';
+import type { RecordableItem } from '@/modules/progress/interfaces/recordable-item.interface';
 
 interface BudgetItemPickerProps {
-  items: ProgressSummaryItem[];
+  items: RecordableItem[];
   value: string;
   onChange: (budgetItemId: string) => void;
   error?: string;
@@ -13,12 +13,12 @@ interface BudgetItemPickerProps {
 
 const LIST_MAX_HEIGHT = 280;
 
-const itemLabel = (item: ProgressSummaryItem): string =>
+const itemLabel = (item: RecordableItem): string =>
   `${item.code ? `${item.code} · ` : ''}${item.description} (${item.unit})`;
 
 export function BudgetItemPicker({ items, value, onChange, error }: BudgetItemPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const selected = items.find((item) => item.budgetItemId === value);
+  const selected = items.find((item) => item.id === value);
   const canChoose = items.length > 1 || !selected;
 
   const choose = (budgetItemId: string) => {
@@ -39,7 +39,7 @@ export function BudgetItemPicker({ items, value, onChange, error }: BudgetItemPi
       {isOpen && (
         <ScrollView style={styles.list} nestedScrollEnabled>
           {items.map((item) => (
-            <Pressable key={item.budgetItemId} onPress={() => choose(item.budgetItemId)} style={styles.option}>
+            <Pressable key={item.id} onPress={() => choose(item.id)} style={styles.option}>
               <Text>{itemLabel(item)}</Text>
             </Pressable>
           ))}

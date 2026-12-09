@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
+import { useBudgetItem } from '@/modules/budget/hooks/queries/useBudgetItem';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
-import { useBudgetItem } from '@/modules/progress/hooks/queries/useBudgetItem';
 import { useProgressEntries } from '@/modules/progress/hooks/queries/useProgressEntries';
 import { BackButton } from '@/shared/components/BackButton';
 import { ErrorState } from '@/shared/components/ErrorState';
