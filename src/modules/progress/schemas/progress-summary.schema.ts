@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { projectStatusSchema } from '@/modules/projects/schemas/project-list.schema';
-
 export const progressSummaryItemSchema = z.object({
   budgetItemId: z.string().min(1),
   code: z.string().nullable(),
@@ -21,13 +19,7 @@ export const progressSummaryCategorySchema = z.object({
 });
 
 export const progressSummarySchema = z.object({
-  project: z.object({
-    id: z.string().min(1),
-    name: z.string(),
-    location: z.string(),
-    status: projectStatusSchema,
-  }),
-  progressPercent: z.number(),
+  project: z.object({ name: z.string(), location: z.string() }),
   categories: z.array(progressSummaryCategorySchema),
 });
 
