@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { ActivityIndicator, Button, StyleSheet, View } from 'react-native';
 
@@ -17,10 +18,11 @@ interface ProgressFormProps {
   submitLabel: string;
   isSubmitting: boolean;
   onSubmit: (values: ProgressFormValues) => void;
+  children?: ReactNode;
 }
 
 export function ProgressForm({
-  items, defaultValues, submitLabel, isSubmitting, onSubmit,
+  items, defaultValues, submitLabel, isSubmitting, onSubmit, children,
 }: ProgressFormProps) {
   const { control, handleSubmit } = useForm<ProgressFormInput, unknown, ProgressFormValues>({
     resolver: zodResolver(progressFormSchema),
@@ -87,6 +89,7 @@ export function ProgressForm({
           />
         )}
       />
+      {children}
       {isSubmitting
         ? <ActivityIndicator />
         : <Button title={submitLabel} onPress={() => void handleSubmit(onSubmit)()} />}

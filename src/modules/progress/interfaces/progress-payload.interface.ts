@@ -12,3 +12,7 @@ export type UpdateProgressPayload = Partial<Pick<CreateProgressPayload, 'quantit
 export interface ProgressMutationResponse {
   message: string;
 }
+
+export interface ProgressCreatedResponse extends ProgressMutationResponse {
+  progressId: string;
+}

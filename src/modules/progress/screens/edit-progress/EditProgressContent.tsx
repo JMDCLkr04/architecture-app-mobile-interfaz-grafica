@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
+import { EntryPhotosSection } from '@/modules/progress/components/EntryPhotosSection';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useDeactivateProgress } from '@/modules/progress/hooks/mutations/useDeactivateProgress';
 import { useUpdateProgress } from '@/modules/progress/hooks/mutations/useUpdateProgress';
@@ -57,7 +58,9 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
         submitLabel="Guardar cambios"
         isSubmitting={update.isPending}
         onSubmit={submit}
-      />
+      >
+        <EntryPhotosSection projectId={projectId} entry={entry} />
+      </ProgressForm>
       {deactivate.isPending
         ? <ActivityIndicator />
         : <Button title="Anular avance" color={colors.danger} onPress={confirmVoid} />}
