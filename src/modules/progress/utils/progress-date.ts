@@ -13,14 +13,6 @@ export function toRecordedAt(recordedDate: string, now: Date): string {
   return new Date(`${recordedDate}${PAST_DAY_TIME}`).toISOString();
 }
 
-export function startOfLocalDay(date: string): string {
-  return new Date(`${date}T00:00:00`).toISOString();
-}
-
-export function endOfLocalDay(date: string): string {
-  return new Date(`${date}T23:59:59.999`).toISOString();
-}
-
 export function addDays(date: Date, days: number): Date {
   const result = new Date(date);
   result.setDate(result.getDate() + days);

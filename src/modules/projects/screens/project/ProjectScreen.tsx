@@ -55,7 +55,7 @@ export function ProjectScreen() {
           onRefresh={() => void refetch()}
         />
       )}
-      {activeTab === 'progress' && <ProjectProgressTab projectId={projectId} categories={summary.categories} />}
+      {activeTab === 'progress' && <ProjectProgressTab projectId={projectId} />}
       {activeTab === 'summary' && <ProjectSummaryTab projectId={projectId} />}
       {summary.categories.length > 0 && (
         <Fab label="+ Avance" onPress={() => router.push(`/projects/${projectId}/progress/new`)} />

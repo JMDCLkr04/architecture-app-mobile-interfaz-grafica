@@ -4,18 +4,18 @@ import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-na
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
 import { ProgressFiltersBar } from '@/modules/progress/components/ProgressFiltersBar';
+import { useProgressFilterOptions } from '@/modules/progress/hooks/queries/useProgressFilterOptions';
 import { useProgressTimeline } from '@/modules/progress/hooks/queries/useProgressTimeline';
 import { useProgressFilters } from '@/modules/progress/hooks/useProgressFilters';
-import type { ProgressSummaryCategory } from '@/modules/progress/interfaces/progress-summary.interface';
 
 interface ProjectProgressTabProps {
   projectId: string;
-  categories: ProgressSummaryCategory[];
 }
 
-export function ProjectProgressTab({ projectId, categories }: ProjectProgressTabProps) {
+export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
   const router = useRouter();
-  const { selection, filters, select, authors } = useProgressFilters();
+  const { filters, setFilters } = useProgressFilters();
+  const { data: filterOptions } = useProgressFilterOptions(projectId);
   const timeline = useProgressTimeline(projectId, filters);
 
   const loadMore = () => {
@@ -33,7 +33,7 @@ export function ProjectProgressTab({ projectId, categories }: ProjectProgressTab
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={
         <View>
-          <ProgressFiltersBar selection={selection} categories={categories} authors={authors} onChange={select} />
+          {filterOptions && <ProgressFiltersBar filters={filters} options={filterOptions} onChange={setFilters} />}
           {timeline.error && <Text style={styles.caption}>{timeline.error.message}</Text>}
         </View>
       }

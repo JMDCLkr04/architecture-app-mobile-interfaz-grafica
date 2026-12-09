@@ -9,6 +9,7 @@ import type { ProgressEntry, ProgressEntryFilters } from '@/modules/progress/int
 import type { ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
 export { getFinancialSummaryAction as loadFinancialSummary } from '@/modules/progress/actions/get-financial-summary.action';
+export { getProgressFilterOptionsAction as loadProgressFilterOptions } from '@/modules/progress/actions/get-progress-filter-options.action';
 export { getProgressSummaryAction as loadProgressSummary } from '@/modules/progress/actions/get-progress-summary.action';
 export { deactivateProgressAction as voidProgress } from '@/modules/progress/actions/deactivate-progress.action';
 
