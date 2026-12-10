@@ -5,6 +5,7 @@ import { addProjectSync } from '@/lib/db/migrations/002-add-project-sync';
 import { dropProjectListPosition } from '@/lib/db/migrations/003-drop-project-list-position';
 import { createRecordableItemsCache } from '@/lib/db/migrations/004-create-recordable-items-cache';
 import { createProgressOutbox } from '@/lib/db/migrations/005-create-progress-outbox';
+import { createOfflineSnapshots } from '@/lib/db/migrations/006-create-offline-snapshots';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
 
@@ -14,6 +15,7 @@ const migrations: Migration[] = [
   dropProjectListPosition,
   createRecordableItemsCache,
   createProgressOutbox,
+  createOfflineSnapshots,
 ];
 
 export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
