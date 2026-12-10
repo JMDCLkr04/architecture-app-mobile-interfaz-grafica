@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
-import { useSessionStore } from '@/lib/session';
+import { useUserId } from '@/lib/session';
 import { pendingProgressReader } from '@/modules/progress/services/pending-progress.dependencies';
 
 export function usePendingProgress(projectId: string) {
-  const userId = useSessionStore((state) => state.userId);
+  const userId = useUserId();
 
   return useQuery({
     queryKey: progressKeys.pending(userId, projectId),

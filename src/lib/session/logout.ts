@@ -1,28 +1,16 @@
-import Toast from 'react-native-toast-message';
-
 import { clearUserData } from '@/lib/db/user-data.repository';
 import { queryClient } from '@/lib/queryClient';
 import { deleteStoredSession } from '@/lib/session/session.storage';
+import { getSession, useSessionStore } from '@/lib/session/session.store';
 
-const LOGOUT_ERRORS = {
-  sessionKept: 'No se pudo cerrar la sesión.',
-  localDataKept: 'Cerraste sesión, pero no se pudieron borrar los proyectos guardados.',
-} as const;
+// Cerrar sesión borra todo lo del usuario. Si se llama dos veces (botón y respuestas 401 a la vez),
+// la segunda llamada ya no encuentra sesión y termina sin hacer nada.
+export async function logout(): Promise<void> {
+  const session = getSession();
+  if (!session) return;
 
-// Primero se borra el token: si eso falla, la sesión sigue abierta y no se toca nada más.
-export async function signOut(userId: string, clearSessionState: () => void): Promise<void> {
-  try {
-    await deleteStoredSession();
-  } catch {
-    showLogoutError(LOGOUT_ERRORS.sessionKept);
-    return;
-  }
-
-  clearSessionState();
-  queryClient.clear();
-  await clearUserData(userId).catch(() => showLogoutError(LOGOUT_ERRORS.localDataKept));
-}
-
-function showLogoutError(message: string): void {
-  Toast.show({ type: 'error', text1: message });
+  useSessionStore.getState().clear(); // 1. La app pasa al login de inmediato.
+  queryClient.clear();                // 2. Borra los datos en memoria de TanStack Query.
+  await deleteStoredSession();        // 3. Borra la sesión guardada en el teléfono.
+  await clearUserData(session.userId); // 4. Borra las obras guardadas en SQLite.
 }

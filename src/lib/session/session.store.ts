@@ -1,73 +1,53 @@
 import { create } from 'zustand';
 
-import { signOut } from '@/lib/session/logout';
-import { readStoredSession, saveStoredSession } from '@/lib/session/session.storage';
 import { isArchitect } from '@/lib/session/roles';
-import type { UserRole } from '@/lib/session/roles';
+import { readStoredSession, saveStoredSession } from '@/lib/session/session.storage';
 import type { Session } from '@/lib/session/session.schema';
 
 interface SessionState {
-  token: string | null;
-  userId: string | null;
-  roles: UserRole[];
-  fullName: string | null;
-  email: string | null;
+  session: Session | null;
   isHydrated: boolean;
-  setSession: (session: Session) => Promise<void>;
-  logout: () => Promise<void>;
   hydrate: () => Promise<void>;
+  signIn: (session: Session) => Promise<void>;
+  clear: () => void;
 }
 
-const SIGNED_OUT = { token: null, userId: null, roles: [], fullName: null, email: null };
-
-// Varias llamadas a logout a la vez (botón e interceptor 401) comparten la misma promesa.
-let pendingLogout: Promise<void> | undefined;
-
-export const useSessionStore = create<SessionState>((set, get) => ({
-  ...SIGNED_OUT,
+// Quién tiene la sesión abierta ahora mismo. Vive en memoria; el teléfono la guarda en session.storage.
+export const useSessionStore = create<SessionState>((set) => ({
+  session: null,
   isHydrated: false,
 
-  setSession: async (session) => {
-    if (pendingLogout) await pendingLogout;
-    await saveStoredSession(session);
-    set(session);
-  },
-
-  logout: () => {
-    if (pendingLogout) return pendingLogout;
-    const { userId } = get();
-    if (!userId) return Promise.resolve();
-
-    pendingLogout = signOut(userId, () => set(SIGNED_OUT)).finally(() => {
-      pendingLogout = undefined;
-    });
-    return pendingLogout;
-  },
-
+  // Al abrir la app: recupera la sesión guardada en el teléfono.
   hydrate: async () => {
     const session = await readStoredSession().catch(() => null);
-    set({ ...(session ?? SIGNED_OUT), isHydrated: true });
+    set({ session, isHydrated: true });
   },
+
+  // Al iniciar sesión: la guarda en el teléfono y luego en memoria.
+  signIn: async (session) => {
+    await saveStoredSession(session);
+    set({ session });
+  },
+
+  clear: () => set({ session: null }),
 }));
 
+export function useUserId(): string | null {
+  return useSessionStore((state) => state.session?.userId ?? null);
+}
+
 export function useIsArchitect(): boolean {
-  return useSessionStore((state) => isArchitect(state.roles));
+  return useSessionStore((state) => isArchitect(state.session?.roles ?? []));
 }
 
-// Lectura fuera de React (servicios): la sesión completa o null si no hay una.
+// Lectura fuera de React, por ejemplo en servicios y en el cliente HTTP.
 export function getSession(): Session | null {
-  const { token, userId, roles, fullName, email } = useSessionStore.getState();
-
-  return token && userId && fullName !== null && email !== null
-    ? { token, userId, roles, fullName, email }
-    : null;
+  return useSessionStore.getState().session;
 }
 
-// Una respuesta que llega tarde no debe escribir datos si la sesión cambió o la petición se canceló.
+// Una descarga lenta puede terminar después de un logout o de un cambio de cuenta:
+// antes de guardar su resultado se comprueba que la sesión siga siendo la misma.
 export function isSameSession(session: Session, signal?: AbortSignal): boolean {
   if (signal?.aborted) return false;
-
-  const current = getSession();
-
-  return current?.userId === session.userId && current.token === session.token;
+  return getSession()?.token === session.token;
 }

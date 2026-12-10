@@ -2,7 +2,7 @@ import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import type { InfiniteData } from '@tanstack/react-query';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
-import { useSessionStore } from '@/lib/session';
+import { useUserId } from '@/lib/session';
 import { loadProgressEntries } from '@/modules/progress/services/progress-api.dependencies';
 import type {
   ProgressEntry,
@@ -23,7 +23,7 @@ export function useProgressEntries<T = ProgressEntry[]>(
   filters: ProgressEntryFilters,
   select?: (entries: ProgressEntry[]) => T,
 ) {
-  const userId = useSessionStore((state) => state.userId);
+  const userId = useUserId();
 
   return useInfiniteQuery({
     queryKey: progressKeys.entries(userId, projectId, filters),

@@ -2,7 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import type { InfiniteData } from '@tanstack/react-query';
 
 import { residentKeys } from '@/lib/query/keys/residents.keys';
-import { useSessionStore } from '@/lib/session';
+import { useUserId } from '@/lib/session';
 import { loadResidentActivity } from '@/modules/residents/services/resident-api.dependencies';
 import type { ResidentActivity, ResidentActivityPage } from '@/modules/residents/interfaces/resident.interface';
 
@@ -15,7 +15,7 @@ const flattenActivities = (data: InfiniteData<ResidentActivityPage>): ResidentAc
   data.pages.flatMap((page) => page.activities);
 
 export function useResidentActivity(residentId: string) {
-  const userId = useSessionStore((state) => state.userId);
+  const userId = useUserId();
 
   return useInfiniteQuery({
     queryKey: residentKeys.activity(userId, residentId),

@@ -1,7 +1,7 @@
 import axios, { isAxiosError } from 'axios';
 
 import { toApiError } from '@/lib/api/error';
-import { getSession, useSessionStore } from '@/lib/session';
+import { getSession, logout } from '@/lib/session';
 
 export const api = axios.create({
   baseURL: process.env.EXPO_PUBLIC_API_URL,
@@ -28,7 +28,7 @@ api.interceptors.response.use(
       !request?.signal?.aborted &&
       request?.headers.get('Authorization') === `Bearer ${session.token}`
     ) {
-      void useSessionStore.getState().logout();
+      logout().catch(() => undefined);
     }
 
     return Promise.reject(apiError);

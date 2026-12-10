@@ -1,18 +1,24 @@
 import { Alert, Button, StyleSheet, Text, View } from 'react-native';
+import Toast from 'react-native-toast-message';
 
+import { logout } from '@/lib/session';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProfileDetails } from '@/modules/profile/components/ProfileDetails';
 import { useProfile } from '@/modules/profile/hooks/useProfile';
 import { usePendingProgressCount } from '@/modules/progress/hooks/queries/usePendingProgressCount';
 
 export function ProfileScreen() {
-  const { fullName, email, roleLabels, logout } = useProfile();
+  const { fullName, email, roleLabels } = useProfile();
   const pendingCount = usePendingProgressCount();
+
+  const signOut = () => {
+    logout().catch(() => Toast.show({ type: 'error', text1: 'No se pudieron borrar los datos guardados en el teléfono.' }));
+  };
 
   // Los avances sin enviar no se borran: se envían cuando esta misma cuenta vuelva a entrar.
   const confirmLogout = () => {
     if (pendingCount === 0) {
-      void logout();
+      signOut();
       return;
     }
     Alert.alert(
@@ -20,7 +26,7 @@ export function ProfileScreen() {
       `Tienes ${pendingCount} avance(s) guardados en el teléfono. Se enviarán cuando vuelvas a iniciar sesión con esta cuenta.`,
       [
         { text: 'Cancelar', style: 'cancel' },
-        { text: 'Cerrar sesión', style: 'destructive', onPress: () => void logout() },
+        { text: 'Cerrar sesión', style: 'destructive', onPress: signOut },
       ],
     );
   };

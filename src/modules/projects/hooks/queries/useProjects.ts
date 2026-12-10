@@ -1,11 +1,11 @@
-import { useSessionStore } from '@/lib/session';
+import { useUserId } from '@/lib/session';
 import { useLocalProjects } from '@/modules/projects/hooks/queries/useLocalProjects';
 import { useRefreshProjects } from '@/modules/projects/hooks/queries/useRefreshProjects';
 import { resolveProjectListView } from '@/modules/projects/utils/project-list-view';
 import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
 
 export function useProjects(status?: ProjectStatus) {
-  const userId = useSessionStore((state) => state.userId);
+  const userId = useUserId();
   const local = useLocalProjects(userId, status);
   const remote = useRefreshProjects(userId);
   const view = resolveProjectListView(local, remote);
