@@ -35,6 +35,8 @@ export const residentContactResponseSchema = z.object({ data: residentContactSch
 
 export const residentCreatedResponseSchema = z.object({ data: residentSchema, message: z.string() });
 
+export type ResidentCreatedResponse = z.infer<typeof residentCreatedResponseSchema>;
+
 export const residentActivityPageResponseSchema = z.object({
   data: z.array(residentActivitySchema),
   metadata: pageMetadataSchema,

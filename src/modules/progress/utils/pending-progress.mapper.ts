@@ -7,7 +7,7 @@ import type { PendingProgress } from '@/modules/progress/interfaces/pending-prog
 const photoUrisSchema = z.array(z.string());
 
 // Una fila dañada se ignora: no se puede enviar ni mostrar con datos incompletos.
-export function toPendingProgress(row: unknown): PendingProgress | null {
+function toPendingProgress(row: unknown): PendingProgress | null {
   const parsedRow = pendingProgressRowSchema.safeParse(row);
   if (!parsedRow.success) return null;
 

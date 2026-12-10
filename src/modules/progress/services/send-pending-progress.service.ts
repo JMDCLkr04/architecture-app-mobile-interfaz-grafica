@@ -5,7 +5,7 @@ import type { PendingProgress } from '@/modules/progress/interfaces/pending-prog
 import { progressOutboxRepository } from '@/modules/progress/repositories/progress-outbox.repository';
 import { isTemporarySendFailure } from '@/modules/progress/utils/is-temporary-send-failure';
 
-export interface SendPendingResult {
+interface SendPendingResult {
   sentCount: number;
   failedCount: number;
 }

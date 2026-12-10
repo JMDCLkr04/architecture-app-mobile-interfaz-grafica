@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import type { LocalPhoto } from '@/lib/media/local-photo.interface';
 
-export type PickPhotosResult =
+type PickPhotosResult =
   | { status: 'picked'; photos: LocalPhoto[] }
   | { status: 'cancelled' }
   | { status: 'denied' };

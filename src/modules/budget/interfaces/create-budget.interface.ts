@@ -1,4 +1,4 @@
-export interface CreateBudgetItem {
+interface CreateBudgetItem {
   code?: string;
   description: string;
   unit: string;
@@ -6,7 +6,7 @@ export interface CreateBudgetItem {
   unitPrice: number;
 }
 
-export interface CreateBudgetCategory {
+interface CreateBudgetCategory {
   name: string;
   items: CreateBudgetItem[];
 }

@@ -4,7 +4,7 @@ import { isConnectionError } from '@/lib/api/error';
 import { snapshotRepository } from '@/lib/offline/snapshot.repository';
 import { isSameSession, useSessionStore } from '@/lib/session';
 
-export interface OfflineCopyRequest<T> {
+interface OfflineCopyRequest<T> {
   key: string;
   schema: z.ZodType<T>;
   download: () => Promise<T>;

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 
+import type { MessageResponse } from '@/lib/api/message-response.schema';
 import { projectKeys } from '@/lib/query/keys/projects.keys';
 import { residentKeys } from '@/lib/query/keys/residents.keys';
 import { selectUserId, useSessionStore } from '@/lib/session';
@@ -11,7 +12,7 @@ export function useProjectResident(projectId: string) {
   const queryClient = useQueryClient();
   const userId = useSessionStore(selectUserId);
 
-  const onSuccess = ({ message }: { message: string }) => {
+  const onSuccess = ({ message }: MessageResponse) => {
     void queryClient.invalidateQueries({ queryKey: projectKeys.detail(userId, projectId), exact: true });
     void queryClient.invalidateQueries({ queryKey: projectKeys.overview(userId) });
     void queryClient.invalidateQueries({ queryKey: residentKeys.all });
