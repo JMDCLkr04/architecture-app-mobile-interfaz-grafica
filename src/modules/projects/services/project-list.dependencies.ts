@@ -1,4 +1,4 @@
-import { getSession, isSameSession } from '@/lib/session';
+import { isSameSession, useSessionStore } from '@/lib/session';
 import { getProjectsAction } from '@/modules/projects/actions/get-projects.action';
 import { projectListRepository } from '@/modules/projects/repositories/project-list.repository';
 import { createRefreshProjects } from '@/modules/projects/services/refresh-projects.service';
@@ -9,6 +9,6 @@ export const projectListReader: ProjectListReader = projectListRepository;
 export const refreshProjects = createRefreshProjects({
   downloadChanges: getProjectsAction,
   repository: projectListRepository,
-  getSession,
+  getSession: () => useSessionStore.getState().session,
   isSameSession,
 });

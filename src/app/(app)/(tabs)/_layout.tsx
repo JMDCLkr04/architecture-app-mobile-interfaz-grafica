@@ -1,11 +1,11 @@
 import { Tabs } from 'expo-router';
 
-import { useIsArchitect } from '@/lib/session';
+import { useSessionStore } from '@/lib/session';
 import { TabIcon } from '@/shared/components/TabIcon';
 
 // Cada rol ve solo sus pestañas: href null oculta la que no le corresponde.
 export default function TabsLayout() {
-  const isArchitect = useIsArchitect();
+  const isArchitect = useSessionStore((state) => state.session?.roles.includes('architect') ?? false);
 
   return (
     <Tabs screenOptions={{ headerShown: false }}>

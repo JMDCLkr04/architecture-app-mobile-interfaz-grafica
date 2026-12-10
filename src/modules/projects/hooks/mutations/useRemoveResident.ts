@@ -3,12 +3,12 @@ import Toast from 'react-native-toast-message';
 
 import { projectKeys } from '@/lib/query/keys/projects.keys';
 import { residentKeys } from '@/lib/query/keys/residents.keys';
-import { useUserId } from '@/lib/session';
+import { useSessionStore } from '@/lib/session';
 import { removeResident } from '@/modules/projects/services/project-api.dependencies';
 
 export function useRemoveResident(projectId: string) {
   const queryClient = useQueryClient();
-  const userId = useUserId();
+  const userId = useSessionStore((state) => state.session?.userId ?? null);
 
   return useMutation({
     mutationFn: () => removeResident(projectId),

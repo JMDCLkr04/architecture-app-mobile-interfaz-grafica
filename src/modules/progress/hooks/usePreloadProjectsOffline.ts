@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import { useUserId } from '@/lib/session';
+import { useSessionStore } from '@/lib/session';
 import {
   progressSummaryQueryOptions,
   recordableItemsQueryOptions,
@@ -12,7 +12,7 @@ const FULL_ITEM_LIST = {};
 // Descarga la obra y sus rubros de cada proyecto: quedan guardados para abrirlos y registrar sin conexión.
 export function usePreloadProjectsOffline(projects: { id: string }[] | undefined) {
   const queryClient = useQueryClient();
-  const userId = useUserId();
+  const userId = useSessionStore((state) => state.session?.userId ?? null);
 
   useEffect(() => {
     if (!userId || !projects) return;

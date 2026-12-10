@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { FlatList, StyleSheet } from 'react-native';
 
-import { useIsArchitect } from '@/lib/session';
+import { useSessionStore } from '@/lib/session';
 import { spacing } from '@/lib/theme';
 import { usePickBudgetFile } from '@/modules/budget/hooks/usePickBudgetFile';
 import { CategoryProgressCard } from '@/modules/progress/components/CategoryProgressCard';
@@ -17,7 +17,7 @@ interface ProjectBudgetTabProps {
 
 export function ProjectBudgetTab({ projectId, categories, isRefreshing, onRefresh }: ProjectBudgetTabProps) {
   const router = useRouter();
-  const isArchitect = useIsArchitect();
+  const isArchitect = useSessionStore((state) => state.session?.roles.includes('architect') ?? false);
   const pickBudgetFile = usePickBudgetFile();
 
   const loadBudget = async () => {

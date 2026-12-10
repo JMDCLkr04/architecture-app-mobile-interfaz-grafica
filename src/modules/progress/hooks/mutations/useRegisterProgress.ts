@@ -2,7 +2,7 @@ import { onlineManager, useMutation, useQueryClient } from '@tanstack/react-quer
 import Toast from 'react-native-toast-message';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
-import { useUserId } from '@/lib/session';
+import { useSessionStore } from '@/lib/session';
 import { PENDING_PROGRESS_MESSAGES } from '@/modules/progress/constants/pending-progress.constants';
 import { useSendPendingProgress } from '@/modules/progress/hooks/useSendPendingProgress';
 import { queueProgress } from '@/modules/progress/services/pending-progress.dependencies';
@@ -11,7 +11,7 @@ import type { QueueProgressInput } from '@/modules/progress/services/queue-progr
 // El avance se guarda en el teléfono y se envía en cuanto haya conexión.
 export function useRegisterProgress(projectId: string) {
   const queryClient = useQueryClient();
-  const userId = useUserId();
+  const userId = useSessionStore((state) => state.session?.userId ?? null);
   const sendPending = useSendPendingProgress();
 
   return useMutation({

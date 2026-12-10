@@ -2,7 +2,7 @@ import { mutationOptions, useMutation, useQueryClient } from '@tanstack/react-qu
 import Toast from 'react-native-toast-message';
 
 import { projectKeys } from '@/lib/query/keys/projects.keys';
-import { getSession, isSameSession } from '@/lib/session';
+import { isSameSession, useSessionStore } from '@/lib/session';
 import { saveProject } from '@/modules/projects/services/project-api.dependencies';
 import type { QueryClient } from '@tanstack/react-query';
 import type { Session } from '@/lib/session';
@@ -15,7 +15,7 @@ export function projectCreationOptions(queryClient: QueryClient) {
   return mutationOptions({
     mutationFn: saveProject,
     // La sesión al enviar viaja como contexto para no refrescar la lista de otro usuario al terminar.
-    onMutate: () => getSession(),
+    onMutate: () => useSessionStore.getState().session,
     onSuccess: (res, _payload, session) => {
       if (session && isSameSession(session)) void restartProjectRefresh(queryClient, session);
       Toast.show({ type: 'success', text1: res.message });

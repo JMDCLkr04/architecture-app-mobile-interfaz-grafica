@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { useIsOnline } from '@/lib/query/useIsOnline';
-import { useIsArchitect } from '@/lib/session';
+import { useSessionStore } from '@/lib/session';
 import { colors, spacing } from '@/lib/theme';
 import { useProgressSummary } from '@/modules/progress/hooks/queries/useProgressSummary';
 import { ProjectProgressTab } from '@/modules/progress/screens/project-progress/ProjectProgressTab';
@@ -20,7 +20,7 @@ import type { ProjectTabKey } from '@/modules/projects/constants/project-tabs.co
 export function ProjectScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
-  const isArchitect = useIsArchitect();
+  const isArchitect = useSessionStore((state) => state.session?.roles.includes('architect') ?? false);
   const tabs = useProjectTabs();
   const isOnline = useIsOnline();
   const [activeTab, setActiveTab] = useState<ProjectTabKey>('budget');

@@ -3,7 +3,7 @@ import { randomUUID } from 'expo-crypto';
 import { getCurrentCoordinates } from '@/lib/location';
 import { compressPhoto } from '@/lib/media/compress-photo';
 import { copyToPhotoFolder, deletePhotoFolder } from '@/lib/media/photo-folder';
-import { getSession, isSameSession } from '@/lib/session';
+import { isSameSession, useSessionStore } from '@/lib/session';
 import { createProgressAction } from '@/modules/progress/actions/create-progress.action';
 import { progressOutboxRepository } from '@/modules/progress/repositories/progress-outbox.repository';
 import { createDiscardPendingProgress } from '@/modules/progress/services/discard-pending-progress.service';
@@ -13,7 +13,7 @@ import type { PendingProgressReader } from '@/modules/progress/interfaces/pendin
 
 export const queueProgress = createQueueProgress({
   outbox: progressOutboxRepository,
-  getSession,
+  getSession: () => useSessionStore.getState().session,
   getLocation: getCurrentCoordinates,
   compress: compressPhoto,
   copyPhotos: copyToPhotoFolder,
@@ -25,7 +25,7 @@ export const sendPendingProgress = createSendPendingProgress({
   outbox: progressOutboxRepository,
   send: createProgressAction,
   deletePhotos: deletePhotoFolder,
-  getSession,
+  getSession: () => useSessionStore.getState().session,
   isSameSession,
 });
 

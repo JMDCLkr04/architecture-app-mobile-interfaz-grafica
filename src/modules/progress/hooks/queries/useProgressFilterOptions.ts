@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
-import { useUserId } from '@/lib/session';
+import { useSessionStore } from '@/lib/session';
 import { loadProgressFilterOptions } from '@/modules/progress/services/progress-api.dependencies';
 
 export function useProgressFilterOptions(projectId: string) {
-  const userId = useUserId();
+  const userId = useSessionStore((state) => state.session?.userId ?? null);
 
   return useQuery({
     queryKey: progressKeys.filterOptions(userId, projectId),

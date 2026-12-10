@@ -3,12 +3,12 @@ import Toast from 'react-native-toast-message';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
 import { projectKeys } from '@/lib/query/keys/projects.keys';
-import { useUserId } from '@/lib/session';
+import { useSessionStore } from '@/lib/session';
 import { voidProgress } from '@/modules/progress/services/progress-api.dependencies';
 
 export function useDeactivateProgress(projectId: string) {
   const queryClient = useQueryClient();
-  const userId = useUserId();
+  const userId = useSessionStore((state) => state.session?.userId ?? null);
 
   return useMutation({
     mutationFn: (progressId: string) => voidProgress(projectId, progressId),

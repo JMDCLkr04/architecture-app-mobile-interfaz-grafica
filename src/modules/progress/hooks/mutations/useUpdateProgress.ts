@@ -3,7 +3,7 @@ import Toast from 'react-native-toast-message';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
 import { projectKeys } from '@/lib/query/keys/projects.keys';
-import { useUserId } from '@/lib/session';
+import { useSessionStore } from '@/lib/session';
 import { saveProgressChanges } from '@/modules/progress/services/progress-api.dependencies';
 import type { PhotoChanges } from '@/modules/progress/interfaces/photo-changes.interface';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
@@ -16,7 +16,7 @@ interface UpdateProgressInput {
 
 export function useUpdateProgress(projectId: string, entry: ProgressEntry) {
   const queryClient = useQueryClient();
-  const userId = useUserId();
+  const userId = useSessionStore((state) => state.session?.userId ?? null);
 
   return useMutation({
     mutationFn: ({ form, photoChanges }: UpdateProgressInput) =>
