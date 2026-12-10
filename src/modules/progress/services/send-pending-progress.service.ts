@@ -31,7 +31,8 @@ async function sendAll(): Promise<SendPendingResult> {
   if (!session) return NOTHING_SENT;
 
   const result = { ...NOTHING_SENT };
-  for (const entry of await progressOutboxRepository.listPending(session.userId)) {
+  const entries = await progressOutboxRepository.list(session.userId);
+  for (const entry of entries.filter(({ status }) => status === 'pending')) {
     if (!isSameSession(session)) break;
 
     const outcome = await sendOne(entry);

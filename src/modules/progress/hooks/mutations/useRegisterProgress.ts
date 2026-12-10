@@ -17,8 +17,7 @@ export function useRegisterProgress(projectId: string) {
   return useMutation({
     mutationFn: (input: QueueProgressInput) => queueProgress(projectId, input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: progressKeys.pending(userId, projectId) });
-      void queryClient.invalidateQueries({ queryKey: progressKeys.pendingCount(userId) });
+      void queryClient.invalidateQueries({ queryKey: progressKeys.pending(userId) });
       Toast.show({
         type: 'success',
         text1: PENDING_PROGRESS_MESSAGES.saved,

@@ -1,13 +1,8 @@
 import { getDatabase } from '@/lib/db';
 import { parseStoredJson } from '@/lib/db/stored-json';
 
-export interface SnapshotRepository {
-  read: (userId: string, key: string) => Promise<unknown>;
-  save: (userId: string, key: string, data: unknown) => Promise<void>;
-}
-
-export const snapshotRepository: SnapshotRepository = {
-  async read(userId, key) {
+export const snapshotRepository = {
+  async read(userId: string, key: string): Promise<unknown> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<{ data: string }>(
       'SELECT data FROM offline_snapshots WHERE owner_id = ? AND key = ?',
@@ -17,7 +12,7 @@ export const snapshotRepository: SnapshotRepository = {
     return row ? parseStoredJson(row.data) : null;
   },
 
-  async save(userId, key, data) {
+  async save(userId: string, key: string, data: unknown): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO offline_snapshots (owner_id, key, data, saved_at) VALUES (?, ?, ?, ?)
@@ -27,5 +22,10 @@ export const snapshotRepository: SnapshotRepository = {
       JSON.stringify(data),
       Date.now(),
     );
+  },
+
+  async clear(userId: string): Promise<void> {
+    const db = await getDatabase();
+    await db.runAsync('DELETE FROM offline_snapshots WHERE owner_id = ?', userId);
   },
 };

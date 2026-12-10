@@ -1,4 +1,4 @@
-import { clearUserData } from '@/lib/db/user-data.repository';
+import { snapshotRepository } from '@/lib/offline/snapshot.repository';
 import { queryClient } from '@/lib/queryClient';
 import { deleteStoredSession } from '@/lib/session/session.storage';
 import { useSessionStore } from '@/lib/session/session.store';
@@ -11,5 +11,5 @@ export async function logout(): Promise<void> {
   clear();
   queryClient.clear();
   await deleteStoredSession();
-  await clearUserData(session.userId);
+  await snapshotRepository.clear(session.userId);
 }
