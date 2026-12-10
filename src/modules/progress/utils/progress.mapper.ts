@@ -1,4 +1,5 @@
 import type { Coordinates } from '@/lib/location';
+import type { PhotoChanges } from '@/modules/progress/interfaces/photo-changes.interface';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
 import type {
   CreateProgressPayload,
@@ -38,6 +39,7 @@ export function toCreateProgressPayload(
 export function toUpdateProgressPayload(
   form: ProgressFormValues,
   entry: ProgressEntry,
+  { removedPhotoIds }: PhotoChanges,
   now: Date,
 ): UpdateProgressPayload {
   const isSameDay = form.recordedDate === toLocalDateString(new Date(entry.recordedAt));
@@ -46,5 +48,6 @@ export function toUpdateProgressPayload(
     quantity: form.quantity,
     notes: form.notes,
     recordedAt: isSameDay ? undefined : toRecordedAt(form.recordedDate, now),
+    removedPhotoIds,
   };
 }

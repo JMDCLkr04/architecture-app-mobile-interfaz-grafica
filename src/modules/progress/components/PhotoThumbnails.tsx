@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import type { ImageSource } from 'expo-image';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
 
@@ -13,12 +13,11 @@ interface PhotoThumbnailsProps {
   photos: Thumbnail[];
   size?: number;
   canAdd?: boolean;
-  isBusy?: boolean;
   onAdd?: () => void;
   onRemove?: (key: string) => void;
 }
 
-export function PhotoThumbnails({ photos, size = 88, canAdd = false, isBusy = false, onAdd, onRemove }: PhotoThumbnailsProps) {
+export function PhotoThumbnails({ photos, size = 88, canAdd = false, onAdd, onRemove }: PhotoThumbnailsProps) {
   const box = { width: size, height: size };
 
   return (
@@ -38,8 +37,7 @@ export function PhotoThumbnails({ photos, size = 88, canAdd = false, isBusy = fa
           )}
         </View>
       ))}
-      {isBusy && <View style={[styles.add, box]}><ActivityIndicator /></View>}
-      {canAdd && !isBusy && onAdd && (
+      {canAdd && onAdd && (
         <Pressable accessibilityLabel="Agregar foto" onPress={onAdd} style={[styles.add, box]}>
           <Text style={styles.addText}>+</Text>
           <Text style={styles.caption}>Foto</Text>

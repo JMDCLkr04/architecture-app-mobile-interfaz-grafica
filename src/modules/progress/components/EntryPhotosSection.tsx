@@ -1,40 +1,47 @@
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useApiImageSource } from '@/lib/api/useApiImageSource';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { PhotoThumbnails } from '@/modules/progress/components/PhotoThumbnails';
 import { MAX_PROGRESS_PHOTOS } from '@/modules/progress/constants/progress-photos.constants';
-import { useProgressPhotos } from '@/modules/progress/hooks/mutations/useProgressPhotos';
-import { usePhotoSource } from '@/modules/progress/hooks/usePhotoSource';
+import { usePhotoPicker } from '@/modules/progress/hooks/usePhotoPicker';
+import type { LocalPhoto } from '@/lib/media/local-photo.interface';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
 
 interface EntryPhotosSectionProps {
-  projectId: string;
-  entry: ProgressEntry;
+  savedPhotos: ProgressEntry['photos'];
+  newPhotos: LocalPhoto[];
+  freeSlots: number;
+  onAdd: (photos: LocalPhoto[]) => void;
+  onRemoveSaved: (photoId: string) => void;
+  onRemoveNew: (uri: string) => void;
 }
 
-// Las fotos de un avance existente se suben y se quitan al momento, sin esperar a "Guardar cambios".
-export function EntryPhotosSection({ projectId, entry }: EntryPhotosSectionProps) {
+// Los cambios quedan en memoria hasta "Guardar cambios"; "Cancelar" los descarta.
+export function EntryPhotosSection({
+  savedPhotos,
+  newPhotos,
+  freeSlots,
+  onAdd,
+  onRemoveSaved,
+  onRemoveNew,
+}: EntryPhotosSectionProps) {
   const toSource = useApiImageSource();
-  const { upload, remove } = useProgressPhotos(projectId, entry.id);
-  const choose = usePhotoSource((photos) => upload.mutate(photos));
-  const free = MAX_PROGRESS_PHOTOS - entry.photos.length;
-
-  const confirmRemove = (photoId: string) =>
-    Alert.alert('Quitar foto', 'La foto se borrará del avance. ¿Continuar?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Quitar', style: 'destructive', onPress: () => remove.mutate(photoId) },
-    ]);
+  const pick = usePhotoPicker(onAdd);
+  const savedIds = new Set(savedPhotos.map((photo) => photo.id));
+  const thumbnails = [
+    ...savedPhotos.map((photo) => ({ key: photo.id, source: toSource(photo.url) })),
+    ...newPhotos.map((photo) => ({ key: photo.uri, source: { uri: photo.uri } })),
+  ];
 
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>Fotos ({entry.photos.length}/{MAX_PROGRESS_PHOTOS})</Text>
+      <Text style={styles.label}>Fotos ({thumbnails.length}/{MAX_PROGRESS_PHOTOS})</Text>
       <PhotoThumbnails
-        photos={entry.photos.map((photo) => ({ key: photo.id, source: toSource(photo.url) }))}
-        canAdd={free > 0}
-        isBusy={upload.isPending || remove.isPending}
-        onAdd={() => choose(free)}
-        onRemove={confirmRemove}
+        photos={thumbnails}
+        canAdd={freeSlots > 0}
+        onAdd={() => void pick(freeSlots)}
+        onRemove={(key) => (savedIds.has(key) ? onRemoveSaved(key) : onRemoveNew(key))}
       />
     </View>
   );

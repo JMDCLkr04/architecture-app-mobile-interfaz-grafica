@@ -19,14 +19,10 @@ export function useRegisterProgress(projectId: string) {
 
   return useMutation({
     mutationFn: ({ form, photos }: RegisterProgressInput) => registerProgress(projectId, form, photos),
-    onSuccess: (result) => {
+    onSuccess: ({ message }) => {
       void queryClient.invalidateQueries({ queryKey: progressKeys.project(userId, projectId) });
       void queryClient.invalidateQueries({ queryKey: projectKeys.overview(userId) });
-      if (result.status === 'photos-failed') {
-        Toast.show({ type: 'info', text1: result.message, text2: 'Las fotos no se subieron. Agrégalas desde la edición del avance.' });
-        return;
-      }
-      Toast.show({ type: 'success', text1: result.message });
+      Toast.show({ type: 'success', text1: message });
     },
   });
 }

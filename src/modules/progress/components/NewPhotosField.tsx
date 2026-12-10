@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { PhotoThumbnails } from '@/modules/progress/components/PhotoThumbnails';
 import { MAX_PROGRESS_PHOTOS } from '@/modules/progress/constants/progress-photos.constants';
-import { usePhotoSource } from '@/modules/progress/hooks/usePhotoSource';
+import { usePhotoPicker } from '@/modules/progress/hooks/usePhotoPicker';
 import type { LocalPhoto } from '@/lib/media/local-photo.interface';
 
 interface NewPhotosFieldProps {
@@ -12,7 +12,7 @@ interface NewPhotosFieldProps {
 }
 
 export function NewPhotosField({ photos, onChange }: NewPhotosFieldProps) {
-  const choose = usePhotoSource((picked) => onChange([...photos, ...picked]));
+  const pick = usePhotoPicker((picked) => onChange([...photos, ...picked]));
 
   return (
     <View style={styles.field}>
@@ -20,7 +20,7 @@ export function NewPhotosField({ photos, onChange }: NewPhotosFieldProps) {
       <PhotoThumbnails
         photos={photos.map((photo) => ({ key: photo.uri, source: { uri: photo.uri } }))}
         canAdd={photos.length < MAX_PROGRESS_PHOTOS}
-        onAdd={() => choose(MAX_PROGRESS_PHOTOS - photos.length)}
+        onAdd={() => void pick(MAX_PROGRESS_PHOTOS - photos.length)}
         onRemove={(uri) => onChange(photos.filter((photo) => photo.uri !== uri))}
       />
     </View>

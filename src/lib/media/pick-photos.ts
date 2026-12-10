@@ -7,24 +7,21 @@ export type PickPhotosResult =
   | { status: 'cancelled' }
   | { status: 'denied' };
 
-// quality 1: la compresión se hace una sola vez, al subir.
-const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
-
-export async function takePhoto(): Promise<PickPhotosResult> {
-  const permission = await ImagePicker.requestCameraPermissionsAsync();
-  if (!permission.granted) return { status: 'denied' };
-  return toResult(await ImagePicker.launchCameraAsync(PICKER_OPTIONS));
-}
-
+// quality 1: la compresión se hace una sola vez, al enviar.
 export async function pickPhotos(limit: number): Promise<PickPhotosResult> {
-  return toResult(await ImagePicker.launchImageLibraryAsync({
-    ...PICKER_OPTIONS,
+  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!permission.granted) return { status: 'denied' };
+
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    quality: 1,
     allowsMultipleSelection: limit > 1,
     selectionLimit: limit,
-  }));
-}
-
-function toResult(result: ImagePicker.ImagePickerResult): PickPhotosResult {
+  });
   if (result.canceled) return { status: 'cancelled' };
-  return { status: 'picked', photos: result.assets.map(({ uri, width, height }) => ({ uri, width, height })) };
+
+  return {
+    status: 'picked',
+    photos: result.assets.slice(0, limit).map(({ uri, width, height }) => ({ uri, width, height })),
+  };
 }

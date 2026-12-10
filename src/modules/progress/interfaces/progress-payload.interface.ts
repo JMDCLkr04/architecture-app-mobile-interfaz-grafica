@@ -7,7 +7,9 @@ export interface CreateProgressPayload {
   longitude: number;
 }
 
-export type UpdateProgressPayload = Partial<Pick<CreateProgressPayload, 'quantity' | 'recordedAt' | 'notes'>>;
+export type UpdateProgressPayload = Partial<Pick<CreateProgressPayload, 'quantity' | 'recordedAt' | 'notes'>> & {
+  removedPhotoIds: string[];
+};
 
 export interface ProgressMutationResponse {
   message: string;

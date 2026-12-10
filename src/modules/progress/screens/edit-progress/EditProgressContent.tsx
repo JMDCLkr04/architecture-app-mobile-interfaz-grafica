@@ -6,6 +6,7 @@ import { EntryPhotosSection } from '@/modules/progress/components/EntryPhotosSec
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useDeactivateProgress } from '@/modules/progress/hooks/mutations/useDeactivateProgress';
 import { useUpdateProgress } from '@/modules/progress/hooks/mutations/useUpdateProgress';
+import { usePhotoDraft } from '@/modules/progress/hooks/usePhotoDraft';
 import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
 import { ErrorState } from '@/shared/components/ErrorState';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
@@ -25,6 +26,7 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
   });
   const update = useUpdateProgress(projectId, entry);
   const deactivate = useDeactivateProgress(projectId);
+  const photoDraft = usePhotoDraft(entry.photos);
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
 
@@ -38,7 +40,8 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
     );
   }
 
-  const submit = (values: ProgressFormValues) => update.mutate(values, { onSuccess: () => router.back() });
+  const submit = (form: ProgressFormValues) =>
+    update.mutate({ form, photoChanges: photoDraft.changes }, { onSuccess: () => router.back() });
   const confirmVoid = () =>
     Alert.alert('Anular avance', 'El avance dejará de contar en el progreso de la obra. ¿Continuar?', [
       { text: 'Cancelar', style: 'cancel' },
@@ -59,7 +62,14 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
         isSubmitting={update.isPending}
         onSubmit={submit}
       >
-        <EntryPhotosSection projectId={projectId} entry={entry} />
+        <EntryPhotosSection
+          savedPhotos={photoDraft.keptPhotos}
+          newPhotos={photoDraft.newPhotos}
+          freeSlots={photoDraft.freeSlots}
+          onAdd={photoDraft.add}
+          onRemoveSaved={photoDraft.removeSaved}
+          onRemoveNew={photoDraft.removeNew}
+        />
       </ProgressForm>
       {deactivate.isPending
         ? <ActivityIndicator />
