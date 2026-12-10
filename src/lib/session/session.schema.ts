@@ -1,32 +1,14 @@
 import { z } from 'zod';
 
-import { toUserRoles } from '@/lib/session/roles';
-import type { Session } from '@/lib/session/session.interface';
+import { USER_ROLES } from '@/lib/session/roles';
 
-// Una sesión guardada antes de conocer roles y perfil obliga a iniciar sesión de nuevo.
-const rolesSchema = z.unknown().transform((value, context) => {
-  const roles = toUserRoles(value);
-  if (roles) return roles;
-
-  context.addIssue({ code: 'custom', message: 'La sesión guardada no tiene roles válidos.' });
-  return z.NEVER;
-});
-
-export const storedSessionSchema = z.object({
+// Forma de una sesión válida. El tipo Session sale de aquí para no repetir los campos.
+export const sessionSchema = z.object({
   token: z.string().min(1),
   userId: z.string().min(1),
-  roles: rolesSchema,
+  roles: z.array(z.enum(USER_ROLES)).min(1),
   fullName: z.string(),
   email: z.string(),
 });
 
-export function parseStoredSession(value: string | null): Session | null {
-  if (!value) return null;
-
-  try {
-    const parsed = storedSessionSchema.safeParse(JSON.parse(value));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
+export type Session = z.infer<typeof sessionSchema>;
