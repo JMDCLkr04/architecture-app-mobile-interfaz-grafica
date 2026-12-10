@@ -7,8 +7,7 @@ import { spacing } from '@/lib/theme';
 import { BudgetItemPicker } from '@/modules/progress/components/BudgetItemPicker';
 import { OverBudgetWarning } from '@/modules/progress/components/OverBudgetWarning';
 import { progressFormSchema } from '@/modules/progress/schemas/progress-form.schema';
-import { isOverBudget } from '@/modules/progress/utils/is-over-budget';
-import { TextField } from '@/shared/components/TextField';
+import { FormTextField } from '@/shared/components/FormTextField';
 import type { RecordableItem } from '@/modules/progress/interfaces/recordable-item.interface';
 import type { ProgressFormInput, ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
@@ -31,8 +30,8 @@ export function ProgressForm({
   const [budgetItemId, quantityText] = useWatch({ control, name: ['budgetItemId', 'quantity'] });
   const selectedItem = items.find((item) => item.id === budgetItemId);
   const quantity = Number(quantityText);
-  const showWarning = Boolean(selectedItem) && quantity > 0
-    && isOverBudget(quantity, selectedItem?.remainingQuantity ?? 0);
+  // El backend permite superar lo presupuestado; el formulario solo avisa.
+  const showWarning = selectedItem !== undefined && quantity > 0 && quantity > selectedItem.remainingQuantity;
 
   return (
     <View style={styles.form}>
@@ -43,52 +42,17 @@ export function ProgressForm({
           <BudgetItemPicker items={items} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
         )}
       />
-      <Controller
+      <FormTextField
         control={control}
         name="quantity"
-        render={({ field, fieldState }) => (
-          <TextField
-            label={selectedItem ? `Cantidad (${selectedItem.unit})` : 'Cantidad'}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            keyboardType="decimal-pad"
-            error={fieldState.error?.message}
-          />
-        )}
+        label={selectedItem ? `Cantidad (${selectedItem.unit})` : 'Cantidad'}
+        keyboardType="decimal-pad"
       />
       {showWarning && selectedItem && (
         <OverBudgetWarning remainingQuantity={selectedItem.remainingQuantity} unit={selectedItem.unit} />
       )}
-      <Controller
-        control={control}
-        name="recordedDate"
-        render={({ field, fieldState }) => (
-          <TextField
-            label="Fecha"
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            placeholder="AAAA-MM-DD"
-            autoCapitalize="none"
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="notes"
-        render={({ field, fieldState }) => (
-          <TextField
-            label="Nota (opcional)"
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            multiline
-            error={fieldState.error?.message}
-          />
-        )}
-      />
+      <FormTextField control={control} name="recordedDate" label="Fecha" placeholder="AAAA-MM-DD" autoCapitalize="none" />
+      <FormTextField control={control} name="notes" label="Nota (opcional)" multiline />
       {children}
       {isSubmitting
         ? <ActivityIndicator />

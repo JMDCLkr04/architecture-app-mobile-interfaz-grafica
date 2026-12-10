@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { residentKeys } from '@/lib/query/keys/residents.keys';
-import { useSessionStore } from '@/lib/session';
-import { loadResident } from '@/modules/residents/services/resident-api.dependencies';
+import { selectUserId, useSessionStore } from '@/lib/session';
+import { getResidentAction } from '@/modules/residents/actions/get-resident.action';
 
 export function useResident(residentId: string) {
-  const userId = useSessionStore((state) => state.userId);
+  const userId = useSessionStore(selectUserId);
 
   return useQuery({
     queryKey: residentKeys.detail(userId, residentId),
-    queryFn: ({ signal }) => loadResident(residentId, signal),
+    queryFn: ({ signal }) => getResidentAction(residentId, signal),
     enabled: userId !== null && Boolean(residentId),
   });
 }

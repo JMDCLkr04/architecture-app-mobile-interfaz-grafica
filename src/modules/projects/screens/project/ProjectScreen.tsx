@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { useIsArchitect } from '@/lib/session';
-import { colors, spacing } from '@/lib/theme';
+import { selectIsArchitect, useSessionStore } from '@/lib/session';
+import { spacing } from '@/lib/theme';
 import { useProgressSummary } from '@/modules/progress/hooks/queries/useProgressSummary';
 import { ProjectProgressTab } from '@/modules/progress/screens/project-progress/ProjectProgressTab';
 import { ProjectSummaryTab } from '@/modules/progress/screens/project-summary/ProjectSummaryTab';
@@ -11,14 +11,15 @@ import { ProjectHeader } from '@/modules/projects/components/ProjectHeader';
 import { ProjectTabs } from '@/modules/projects/components/ProjectTabs';
 import { useProjectTabs } from '@/modules/projects/hooks/useProjectTabs';
 import { ProjectBudgetTab } from '@/modules/projects/screens/project/ProjectBudgetTab';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import { Fab } from '@/shared/components/Fab';
+import { SavedDataNotice } from '@/shared/components/SavedDataNotice';
 import type { ProjectTabKey } from '@/modules/projects/constants/project-tabs.constants';
 
 export function ProjectScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
-  const isArchitect = useIsArchitect();
+  const isArchitect = useSessionStore(selectIsArchitect);
   const tabs = useProjectTabs();
   const [activeTab, setActiveTab] = useState<ProjectTabKey>('budget');
   const { data: summary, isLoading, isRefetching, error, refetch } = useProgressSummary(projectId);
@@ -27,7 +28,7 @@ export function ProjectScreen() {
 
   if (!summary) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={error?.message ?? 'No se pudo cargar la obra.'}
         onRetry={() => void refetch()}
         onBack={() => router.back()}
@@ -45,7 +46,7 @@ export function ProjectScreen() {
           onOpenInfo={isArchitect ? () => router.push(`/projects/${projectId}/info`) : undefined}
         />
         <ProjectTabs tabs={tabs} activeKey={activeTab} onChange={setActiveTab} />
-        {error && <Text style={styles.caption}>No se pudo actualizar. Se muestran los últimos datos.</Text>}
+        <SavedDataNotice error={error} />
       </View>
       {activeTab === 'budget' && (
         <ProjectBudgetTab
@@ -68,5 +69,4 @@ const styles = StyleSheet.create({
   loader: { flex: 1 },
   screen: { flex: 1 },
   fixed: { paddingTop: spacing.screenTop, paddingHorizontal: spacing.lg, gap: spacing.xs },
-  caption: { color: colors.muted },
 });

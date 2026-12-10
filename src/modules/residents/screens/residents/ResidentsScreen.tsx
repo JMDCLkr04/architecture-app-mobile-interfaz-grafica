@@ -4,8 +4,9 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-nativ
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { ResidentCard } from '@/modules/residents/components/ResidentCard';
 import { useResidents } from '@/modules/residents/hooks/queries/useResidents';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import { Fab } from '@/shared/components/Fab';
+import { SavedDataNotice } from '@/shared/components/SavedDataNotice';
 
 export function ResidentsScreen() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export function ResidentsScreen() {
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
   if (!residents) {
-    return <ErrorState message={error?.message ?? 'No se pudieron cargar los residentes.'} onRetry={() => void refetch()} />;
+    return <LoadErrorState message={error?.message ?? 'No se pudieron cargar los residentes.'} onRetry={() => void refetch()} />;
   }
 
   return (
@@ -27,7 +28,7 @@ export function ResidentsScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <Text style={styles.title}>Residentes</Text>
-            {error && <Text style={styles.caption}>No se pudo actualizar. Se muestran los últimos datos.</Text>}
+            <SavedDataNotice error={error} />
           </View>
         }
         ListEmptyComponent={<Text style={styles.caption}>Aún no tienes residentes. Crea el primero.</Text>}

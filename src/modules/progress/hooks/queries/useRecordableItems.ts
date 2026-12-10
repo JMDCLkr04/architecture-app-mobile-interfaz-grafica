@@ -1,16 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { progressKeys } from '@/lib/query/keys/progress.keys';
-import { useSessionStore } from '@/lib/session';
-import { loadRecordableItems } from '@/modules/progress/services/progress-api.dependencies';
+import { selectUserId, useSessionStore } from '@/lib/session';
+import { recordableItemsQueryOptions } from '@/modules/progress/hooks/queries/progress-query-options';
 import type { RecordableItemsQuery } from '@/modules/progress/interfaces/recordable-item.interface';
 
 export function useRecordableItems(projectId: string, query: RecordableItemsQuery = {}) {
-  const userId = useSessionStore((state) => state.userId);
+  const userId = useSessionStore(selectUserId);
 
-  return useQuery({
-    queryKey: progressKeys.recordableItems(userId, projectId, query),
-    queryFn: ({ signal }) => loadRecordableItems(projectId, query, signal),
-    enabled: userId !== null && Boolean(projectId),
-  });
+  return useQuery(recordableItemsQueryOptions(userId, projectId, query));
 }

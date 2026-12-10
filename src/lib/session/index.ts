@@ -1,24 +1,6 @@
-import { useSessionStore } from '@/lib/session/session.store';
-import type { Session } from '@/lib/session/session.interface';
-
-export { useSessionStore };
-export type { Session };
-export type { UserRole } from '@/lib/session/roles';
+export { logout } from '@/lib/session/logout';
+export { selectIsArchitect, selectUserId } from '@/lib/session/selectors';
+export { isSameSession, useSessionStore } from '@/lib/session/session.store';
 export { toUserRoles } from '@/lib/session/roles';
-export { useIsArchitect } from '@/lib/session/useIsArchitect';
-
-export function getSession(): Session | null {
-  const { token, userId, roles, fullName, email } = useSessionStore.getState();
-
-  return token && userId && fullName !== null && email !== null
-    ? { token, userId, roles, fullName, email }
-    : null;
-}
-
-export function isSameSession(session: Session, signal?: AbortSignal): boolean {
-  if (signal?.aborted) return false;
-
-  const current = getSession();
-
-  return current?.userId === session.userId && current.token === session.token;
-}
+export type { UserRole } from '@/lib/session/roles';
+export type { Session } from '@/lib/session/session.schema';

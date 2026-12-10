@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { formatMoney, formatPercent } from '@/lib/format';
 import { colors, fontSize, spacing } from '@/lib/theme';
-import { ProgressBar } from '@/modules/progress/components/ProgressBar';
+import { ProgressBar } from '@/shared/components/ProgressBar';
 
 interface FinancialOverviewProps {
   budgetedAmount: number;

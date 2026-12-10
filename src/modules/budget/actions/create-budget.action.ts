@@ -1,15 +1,14 @@
-import { api } from "@/lib/api/client";
-import { ApiResponse } from "@/lib/api/interfaces/api-response.interface";
-import { CreateBudgetPayload } from "../interfaces/create-budget.interface";
+import { api } from '@/lib/api/client';
+import { parseResponse } from '@/lib/api/parse-response';
+import { messageResponseSchema } from '@/lib/api/message-response.schema';
+import type { MessageResponse } from '@/lib/api/message-response.schema';
+import type { CreateBudgetPayload } from '@/modules/budget/interfaces/create-budget.interface';
 
-export const createBudgetAction = async(
-    projectId: string,
-    payload: CreateBudgetPayload
-): Promise<ApiResponse<null>> => {
-
-    const { data: res } = await api.post<ApiResponse<null>>(
-        `/projects/${projectId}/budget`,
-        payload
-    );
-    return res;
-} 
+export async function createBudgetAction(projectId: string, payload: CreateBudgetPayload): Promise<MessageResponse> {
+  const response = await api.post<unknown>(`/projects/${projectId}/budget`, payload);
+  return parseResponse(
+    messageResponseSchema,
+    response.data,
+    'El servidor devolvió una respuesta inválida al guardar el presupuesto.',
+  );
+}

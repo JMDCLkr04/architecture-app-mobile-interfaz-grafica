@@ -1,20 +1,19 @@
-import { useSessionStore } from '@/lib/session';
-import { useLocalProjects } from '@/modules/projects/hooks/queries/useLocalProjects';
-import { useRefreshProjects } from '@/modules/projects/hooks/queries/useRefreshProjects';
-import { resolveProjectListView } from '@/modules/projects/utils/project-list-view';
+import { useQuery } from '@tanstack/react-query';
+
+import { OFFLINE_QUERY_OPTIONS } from '@/lib/offline/offline-query-options';
+import { projectKeys } from '@/lib/query/keys/projects.keys';
+import { selectUserId, useSessionStore } from '@/lib/session';
+import { loadProjects } from '@/modules/projects/services/project-offline.service';
 import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
 
-export function useProjects(status?: ProjectStatus) {
-  const userId = useSessionStore((state) => state.userId);
-  const local = useLocalProjects(userId, status);
-  const remote = useRefreshProjects(userId);
-  const view = resolveProjectListView(local, remote);
+export function useProjects(status: ProjectStatus) {
+  const userId = useSessionStore(selectUserId);
 
-  // Si falló la lectura de SQLite se reintenta esa lectura; si no, se vuelve a sincronizar.
-  const refresh = () => {
-    if (view.readError) void local.refetch();
-    else void remote.refetch({ cancelRefetch: false });
-  };
-
-  return { ...view, refresh };
+  return useQuery({
+    queryKey: projectKeys.list(userId),
+    queryFn: ({ signal }) => loadProjects(signal),
+    select: (projects) => projects.filter((project) => project.status === status),
+    enabled: userId !== null,
+    ...OFFLINE_QUERY_OPTIONS,
+  });
 }

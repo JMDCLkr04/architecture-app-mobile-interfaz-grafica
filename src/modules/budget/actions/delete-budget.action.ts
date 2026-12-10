@@ -1,7 +1,13 @@
-import { api } from "@/lib/api/client";
-import { ApiResponse } from "@/lib/api/interfaces/api-response.interface";
+import { api } from '@/lib/api/client';
+import { parseResponse } from '@/lib/api/parse-response';
+import { messageResponseSchema } from '@/lib/api/message-response.schema';
+import type { MessageResponse } from '@/lib/api/message-response.schema';
 
-export const deleteBudgetAction = async (projectId: string): Promise<ApiResponse<null>> => {
-    const { data: res } = await api.delete<ApiResponse<null>>(`/projects/${projectId}/budget`);
-    return res;
+export async function deleteBudgetAction(projectId: string): Promise<MessageResponse> {
+  const response = await api.delete<unknown>(`/projects/${projectId}/budget`);
+  return parseResponse(
+    messageResponseSchema,
+    response.data,
+    'El servidor devolvió una respuesta inválida al eliminar el presupuesto.',
+  );
 }

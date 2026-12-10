@@ -1,7 +1,9 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
-import { DATABASE_NAME } from '@/lib/db/constants';
 import { migrateDbIfNeeded } from '@/lib/db/migrations';
+
+// Nombre nuevo al reiniciar las migraciones: las bases de desarrollo anteriores no se reutilizan.
+const DATABASE_NAME = 'architecture-offline.db';
 
 let database: Promise<SQLiteDatabase> | undefined;
 

@@ -2,12 +2,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
+import { formatItemLabel } from '@/lib/format';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { useBudgetItem } from '@/modules/budget/hooks/queries/useBudgetItem';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
 import { useProgressEntries } from '@/modules/progress/hooks/queries/useProgressEntries';
 import { BackButton } from '@/shared/components/BackButton';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
+import { loadNextPage } from '@/shared/utils/load-next-page';
 
 export function BudgetItemScreen() {
   const router = useRouter();
@@ -20,17 +22,13 @@ export function BudgetItemScreen() {
 
   if (!item) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={error?.message ?? 'No se encontró el rubro.'}
         onRetry={() => void refetch()}
         onBack={() => router.back()}
       />
     );
   }
-
-  const loadMore = () => {
-    if (entries.hasNextPage && !entries.isFetchingNextPage) void entries.fetchNextPage();
-  };
 
   return (
     <FlatList
@@ -39,12 +37,12 @@ export function BudgetItemScreen() {
       keyExtractor={(entry) => entry.id}
       refreshing={entries.isRefetching && !entries.isFetchingNextPage}
       onRefresh={() => { void refetch(); void entries.refetch(); }}
-      onEndReached={loadMore}
+      onEndReached={() => loadNextPage(entries)}
       ListHeaderComponent={
         <View style={styles.header}>
           <View style={styles.titleRow}>
             <BackButton onPress={() => router.back()} />
-            <Text style={styles.title}>{item.code ? `${item.code} · ` : ''}{item.description}</Text>
+            <Text style={styles.title}>{formatItemLabel(item)}</Text>
           </View>
           <Text style={styles.section}>Avances</Text>
           {entries.error && <Text style={styles.caption}>{entries.error.message}</Text>}

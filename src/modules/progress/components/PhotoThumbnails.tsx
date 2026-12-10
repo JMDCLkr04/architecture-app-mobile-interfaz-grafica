@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
 
-export interface Thumbnail {
+interface Thumbnail {
   key: string;
   source: ImageSource;
 }

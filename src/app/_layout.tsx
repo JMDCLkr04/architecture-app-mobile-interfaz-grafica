@@ -1,4 +1,4 @@
-import { queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/query/query-client";
 import { useSessionStore } from "@/lib/session";
 import { initializeQueryFocus } from "@/lib/query/focus";
 import { initializeQueryNetwork } from "@/lib/query/online";
@@ -11,7 +11,7 @@ initializeQueryNetwork();
 initializeQueryFocus();
 
 export default function RootLayout() {
-  const token = useSessionStore((s) => s.token);
+  const session = useSessionStore((s) => s.session);
   const isHydrated = useSessionStore((s) => s.isHydrated);
   const hydrate = useSessionStore((s) => s.hydrate);
 
@@ -21,7 +21,7 @@ export default function RootLayout() {
 
   if (!isHydrated) return null;
 
-  const isLoggedIn = !!token;
+  const isLoggedIn = session !== null;
 
   return (
     <>

@@ -13,17 +13,6 @@ export interface ProgressEntryFilters {
   to?: string;
 }
 
-export interface ProgressEntryPage {
-  entries: ProgressEntry[];
-  page: number;
-  totalPages: number;
-}
-
-export type ProgressEntryQuery = ProgressEntryFilters & {
-  page: number;
-  limit: number;
-};
-
 export interface ProgressDaySection {
   title: string;
   data: ProgressEntry[];

@@ -8,4 +8,6 @@ export const recordableItemSchema = z.object({
   remainingQuantity: z.number(),
 });
 
-export const recordableItemListResponseSchema = z.object({ data: z.array(recordableItemSchema) });
+export const recordableItemListSchema = z.array(recordableItemSchema);
+
+export const recordableItemListResponseSchema = z.object({ data: recordableItemListSchema });

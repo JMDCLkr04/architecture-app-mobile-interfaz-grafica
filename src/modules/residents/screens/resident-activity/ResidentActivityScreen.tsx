@@ -5,7 +5,8 @@ import { colors, fontSize, spacing } from '@/lib/theme';
 import { ResidentActivityCard } from '@/modules/residents/components/ResidentActivityCard';
 import { useResident } from '@/modules/residents/hooks/queries/useResident';
 import { useResidentActivity } from '@/modules/residents/hooks/queries/useResidentActivity';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
+import { loadNextPage } from '@/shared/utils/load-next-page';
 
 export function ResidentActivityScreen() {
   const { residentId } = useLocalSearchParams<{ residentId: string }>();
@@ -15,7 +16,7 @@ export function ResidentActivityScreen() {
   if (activity.isLoading) return <ActivityIndicator style={styles.loader} />;
   if (!activity.data) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={activity.error?.message ?? 'No se pudo cargar la actividad.'}
         onRetry={() => void activity.refetch()}
       />
@@ -29,7 +30,7 @@ export function ResidentActivityScreen() {
       keyExtractor={(item) => item.id}
       refreshing={activity.isRefetching}
       onRefresh={() => void activity.refetch()}
-      onEndReached={() => activity.hasNextPage && void activity.fetchNextPage()}
+      onEndReached={() => loadNextPage(activity)}
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.title}>{resident?.fullName ?? 'Residente'}</Text>

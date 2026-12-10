@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { formatItemLabel } from '@/lib/format';
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
 import type { RecordableItem } from '@/modules/progress/interfaces/recordable-item.interface';
 
@@ -13,8 +14,7 @@ interface BudgetItemPickerProps {
 
 const LIST_MAX_HEIGHT = 280;
 
-const itemLabel = (item: RecordableItem): string =>
-  `${item.code ? `${item.code} · ` : ''}${item.description} (${item.unit})`;
+const itemLabel = (item: RecordableItem): string => `${formatItemLabel(item)} (${item.unit})`;
 
 export function BudgetItemPicker({ items, value, onChange, error }: BudgetItemPickerProps) {
   const [isOpen, setIsOpen] = useState(false);

@@ -1,11 +1,10 @@
 import { ActivityIndicator, Button, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
-import type { ProjectResident } from '@/modules/projects/interfaces/project-detail.interface';
 import type { ResidentContact } from '@/modules/residents/interfaces/resident.interface';
 
 interface ResidentSectionProps {
-  resident: ProjectResident | null;
+  resident: ResidentContact | null;
   availableResidents: ResidentContact[];
   isSaving: boolean;
   onAssign: (residentId: string) => void;
@@ -21,10 +20,10 @@ export function ResidentSection({ resident, availableResidents, isSaving, onAssi
       </Text>
       {resident && !isSaving && <Button title="Quitar residente" color={colors.danger} onPress={onRemove} />}
 
-      <Text style={styles.subtitle}>{resident ? 'Reemplazar por' : 'Residentes disponibles'}</Text>
+      <Text style={styles.subtitle}>{resident ? 'Reemplazar por' : 'Asignar residente'}</Text>
       {isSaving && <ActivityIndicator />}
       {!isSaving && availableResidents.length === 0 && (
-        <Text style={styles.caption}>No tienes residentes sin obra asignada.</Text>
+        <Text style={styles.caption}>No tienes otros residentes. Un residente puede estar a cargo de varias obras.</Text>
       )}
       {!isSaving && availableResidents.map((available) => (
         <View key={available.id} style={styles.row}>

@@ -5,13 +5,13 @@ import { ProjectOverviewDetails } from '@/modules/projects/components/ProjectOve
 import type { ProjectListItem } from '@/modules/projects/interfaces/project-list.interface';
 import type { ProjectOverview } from '@/modules/projects/interfaces/project-overview.interface';
 
-interface Props {
+interface ProjectCardProps {
   item: ProjectListItem;
   overview?: ProjectOverview;
   onPress: (id: string) => void;
 }
 
-export function ProjectCard({ item, overview, onPress }: Props) {
+export function ProjectCard({ item, overview, onPress }: ProjectCardProps) {
   return (
     <Pressable
       onPress={() => onPress(item.id)}

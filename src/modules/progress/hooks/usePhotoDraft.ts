@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { MAX_PROGRESS_PHOTOS } from '@/modules/progress/constants/progress-photos.constants';
+import { MAX_PROGRESS_PHOTOS } from '@/modules/progress/constants/progress.constants';
 import type { LocalPhoto } from '@/lib/media/local-photo.interface';
 import type { PhotoChanges } from '@/modules/progress/interfaces/photo-changes.interface';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';

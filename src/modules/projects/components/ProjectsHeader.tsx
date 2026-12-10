@@ -2,11 +2,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, hitSlop, radius, spacing } from '@/lib/theme';
 
-interface Props {
+interface ProjectsHeaderProps {
   onNewProject: () => void;
 }
 
-export function ProjectsHeader({ onNewProject }: Props) {
+export function ProjectsHeader({ onNewProject }: ProjectsHeaderProps) {
   return (
     <View style={styles.row}>
       <Text style={styles.title} numberOfLines={1}>
@@ -58,16 +58,6 @@ const styles = StyleSheet.create({
     color: colors.onPrimary,
     fontSize: fontSize.label,
     fontWeight: '600',
-  },
-  btnGhost: {
-    minHeight: 44,
-    paddingHorizontal: spacing.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  btnGhostLabel: {
-    color: colors.muted,
-    fontSize: fontSize.label,
   },
   pressed: {
     opacity: 0.6,

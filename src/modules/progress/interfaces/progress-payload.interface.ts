@@ -1,20 +1,9 @@
-export interface CreateProgressPayload {
-  budgetItemId: string;
-  quantity: number;
-  recordedAt: string;
-  notes?: string;
-  latitude: number;
-  longitude: number;
-}
+import type { z } from 'zod';
+
+import type { createProgressPayloadSchema } from '@/modules/progress/schemas/pending-progress.schema';
+
+export type CreateProgressPayload = z.infer<typeof createProgressPayloadSchema>;
 
 export type UpdateProgressPayload = Partial<Pick<CreateProgressPayload, 'quantity' | 'recordedAt' | 'notes'>> & {
   removedPhotoIds: string[];
 };
-
-export interface ProgressMutationResponse {
-  message: string;
-}
-
-export interface ProgressCreatedResponse extends ProgressMutationResponse {
-  progressId: string;
-}

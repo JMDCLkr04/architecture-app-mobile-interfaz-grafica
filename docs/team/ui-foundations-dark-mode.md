@@ -24,8 +24,9 @@ Esta tarea es **solo visual**. No cambia datos, endpoints, validaciones ni naveg
 ## Estado actual
 
 - `src/lib/theme/index.ts` exporta `colors`, `spacing`, `radius`, `fontSize` y `hitSlop`. Hay una sola paleta, clara.
-- Quedan literales sueltos fuera del tema: `LoginScreen.tsx` (`#ccc`), `BudgetCategoryCard.tsx` (`#ddd`, `#f8fafc`, `#64748b`, `#eee`), y estilos en línea en `ProfileDetails`, `DateFilterPicker`, `PhotoThumbnails` y `ChipSelect`.
-- `ErrorState` usa el `Button` nativo, que no respeta el tema.
+- Quedan literales sueltos fuera del tema: `BudgetCategoryCard.tsx` (`#ddd`, `#f8fafc`, `#64748b`, `#eee`), y estilos en línea en `ProfileDetails`, `DateFilterPicker`, `PhotoThumbnails` y `ChipSelect`.
+- `LoadErrorState` usa el `Button` nativo, que no respeta el tema.
+- Estilos copiados entre pantallas: contenedor con `padding: spacing.lg, paddingTop: spacing.screenTop` (13 pantallas), título `fontSize.title` + `fontWeight: '600'` (10) e indicador de carga `loader: { flex: 1 }` (11). Son los primeros candidatos para `Screen`, la tipografía del tema y `LoadingState`.
 - `app.json` ya tiene `"userInterfaceStyle": "automatic"`, así que el sistema operativo informa el modo claro u oscuro.
 
 ## Diseño propuesto
@@ -108,13 +109,13 @@ Crea solo los que ya se repiten en el repo (sección 8 del `AGENTS.md`). Candida
 
 | Componente | Reemplaza |
 | --- | --- |
-| `Screen` | contenedores con `padding` y `paddingTop: spacing.screenTop` repetidos; incluye safe area |
+| `Screen` | contenedores con `padding` y `paddingTop: spacing.screenTop` repetidos en 13 pantallas; incluye safe area |
 | `AppButton` (`variant: 'primary' \| 'secondary' \| 'danger'`, `isLoading`) | `Button` nativo y botones hechos a mano |
 | `Card` | bordes y fondos repetidos en tarjetas |
-| `Banner` (`tone: 'error' \| 'warning' \| 'info'`) | cajas rojas y amarillas sueltas |
-| `EmptyState`, `LoadingState` | estados vacíos y de carga |
-| `ErrorState` | ya existe: pásalo a `AppButton` y al tema |
-| `TextField` | ya existe: aplícale el tema, incluido `placeholderTextColor` |
+| `Banner` (`tone: 'error' \| 'warning' \| 'info'`) | cajas rojas y amarillas sueltas; `SavedDataNotice` y `OverBudgetWarning` pueden usarlo por dentro |
+| `EmptyState`, `LoadingState` | estados vacíos y el `ActivityIndicator` con `loader: { flex: 1 }` repetido en 11 pantallas |
+| `LoadErrorState` | ya existe (muestra el error o pide conexión): pásalo a `AppButton` y al tema |
+| `TextField` y `FormTextField` | ya existen (`FormTextField` lo conecta con react-hook-form): aplícale el tema a `TextField`, incluido `placeholderTextColor` |
 
 Reglas para estos componentes:
 

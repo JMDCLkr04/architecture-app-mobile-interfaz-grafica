@@ -5,7 +5,7 @@ import { useSessionStore } from '@/lib/session';
 
 // Las fotos se sirven con la misma sesión que la API: la imagen viaja con el token.
 export function useApiImageSource() {
-  const token = useSessionStore((state) => state.token);
+  const token = useSessionStore((state) => state.session?.token);
 
   return useCallback(
     (path: string): ImageSource => ({

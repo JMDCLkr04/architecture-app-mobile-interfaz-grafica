@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useApiImageSource } from '@/lib/api/useApiImageSource';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { PhotoThumbnails } from '@/modules/progress/components/PhotoThumbnails';
-import { MAX_PROGRESS_PHOTOS } from '@/modules/progress/constants/progress-photos.constants';
+import { MAX_PROGRESS_PHOTOS } from '@/modules/progress/constants/progress.constants';
 import { usePhotoPicker } from '@/modules/progress/hooks/usePhotoPicker';
 import type { LocalPhoto } from '@/lib/media/local-photo.interface';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';

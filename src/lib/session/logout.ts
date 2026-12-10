@@ -1,28 +1,15 @@
-import Toast from 'react-native-toast-message';
-
-import { clearUserData } from '@/lib/db/user-data.repository';
-import { queryClient } from '@/lib/queryClient';
+import { snapshotRepository } from '@/lib/offline/snapshot.repository';
+import { queryClient } from '@/lib/query/query-client';
 import { deleteStoredSession } from '@/lib/session/session.storage';
+import { useSessionStore } from '@/lib/session/session.store';
 
-const LOGOUT_ERRORS = {
-  sessionKept: 'No se pudo cerrar la sesión.',
-  localDataKept: 'Cerraste sesión, pero no se pudieron borrar los proyectos guardados.',
-} as const;
+// La sesión se vacía primero: si el botón y una respuesta 401 llaman a la vez, la segunda llamada no hace nada.
+export async function logout(): Promise<void> {
+  const { session, clear } = useSessionStore.getState();
+  if (!session) return;
 
-// Primero se borra el token: si eso falla, la sesión sigue abierta y no se toca nada más.
-export async function signOut(userId: string, clearSessionState: () => void): Promise<void> {
-  try {
-    await deleteStoredSession();
-  } catch {
-    showLogoutError(LOGOUT_ERRORS.sessionKept);
-    return;
-  }
-
-  clearSessionState();
+  clear();
   queryClient.clear();
-  await clearUserData(userId).catch(() => showLogoutError(LOGOUT_ERRORS.localDataKept));
-}
-
-function showLogoutError(message: string): void {
-  Toast.show({ type: 'error', text1: message });
+  await deleteStoredSession();
+  await snapshotRepository.clear(session.userId);
 }

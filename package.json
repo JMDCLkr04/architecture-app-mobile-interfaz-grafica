@@ -17,6 +17,7 @@
     "expo": "~58.1.1",
 >>>>>>> dc0e0d620ed8ac31d496d0ac7e674900e1d137bd
     "expo-constants": "~58.0.13",
+    "expo-crypto": "~58.0.9",
     "expo-dev-client": "~58.0.22",
     "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.5",

@@ -1,11 +1,12 @@
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 
-import { colors, spacing } from '@/lib/theme';
+import { spacing } from '@/lib/theme';
 import { CategoryAmountRow } from '@/modules/progress/components/CategoryAmountRow';
 import { FinancialOverview } from '@/modules/progress/components/FinancialOverview';
 import { SummarySection } from '@/modules/progress/components/SummarySection';
 import { useFinancialSummary } from '@/modules/progress/hooks/queries/useFinancialSummary';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
+import { SavedDataNotice } from '@/shared/components/SavedDataNotice';
 
 interface ProjectSummaryTabProps {
   projectId: string;
@@ -16,7 +17,7 @@ export function ProjectSummaryTab({ projectId }: ProjectSummaryTabProps) {
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
   if (!summary) {
-    return <ErrorState message={error?.message ?? 'No se pudo cargar el resumen.'} onRetry={() => void refetch()} />;
+    return <LoadErrorState message={error?.message ?? 'No se pudo cargar el resumen.'} onRetry={() => void refetch()} />;
   }
 
   return (
@@ -24,7 +25,7 @@ export function ProjectSummaryTab({ projectId }: ProjectSummaryTabProps) {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} />}
     >
-      {error && <Text style={styles.caption}>No se pudo actualizar. Se muestran los últimos datos.</Text>}
+      <SavedDataNotice error={error} />
       <SummarySection title="Ejecución económica">
         <FinancialOverview
           budgetedAmount={summary.budgetedAmount}
@@ -42,5 +43,4 @@ export function ProjectSummaryTab({ projectId }: ProjectSummaryTabProps) {
 const styles = StyleSheet.create({
   loader: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl * 2 },
-  caption: { color: colors.muted },
 });

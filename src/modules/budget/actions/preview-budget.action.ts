@@ -1,26 +1,21 @@
-import { api } from "@/lib/api/client";
-import { ApiResponse } from "@/lib/api/interfaces/api-response.interface";
-import { XLSX_MIME } from "../constants/budget.constants";
-import type { BudgetFile } from "../interfaces/budget-file.interface";
-import { BudgetPreview } from "../interfaces/budget-preview.interface";
+import { api } from '@/lib/api/client';
+import { MULTIPART_HEADERS, toUploadFile } from '@/lib/api/multipart';
+import { parseResponse } from '@/lib/api/parse-response';
+import { XLSX_MIME } from '@/modules/budget/constants/budget.constants';
+import type { BudgetFile } from '@/modules/budget/interfaces/budget-file.interface';
+import type { BudgetPreview } from '@/modules/budget/interfaces/budget-preview.interface';
+import { budgetPreviewResponseSchema } from '@/modules/budget/schemas/budget-preview.schema';
 
-export const previewBudgetAction = async (
-    projectId: string,
-    file: BudgetFile
-): Promise<BudgetPreview> => {
-    const formData = new FormData();
+export async function previewBudgetAction(projectId: string, file: BudgetFile): Promise<BudgetPreview> {
+  const formData = new FormData();
+  formData.append('file', toUploadFile(file.uri, file.name, file.mimeType ?? XLSX_MIME));
 
-    formData.append('file', {
-        uri: file.uri,
-        name: file.name,
-        type: file.mimeType ?? XLSX_MIME
-    } as unknown as Blob);
-
-    const { data: res } = await api.post<ApiResponse<BudgetPreview>>(
-        `/projects/${projectId}/budget/preview`,
-        formData,
-        {headers: {'Content-Type': 'multipart/form-data'}}
-    );
-
-    return res.data;
+  const response = await api.post<unknown>(`/projects/${projectId}/budget/preview`, formData, {
+    headers: MULTIPART_HEADERS,
+  });
+  return parseResponse(
+    budgetPreviewResponseSchema,
+    response.data,
+    'El servidor devolvió una vista previa de presupuesto inválida.',
+  ).data;
 }

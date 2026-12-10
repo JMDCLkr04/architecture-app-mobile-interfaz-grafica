@@ -3,7 +3,7 @@ import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
 
-export interface ChipOption {
+interface ChipOption {
   value: string;
   label: string;
 }

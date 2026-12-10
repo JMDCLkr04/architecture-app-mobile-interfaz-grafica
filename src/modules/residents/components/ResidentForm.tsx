@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { ActivityIndicator, Button, StyleSheet, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 
 import { spacing } from '@/lib/theme';
 import { createResidentSchema } from '@/modules/residents/schemas/create-resident.schema';
-import { TextField } from '@/shared/components/TextField';
+import { FormTextField } from '@/shared/components/FormTextField';
 import type { CreateResidentForm, CreateResidentPayload } from '@/modules/residents/schemas/create-resident.schema';
 
 interface ResidentFormProps {
@@ -32,21 +32,7 @@ export function ResidentForm({ isSaving, onSubmit }: ResidentFormProps) {
   return (
     <View style={styles.form}>
       {FIELDS.map(({ name, label, inputProps }) => (
-        <Controller
-          key={name}
-          control={control}
-          name={name}
-          render={({ field, fieldState }) => (
-            <TextField
-              {...inputProps}
-              label={label}
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
+        <FormTextField key={name} control={control} name={name} label={label} {...inputProps} />
       ))}
       {isSaving ? <ActivityIndicator /> : <Button title="Crear residente" onPress={() => void handleSubmit(onSubmit)()} />}
     </View>

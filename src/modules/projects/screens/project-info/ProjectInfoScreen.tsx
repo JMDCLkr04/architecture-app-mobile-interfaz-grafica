@@ -1,20 +1,21 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
-import { useDeleteBudget } from '@/modules/budget/hooks/mutations/useDeleteBudget';
+import { useBudgetMutations } from '@/modules/budget/hooks/mutations/useBudgetMutations';
 import { ProjectContractDetails } from '@/modules/projects/components/ProjectContractDetails';
 import { ResidentSection } from '@/modules/projects/components/ResidentSection';
 import { useProjectResident } from '@/modules/projects/hooks/mutations/useProjectResident';
 import { useProjectDetail } from '@/modules/projects/hooks/queries/useProjectDetail';
 import { useAvailableResidents } from '@/modules/residents/hooks/queries/useAvailableResidents';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
+import { confirmDestructive } from '@/shared/utils/confirm-destructive';
 
 export function ProjectInfoScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { data: project, isLoading, error, refetch } = useProjectDetail(projectId);
-  const { mutate: deleteBudget, isPending: isDeleting } = useDeleteBudget(projectId);
+  const { mutate: deleteBudget, isPending: isDeleting } = useBudgetMutations(projectId).remove;
   const resident = useProjectResident(projectId);
   const { data: availableResidents = [] } = useAvailableResidents();
 
@@ -22,7 +23,7 @@ export function ProjectInfoScreen() {
 
   if (!project) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={error?.message ?? 'No se pudo cargar la obra.'}
         onRetry={() => void refetch()}
         onBack={() => router.back()}
@@ -31,10 +32,12 @@ export function ProjectInfoScreen() {
   }
 
   const confirmDelete = () =>
-    Alert.alert('Eliminar presupuesto', 'Se borrarán todas las categorías y rubros de esta obra. ¿Continuar?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Eliminar', style: 'destructive', onPress: () => deleteBudget() },
-    ]);
+    confirmDestructive({
+      title: 'Eliminar presupuesto',
+      message: 'Se borrarán todas las categorías y rubros de esta obra. ¿Continuar?',
+      confirmLabel: 'Eliminar',
+      onConfirm: () => deleteBudget(),
+    });
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -42,7 +45,7 @@ export function ProjectInfoScreen() {
       <ProjectContractDetails project={project} />
       <ResidentSection
         resident={project.resident}
-        availableResidents={availableResidents}
+        availableResidents={availableResidents.filter(({ id }) => id !== project.resident?.id)}
         isSaving={resident.isSaving}
         onAssign={resident.assign}
         onRemove={resident.remove}

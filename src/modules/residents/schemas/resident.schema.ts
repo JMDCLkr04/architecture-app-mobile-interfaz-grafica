@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { pageMetadataSchema } from '@/lib/api/pagination.schema';
+import { pageMetadataSchema } from '@/lib/api/pagination';
 
 const residentProjectSchema = z.object({ id: z.string().min(1), name: z.string() });
 
@@ -34,6 +34,8 @@ export const availableResidentListResponseSchema = z.object({ data: z.array(resi
 export const residentContactResponseSchema = z.object({ data: residentContactSchema });
 
 export const residentCreatedResponseSchema = z.object({ data: residentSchema, message: z.string() });
+
+export type ResidentCreatedResponse = z.infer<typeof residentCreatedResponseSchema>;
 
 export const residentActivityPageResponseSchema = z.object({
   data: z.array(residentActivitySchema),

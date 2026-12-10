@@ -1,20 +1,5 @@
-export interface PreviewItem {
-  code: string | null;
-  description: string;
-  unit: string;
-  quantity: number;
-  unitPrice: number;
-  total: number;
-}
+import type { z } from 'zod';
 
-export interface PreviewCategory {
-  name: string;
-  subtotal: number;
-  items: PreviewItem[];
-}
+import type { budgetPreviewSchema } from '@/modules/budget/schemas/budget-preview.schema';
 
-export interface BudgetPreview {
-  categories: PreviewCategory[];
-  summary: { categories: number; items: number; total: number };
-  warnings: string[];
-}
+export type BudgetPreview = z.infer<typeof budgetPreviewSchema>;

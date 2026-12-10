@@ -1,0 +1,32 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { ActivityIndicator, Button, StyleSheet, View } from 'react-native';
+
+import { spacing } from '@/lib/theme';
+import { loginFormSchema } from '@/modules/auth/schemas/login.schema';
+import { FormTextField } from '@/shared/components/FormTextField';
+import type { LoginForm as LoginFormValues, LoginPayload } from '@/modules/auth/schemas/login.schema';
+
+interface LoginFormProps {
+  isSubmitting: boolean;
+  onSubmit: (payload: LoginPayload) => void;
+}
+
+export function LoginForm({ isSubmitting, onSubmit }: LoginFormProps) {
+  const { control, handleSubmit } = useForm<LoginFormValues, unknown, LoginPayload>({
+    resolver: zodResolver(loginFormSchema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  return (
+    <View style={styles.form}>
+      <FormTextField control={control} name="email" label="Correo" keyboardType="email-address" autoCapitalize="none" />
+      <FormTextField control={control} name="password" label="Contraseña" secureTextEntry autoCapitalize="none" />
+      {isSubmitting ? <ActivityIndicator /> : <Button title="Entrar" onPress={() => void handleSubmit(onSubmit)()} />}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: { gap: spacing.md },
+});

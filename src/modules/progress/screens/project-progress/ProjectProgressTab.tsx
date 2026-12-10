@@ -1,12 +1,22 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
 
+import { useIsOnline } from '@/lib/query/useIsOnline';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
+import { PendingProgressSection } from '@/modules/progress/components/PendingProgressSection';
 import { ProgressFiltersBar } from '@/modules/progress/components/ProgressFiltersBar';
+import { useDiscardPendingProgress } from '@/modules/progress/hooks/mutations/useDiscardPendingProgress';
+import { usePendingProgress } from '@/modules/progress/hooks/queries/usePendingProgress';
 import { useProgressFilterOptions } from '@/modules/progress/hooks/queries/useProgressFilterOptions';
-import { useProgressTimeline } from '@/modules/progress/hooks/queries/useProgressTimeline';
-import { useProgressFilters } from '@/modules/progress/hooks/useProgressFilters';
+import { useProgressEntries } from '@/modules/progress/hooks/queries/useProgressEntries';
+import type { ProgressEntry, ProgressEntryFilters } from '@/modules/progress/interfaces/progress-entry.interface';
+import { groupEntriesByDay } from '@/modules/progress/utils/group-entries-by-day';
+import { OFFLINE_MESSAGES } from '@/shared/constants/offline.constants';
+import { loadNextPage } from '@/shared/utils/load-next-page';
+
+const groupByToday = (entries: ProgressEntry[]) => groupEntriesByDay(entries, new Date());
 
 interface ProjectProgressTabProps {
   projectId: string;
@@ -14,13 +24,13 @@ interface ProjectProgressTabProps {
 
 export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
   const router = useRouter();
-  const { filters, setFilters } = useProgressFilters();
+  const [filters, setFilters] = useState<ProgressEntryFilters>({});
   const { data: filterOptions } = useProgressFilterOptions(projectId);
-  const timeline = useProgressTimeline(projectId, filters);
-
-  const loadMore = () => {
-    if (timeline.hasNextPage && !timeline.isFetchingNextPage) void timeline.fetchNextPage();
-  };
+  const timeline = useProgressEntries(projectId, filters, groupByToday);
+  const { data: pendingEntries } = usePendingProgress((entries) => entries.filter((entry) => entry.projectId === projectId));
+  const discardPending = useDiscardPendingProgress();
+  const isOnline = useIsOnline();
+  const emptyMessage = isOnline ? 'No hay avances con estos filtros.' : OFFLINE_MESSAGES.required;
 
   return (
     <SectionList
@@ -29,10 +39,11 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
       keyExtractor={(entry) => entry.id}
       refreshing={timeline.isRefetching && !timeline.isFetchingNextPage}
       onRefresh={() => void timeline.refetch()}
-      onEndReached={loadMore}
+      onEndReached={() => loadNextPage(timeline)}
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={
         <View>
+          <PendingProgressSection entries={pendingEntries ?? []} onDiscard={(id) => discardPending.mutate(id)} />
           {filterOptions && <ProgressFiltersBar filters={filters} options={filterOptions} onChange={setFilters} />}
           {timeline.error && <Text style={styles.caption}>{timeline.error.message}</Text>}
         </View>
@@ -40,7 +51,7 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
       ListEmptyComponent={
         timeline.isLoading
           ? <ActivityIndicator />
-          : <Text style={styles.caption}>No hay avances con estos filtros.</Text>
+          : <Text style={styles.caption}>{emptyMessage}</Text>
       }
       ListFooterComponent={timeline.isFetchingNextPage ? <ActivityIndicator /> : undefined}
       renderSectionHeader={({ section }) => <Text style={styles.day}>{section.title}</Text>}

@@ -19,3 +19,10 @@ export const createProjectSchema = z.object({
 });
 
 export type CreateProjectForm = z.input<typeof createProjectSchema>;
+
+export const createProjectResponseSchema = z.object({
+  data: z.object({ id: z.string().min(1) }),
+  message: z.string(),
+});
+
+export type CreateProjectResponse = z.infer<typeof createProjectResponseSchema>;

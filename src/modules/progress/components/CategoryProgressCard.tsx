@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatPercent } from '@/lib/format';
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
-import { ProgressBar } from '@/modules/progress/components/ProgressBar';
+import { ProgressBar } from '@/shared/components/ProgressBar';
 import { ProgressItemRow } from '@/modules/progress/components/ProgressItemRow';
 import type { ProgressSummaryCategory } from '@/modules/progress/interfaces/progress-summary.interface';
 

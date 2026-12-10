@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useState } from 'react';
 import { ActivityIndicator, Button, Pressable, Text, TextInput, View } from 'react-native';
 import { useLogin } from '../../hooks/mutations/useLogin';
@@ -6,6 +7,15 @@ export function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(false);
+=======
+import { StyleSheet, Text, View } from 'react-native';
+
+import { colors, fontSize, spacing } from '@/lib/theme';
+import { LoginForm } from '@/modules/auth/components/LoginForm';
+import { useLogin } from '@/modules/auth/hooks/mutations/useLogin';
+
+export function LoginScreen() {
+>>>>>>> 9b76d338010aeff0c516a7ccae22e9b57c4ed0fc
   const { mutate, isPending, error } = useLogin();
   const theme = isDarkMode
     ? {
@@ -25,9 +35,8 @@ export function LoginScreen() {
         primary: '#2563eb',
       };
 
-  const handleLogin = () => mutate({ email, password });
-
   return (
+<<<<<<< HEAD
     <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: theme.background }}>
       <Pressable
         accessibilityRole="button"
@@ -81,6 +90,18 @@ export function LoginScreen() {
       ) : (
         <Button title="Entrar" onPress={handleLogin} color={theme.primary} />
       )}
+=======
+    <View style={styles.screen}>
+      <Text style={styles.title}>Iniciar sesión</Text>
+      <LoginForm isSubmitting={isPending} onSubmit={(payload) => mutate(payload)} />
+      {error && <Text style={styles.error}>{error.message}</Text>}
+>>>>>>> 9b76d338010aeff0c516a7ccae22e9b57c4ed0fc
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
+  title: { fontSize: fontSize.title, fontWeight: '600' },
+  error: { color: colors.danger },
+});
