@@ -8,7 +8,7 @@ import { useDeactivateProgress } from '@/modules/progress/hooks/mutations/useDea
 import { useUpdateProgress } from '@/modules/progress/hooks/mutations/useUpdateProgress';
 import { usePhotoDraft } from '@/modules/progress/hooks/usePhotoDraft';
 import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
 import type { ProgressFormInput, ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
@@ -32,7 +32,7 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
 
   if (!items) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={error?.message ?? 'No se pudo cargar el rubro del avance.'}
         onRetry={() => void refetch()}
         onBack={() => router.back()}

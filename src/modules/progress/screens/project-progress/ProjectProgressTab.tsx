@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
 
+import { useIsOnline } from '@/lib/query/useIsOnline';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
 import { PendingProgressSection } from '@/modules/progress/components/PendingProgressSection';
@@ -10,6 +11,7 @@ import { usePendingProgress } from '@/modules/progress/hooks/queries/usePendingP
 import { useProgressFilterOptions } from '@/modules/progress/hooks/queries/useProgressFilterOptions';
 import { useProgressTimeline } from '@/modules/progress/hooks/queries/useProgressTimeline';
 import { useProgressFilters } from '@/modules/progress/hooks/useProgressFilters';
+import { OFFLINE_MESSAGES } from '@/shared/constants/offline.constants';
 
 interface ProjectProgressTabProps {
   projectId: string;
@@ -22,6 +24,8 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
   const timeline = useProgressTimeline(projectId, filters);
   const { data: pendingEntries } = usePendingProgress(projectId);
   const discardPending = useDiscardPendingProgress(projectId);
+  const isOnline = useIsOnline();
+  const emptyMessage = isOnline ? 'No hay avances con estos filtros.' : OFFLINE_MESSAGES.required;
 
   const loadMore = () => {
     if (timeline.hasNextPage && !timeline.isFetchingNextPage) void timeline.fetchNextPage();
@@ -46,7 +50,7 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
       ListEmptyComponent={
         timeline.isLoading
           ? <ActivityIndicator />
-          : <Text style={styles.caption}>No hay avances con estos filtros.</Text>
+          : <Text style={styles.caption}>{emptyMessage}</Text>
       }
       ListFooterComponent={timeline.isFetchingNextPage ? <ActivityIndicator /> : undefined}
       renderSectionHeader={({ section }) => <Text style={styles.day}>{section.title}</Text>}

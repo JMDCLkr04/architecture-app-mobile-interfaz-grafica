@@ -9,7 +9,7 @@ import { useRegisterProgress } from '@/modules/progress/hooks/mutations/useRegis
 import { useNewProgressForm } from '@/modules/progress/hooks/useNewProgressForm';
 import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
 import { toItemLabel } from '@/modules/progress/utils/recordable-item-label';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import type { LocalPhoto } from '@/lib/media/local-photo.interface';
 import type { ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
@@ -25,7 +25,7 @@ export function NewProgressScreen() {
 
   if (!items) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={error?.message ?? 'No se pudieron cargar los rubros de la obra.'}
         onRetry={() => void refetch()}
         onBack={() => router.back()}

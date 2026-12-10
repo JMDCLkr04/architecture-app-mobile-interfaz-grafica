@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-nativ
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { ResidentCard } from '@/modules/residents/components/ResidentCard';
 import { useResidents } from '@/modules/residents/hooks/queries/useResidents';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import { Fab } from '@/shared/components/Fab';
 
 export function ResidentsScreen() {
@@ -13,7 +13,7 @@ export function ResidentsScreen() {
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
   if (!residents) {
-    return <ErrorState message={error?.message ?? 'No se pudieron cargar los residentes.'} onRetry={() => void refetch()} />;
+    return <LoadErrorState message={error?.message ?? 'No se pudieron cargar los residentes.'} onRetry={() => void refetch()} />;
   }
 
   return (

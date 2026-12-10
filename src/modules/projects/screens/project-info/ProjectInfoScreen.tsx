@@ -8,7 +8,7 @@ import { ResidentSection } from '@/modules/projects/components/ResidentSection';
 import { useProjectResident } from '@/modules/projects/hooks/mutations/useProjectResident';
 import { useProjectDetail } from '@/modules/projects/hooks/queries/useProjectDetail';
 import { useAvailableResidents } from '@/modules/residents/hooks/queries/useAvailableResidents';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 
 export function ProjectInfoScreen() {
   const router = useRouter();
@@ -22,7 +22,7 @@ export function ProjectInfoScreen() {
 
   if (!project) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={error?.message ?? 'No se pudo cargar la obra.'}
         onRetry={() => void refetch()}
         onBack={() => router.back()}

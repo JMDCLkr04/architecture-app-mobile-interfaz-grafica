@@ -5,7 +5,7 @@ import { colors, fontSize, spacing } from '@/lib/theme';
 import { ResidentActivityCard } from '@/modules/residents/components/ResidentActivityCard';
 import { useResident } from '@/modules/residents/hooks/queries/useResident';
 import { useResidentActivity } from '@/modules/residents/hooks/queries/useResidentActivity';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 
 export function ResidentActivityScreen() {
   const { residentId } = useLocalSearchParams<{ residentId: string }>();
@@ -15,7 +15,7 @@ export function ResidentActivityScreen() {
   if (activity.isLoading) return <ActivityIndicator style={styles.loader} />;
   if (!activity.data) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={activity.error?.message ?? 'No se pudo cargar la actividad.'}
         onRetry={() => void activity.refetch()}
       />

@@ -7,7 +7,7 @@ import { useBudgetItem } from '@/modules/budget/hooks/queries/useBudgetItem';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
 import { useProgressEntries } from '@/modules/progress/hooks/queries/useProgressEntries';
 import { BackButton } from '@/shared/components/BackButton';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 
 export function BudgetItemScreen() {
   const router = useRouter();
@@ -20,7 +20,7 @@ export function BudgetItemScreen() {
 
   if (!item) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={error?.message ?? 'No se encontró el rubro.'}
         onRetry={() => void refetch()}
         onBack={() => router.back()}

@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { useProgressEntry } from '@/modules/progress/hooks/queries/useProgressEntry';
 import { EditProgressContent } from '@/modules/progress/screens/edit-progress/EditProgressContent';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 
 export function EditProgressScreen() {
   const router = useRouter();
@@ -14,7 +14,7 @@ export function EditProgressScreen() {
 
   if (!data) {
     return (
-      <ErrorState
+      <LoadErrorState
         message={error?.message ?? 'No se encontró el avance.'}
         onRetry={() => void refetch()}
         onBack={() => router.back()}

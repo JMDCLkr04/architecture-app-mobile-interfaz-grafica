@@ -5,7 +5,7 @@ import { CategoryAmountRow } from '@/modules/progress/components/CategoryAmountR
 import { FinancialOverview } from '@/modules/progress/components/FinancialOverview';
 import { SummarySection } from '@/modules/progress/components/SummarySection';
 import { useFinancialSummary } from '@/modules/progress/hooks/queries/useFinancialSummary';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadErrorState } from '@/shared/components/LoadErrorState';
 
 interface ProjectSummaryTabProps {
   projectId: string;
@@ -16,7 +16,7 @@ export function ProjectSummaryTab({ projectId }: ProjectSummaryTabProps) {
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
   if (!summary) {
-    return <ErrorState message={error?.message ?? 'No se pudo cargar el resumen.'} onRetry={() => void refetch()} />;
+    return <LoadErrorState message={error?.message ?? 'No se pudo cargar el resumen.'} onRetry={() => void refetch()} />;
   }
 
   return (
