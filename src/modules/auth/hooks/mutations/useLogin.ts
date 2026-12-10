@@ -1,13 +1,12 @@
-import { ApiError } from '@/lib/api/error';
 import { useMutation } from '@tanstack/react-query';
-import { loginAction, LoginPayload } from '../../actions/login.action';
-import { LoginResponse } from '../../interfaces/login.response';
+
 import { toUserRoles, useSessionStore } from '@/lib/session';
+import { loginAction } from '@/modules/auth/actions/login.action';
 
-export const useLogin = () => {
-  const signIn = useSessionStore((s) => s.signIn);
+export function useLogin() {
+  const signIn = useSessionStore((state) => state.signIn);
 
-  return useMutation<LoginResponse, ApiError, LoginPayload>({
+  return useMutation({
     mutationFn: loginAction,
     onSuccess: ({ token, user }) => signIn({
       token,
@@ -17,4 +16,4 @@ export const useLogin = () => {
       email: user.email,
     }),
   });
-};
+}

@@ -1,5 +1,4 @@
 import { isAxiosError } from 'axios';
-import { ApiResponse } from './interfaces/api-response.interface';
 
 export class ApiError extends Error {
   constructor(
@@ -17,7 +16,7 @@ const DEFAULT_MESSAGE = 'Ocurrió un error inesperado.';
 export const toApiError = (error: unknown): ApiError => {
   if (error instanceof ApiError) return error;
 
-  if (isAxiosError<ApiResponse<null>>(error)) {
+  if (isAxiosError<{ message?: string }>(error)) {
     if (!error.response) {
       return new ApiError(
         error.code === 'ECONNABORTED'

@@ -1,12 +1,17 @@
-import { api } from "@/lib/api/client";
-import { ApiResponse } from "@/lib/api/interfaces/api-response.interface";
-import { LoginResponse } from "../interfaces/login.response";
+import { api } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/error';
+import { loginResponseSchema } from '@/modules/auth/schemas/login.schema';
+import type { LoginResponse } from '@/modules/auth/schemas/login.schema';
 
 export interface LoginPayload {
   email: string;
   password: string;
 }
-export const loginAction = async (payload: LoginPayload): Promise<LoginResponse> => {
-  const { data: res } = await api.post<ApiResponse<LoginResponse>>('/auth/login', payload);
-  return res.data;
-};
+
+export async function loginAction(payload: LoginPayload): Promise<LoginResponse> {
+  const response = await api.post<unknown>('/auth/login', payload);
+  const parsed = loginResponseSchema.safeParse(response.data);
+  if (!parsed.success) throw new ApiError('El servidor devolvió una respuesta inválida al iniciar sesión.');
+
+  return parsed.data.data;
+}

@@ -1,5 +1,5 @@
-import { BudgetPreview } from '../interfaces/budget-preview.interface';
-import { CreateBudgetPayload } from '../interfaces/create-budget.interface';
+import type { BudgetPreview } from '@/modules/budget/interfaces/budget-preview.interface';
+import type { CreateBudgetPayload } from '@/modules/budget/interfaces/create-budget.interface';
 
 export const toCreateBudgetPayload = (preview: BudgetPreview): CreateBudgetPayload => ({
   categories: preview.categories.map((c) => ({

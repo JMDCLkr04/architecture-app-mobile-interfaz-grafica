@@ -1,10 +1,10 @@
-import { ApiError } from '@/lib/api/error';
 import { useMutation } from '@tanstack/react-query';
-import { previewBudgetAction } from '../../actions/preview-budget.action';
-import type { BudgetFile } from '../../interfaces/budget-file.interface';
-import { BudgetPreview } from '../../interfaces/budget-preview.interface';
 
-export const usePreviewBudget = (projectId: string) =>
-  useMutation<BudgetPreview, ApiError, BudgetFile>({
-    mutationFn: (file) => previewBudgetAction(projectId, file),
+import { previewBudgetAction } from '@/modules/budget/actions/preview-budget.action';
+import type { BudgetFile } from '@/modules/budget/interfaces/budget-file.interface';
+
+export function usePreviewBudget(projectId: string) {
+  return useMutation({
+    mutationFn: (file: BudgetFile) => previewBudgetAction(projectId, file),
   });
+}
