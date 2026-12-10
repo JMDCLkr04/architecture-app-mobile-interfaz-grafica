@@ -11,5 +11,7 @@ export function useAssignedProjects() {
     queryKey: projectKeys.assigned(userId),
     queryFn: ({ signal }) => loadAssignedProjects(signal),
     enabled: userId !== null,
+    // Sin conexión el servicio responde con la copia guardada: la consulta no debe quedar en pausa.
+    networkMode: 'always',
   });
 }

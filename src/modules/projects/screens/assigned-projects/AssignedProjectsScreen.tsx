@@ -4,11 +4,13 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { AssignedProjectList } from '@/modules/projects/components/AssignedProjectList';
 import { useAssignedProjects } from '@/modules/projects/hooks/queries/useAssignedProjects';
+import { usePreloadProjectsOffline } from '@/modules/progress/hooks/usePreloadProjectsOffline';
 import { ErrorState } from '@/shared/components/ErrorState';
 
 export function AssignedProjectsScreen() {
   const router = useRouter();
   const { data: projects, isLoading, isRefetching, error, refetch } = useAssignedProjects();
+  usePreloadProjectsOffline(projects);
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
 
