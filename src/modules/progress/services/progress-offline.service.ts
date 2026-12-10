@@ -1,4 +1,5 @@
-import { loadWithOfflineCopy, offlineKeys } from '@/lib/offline';
+import { loadWithOfflineCopy } from '@/lib/offline/offline-copy.service';
+import { offlineKeys } from '@/lib/offline/offline-keys';
 import { getProgressSummaryAction } from '@/modules/progress/actions/get-progress-summary.action';
 import { getRecordableItemsAction } from '@/modules/progress/actions/get-recordable-items.action';
 import type { RecordableItemsQuery } from '@/modules/progress/interfaces/recordable-item.interface';

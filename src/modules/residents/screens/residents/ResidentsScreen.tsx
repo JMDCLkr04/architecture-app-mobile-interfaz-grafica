@@ -6,6 +6,7 @@ import { ResidentCard } from '@/modules/residents/components/ResidentCard';
 import { useResidents } from '@/modules/residents/hooks/queries/useResidents';
 import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import { Fab } from '@/shared/components/Fab';
+import { SavedDataNotice } from '@/shared/components/SavedDataNotice';
 
 export function ResidentsScreen() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export function ResidentsScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <Text style={styles.title}>Residentes</Text>
-            {error && <Text style={styles.caption}>No se pudo actualizar. Se muestran los últimos datos.</Text>}
+            <SavedDataNotice error={error} />
           </View>
         }
         ListEmptyComponent={<Text style={styles.caption}>Aún no tienes residentes. Crea el primero.</Text>}

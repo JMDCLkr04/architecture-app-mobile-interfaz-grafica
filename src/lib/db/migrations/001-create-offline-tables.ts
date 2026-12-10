@@ -1,8 +1,17 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-// Cola de avances registrados en el teléfono que aún no llegan al servidor.
-export async function createProgressOutbox(db: SQLiteDatabase): Promise<void> {
+export async function createOfflineTables(db: SQLiteDatabase): Promise<void> {
   await db.execAsync(`
+    -- Última respuesta del servidor de cada consulta que debe verse sin conexión.
+    CREATE TABLE offline_snapshots (
+      owner_id TEXT NOT NULL,
+      key TEXT NOT NULL,
+      data TEXT NOT NULL,
+      saved_at INTEGER NOT NULL,
+      PRIMARY KEY (owner_id, key)
+    );
+
+    -- Avances registrados en el teléfono que aún no llegan al servidor.
     CREATE TABLE progress_outbox (
       id TEXT PRIMARY KEY NOT NULL,
       owner_id TEXT NOT NULL,

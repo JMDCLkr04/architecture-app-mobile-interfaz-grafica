@@ -27,7 +27,7 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
   const { data: filterOptions } = useProgressFilterOptions(projectId);
   const timeline = useProgressEntries(projectId, filters, groupByToday);
   const { data: pendingEntries } = usePendingProgress((entries) => entries.filter((entry) => entry.projectId === projectId));
-  const discardPending = useDiscardPendingProgress(projectId);
+  const discardPending = useDiscardPendingProgress();
   const isOnline = useIsOnline();
   const emptyMessage = isOnline ? 'No hay avances con estos filtros.' : OFFLINE_MESSAGES.required;
 

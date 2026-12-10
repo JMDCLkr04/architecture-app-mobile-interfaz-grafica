@@ -1,24 +1,11 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { createProjects } from '@/lib/db/migrations/001-create-projects';
-import { addProjectSync } from '@/lib/db/migrations/002-add-project-sync';
-import { dropProjectListPosition } from '@/lib/db/migrations/003-drop-project-list-position';
-import { createRecordableItemsCache } from '@/lib/db/migrations/004-create-recordable-items-cache';
-import { createProgressOutbox } from '@/lib/db/migrations/005-create-progress-outbox';
-import { createOfflineSnapshots } from '@/lib/db/migrations/006-create-offline-snapshots';
-import { dropProjectList } from '@/lib/db/migrations/007-drop-project-list';
+import { createOfflineTables } from '@/lib/db/migrations/001-create-offline-tables';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
 
-const migrations: Migration[] = [
-  createProjects,
-  addProjectSync,
-  dropProjectListPosition,
-  createRecordableItemsCache,
-  createProgressOutbox,
-  createOfflineSnapshots,
-  dropProjectList,
-];
+// Cada cambio de esquema se agrega al final; PRAGMA user_version guarda cuántas ya corrieron.
+const migrations: Migration[] = [createOfflineTables];
 
 export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL');

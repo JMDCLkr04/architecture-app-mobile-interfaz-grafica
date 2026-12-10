@@ -165,7 +165,7 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 - Error de red o 5xx: conserva los datos locales y no rompas la pantalla.
 - Toda copia local se aísla por `userId`. Limpia SQLite y cache de Query al hacer logout o cambiar de usuario.
 - Antes de escribir una respuesta tardía, verifica `isSameSession(session, signal)` (sesión igual y `AbortSignal` no abortado). Esa función vive en `lib/session`, una sola vez.
-- Sin conexión, la pantalla muestra `OfflineNotice`; si no hay copia, `LoadErrorState` pide conexión en vez de ofrecer reintentar.
+- Una pantalla con datos anteriores muestra `SavedDataNotice` (sin conexión o actualización fallida); si no hay datos, `LoadErrorState` pide conexión en vez de ofrecer reintentar.
 - Escritura offline: outbox transaccional, UUID generado en el cliente, `Idempotency-Key` por mutación, backoff exponencial con jitter. **El backend aún no soporta ids de cliente ni idempotencia**: no inventes ese contrato, propónmelo primero.
 - El token vive en `expo-secure-store`, nunca en SQLite.
 - Un `resident` no recibe precios desde el backend: no los reconstruyas ni los guardes localmente.

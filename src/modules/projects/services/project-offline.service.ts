@@ -1,4 +1,5 @@
-import { loadWithOfflineCopy, offlineKeys } from '@/lib/offline';
+import { loadWithOfflineCopy } from '@/lib/offline/offline-copy.service';
+import { offlineKeys } from '@/lib/offline/offline-keys';
 import { getAssignedProjectsAction } from '@/modules/projects/actions/get-assigned-projects.action';
 import { getProjectsAction } from '@/modules/projects/actions/get-projects.action';
 import { projectListSchema } from '@/modules/projects/schemas/project-list.schema';
