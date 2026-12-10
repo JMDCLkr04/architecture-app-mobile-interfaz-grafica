@@ -22,7 +22,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="assigned"
         options={{
-          title: 'Mi obra',
+          title: 'Mis obras',
           href: isArchitect ? null : undefined,
           tabBarIcon: ({ color, size }) => (
             <TabIcon name={{ ios: 'hammer', android: 'construction', web: 'construction' }} color={color} size={size} />

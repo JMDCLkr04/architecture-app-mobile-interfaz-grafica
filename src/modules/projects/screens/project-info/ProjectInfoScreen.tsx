@@ -42,7 +42,7 @@ export function ProjectInfoScreen() {
       <ProjectContractDetails project={project} />
       <ResidentSection
         resident={project.resident}
-        availableResidents={availableResidents}
+        availableResidents={availableResidents.filter(({ id }) => id !== project.resident?.id)}
         isSaving={resident.isSaving}
         onAssign={resident.assign}
         onRemove={resident.remove}

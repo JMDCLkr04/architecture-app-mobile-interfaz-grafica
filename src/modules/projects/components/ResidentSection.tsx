@@ -21,10 +21,10 @@ export function ResidentSection({ resident, availableResidents, isSaving, onAssi
       </Text>
       {resident && !isSaving && <Button title="Quitar residente" color={colors.danger} onPress={onRemove} />}
 
-      <Text style={styles.subtitle}>{resident ? 'Reemplazar por' : 'Residentes disponibles'}</Text>
+      <Text style={styles.subtitle}>{resident ? 'Reemplazar por' : 'Asignar residente'}</Text>
       {isSaving && <ActivityIndicator />}
       {!isSaving && availableResidents.length === 0 && (
-        <Text style={styles.caption}>No tienes residentes sin obra asignada.</Text>
+        <Text style={styles.caption}>No tienes otros residentes. Un residente puede estar a cargo de varias obras.</Text>
       )}
       {!isSaving && availableResidents.map((available) => (
         <View key={available.id} style={styles.row}>
