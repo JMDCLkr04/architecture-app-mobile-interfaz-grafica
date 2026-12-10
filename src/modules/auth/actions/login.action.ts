@@ -1,5 +1,5 @@
 import { api } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/error';
+import { parseResponse } from '@/lib/api/parse-response';
 import { loginResponseSchema } from '@/modules/auth/schemas/login.schema';
 import type { LoginResponse } from '@/modules/auth/schemas/login.schema';
 
@@ -10,8 +10,9 @@ export interface LoginPayload {
 
 export async function loginAction(payload: LoginPayload): Promise<LoginResponse> {
   const response = await api.post<unknown>('/auth/login', payload);
-  const parsed = loginResponseSchema.safeParse(response.data);
-  if (!parsed.success) throw new ApiError('El servidor devolvió una respuesta inválida al iniciar sesión.');
-
-  return parsed.data.data;
+  return parseResponse(
+    loginResponseSchema,
+    response.data,
+    'El servidor devolvió una respuesta inválida al iniciar sesión.',
+  ).data;
 }

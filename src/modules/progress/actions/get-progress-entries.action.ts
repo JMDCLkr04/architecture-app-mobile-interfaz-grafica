@@ -1,5 +1,5 @@
 import { api } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/error';
+import { parseResponse } from '@/lib/api/parse-response';
 import { progressEntryPageResponseSchema } from '@/modules/progress/schemas/progress-entry.schema';
 import type { ProgressEntryPage, ProgressEntryQuery } from '@/modules/progress/interfaces/progress-entry.interface';
 
@@ -9,9 +9,10 @@ export async function getProgressEntriesAction(
   signal?: AbortSignal,
 ): Promise<ProgressEntryPage> {
   const response = await api.get<unknown>(`/projects/${projectId}/progress`, { params: query, signal });
-  const parsed = progressEntryPageResponseSchema.safeParse(response.data);
-  if (!parsed.success) throw new ApiError('El servidor devolvió un historial de avances inválido.');
-
-  const { data, metadata } = parsed.data;
+  const { data, metadata } = parseResponse(
+    progressEntryPageResponseSchema,
+    response.data,
+    'El servidor devolvió un historial de avances inválido.',
+  );
   return { entries: data, page: metadata.page, totalPages: metadata.totalPages };
 }

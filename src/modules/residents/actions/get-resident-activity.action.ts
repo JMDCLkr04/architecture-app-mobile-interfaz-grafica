@@ -1,5 +1,5 @@
 import { api } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/error';
+import { parseResponse } from '@/lib/api/parse-response';
 import { residentActivityPageResponseSchema } from '@/modules/residents/schemas/resident.schema';
 import type { ResidentActivityPage } from '@/modules/residents/interfaces/resident.interface';
 
@@ -14,9 +14,10 @@ export async function getResidentActivityAction(
     params: { page, limit: ACTIVITY_PAGE_SIZE },
     signal,
   });
-  const parsed = residentActivityPageResponseSchema.safeParse(response.data);
-  if (!parsed.success) throw new ApiError('El servidor devolvió una actividad de residente inválida.');
-
-  const { data, metadata } = parsed.data;
+  const { data, metadata } = parseResponse(
+    residentActivityPageResponseSchema,
+    response.data,
+    'El servidor devolvió una actividad de residente inválida.',
+  );
   return { activities: data, page: metadata.page, totalPages: metadata.totalPages };
 }

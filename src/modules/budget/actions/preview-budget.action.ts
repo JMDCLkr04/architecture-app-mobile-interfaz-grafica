@@ -1,5 +1,5 @@
 import { api } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/error';
+import { parseResponse } from '@/lib/api/parse-response';
 import { XLSX_MIME } from '@/modules/budget/constants/budget.constants';
 import type { BudgetFile } from '@/modules/budget/interfaces/budget-file.interface';
 import type { BudgetPreview } from '@/modules/budget/interfaces/budget-preview.interface';
@@ -13,8 +13,9 @@ export async function previewBudgetAction(projectId: string, file: BudgetFile): 
   const response = await api.post<unknown>(`/projects/${projectId}/budget/preview`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
-  const parsed = budgetPreviewResponseSchema.safeParse(response.data);
-  if (!parsed.success) throw new ApiError('El servidor devolvió una vista previa de presupuesto inválida.');
-
-  return parsed.data.data;
+  return parseResponse(
+    budgetPreviewResponseSchema,
+    response.data,
+    'El servidor devolvió una vista previa de presupuesto inválida.',
+  ).data;
 }

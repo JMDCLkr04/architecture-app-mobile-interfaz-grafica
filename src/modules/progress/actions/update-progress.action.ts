@@ -1,5 +1,5 @@
 import { api } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/error';
+import { parseResponse } from '@/lib/api/parse-response';
 import { PROGRESS_REQUEST_TIMEOUT_MS } from '@/modules/progress/constants/progress.constants';
 import { messageResponseSchema } from '@/lib/api/message-response.schema';
 import type { MessageResponse } from '@/lib/api/message-response.schema';
@@ -18,8 +18,9 @@ export async function updateProgressAction(
     toProgressFormData({ ...payload }, photoUris),
     { headers: { 'Content-Type': 'multipart/form-data' }, timeout: PROGRESS_REQUEST_TIMEOUT_MS },
   );
-  const parsed = messageResponseSchema.safeParse(response.data);
-  if (!parsed.success) throw new ApiError('El servidor devolvió una respuesta inválida al editar el avance.');
-
-  return parsed.data;
+  return parseResponse(
+    messageResponseSchema,
+    response.data,
+    'El servidor devolvió una respuesta inválida al editar el avance.',
+  );
 }
