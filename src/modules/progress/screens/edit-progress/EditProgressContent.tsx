@@ -4,8 +4,7 @@ import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-n
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { EntryPhotosSection } from '@/modules/progress/components/EntryPhotosSection';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
-import { useDeactivateProgress } from '@/modules/progress/hooks/mutations/useDeactivateProgress';
-import { useUpdateProgress } from '@/modules/progress/hooks/mutations/useUpdateProgress';
+import { useProgressEntryMutations } from '@/modules/progress/hooks/mutations/useProgressEntryMutations';
 import { usePhotoDraft } from '@/modules/progress/hooks/usePhotoDraft';
 import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
 import { LoadErrorState } from '@/shared/components/LoadErrorState';
@@ -25,8 +24,7 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
     budgetItemId: entry.budgetItem.id,
     excludeProgressId: entry.id,
   });
-  const update = useUpdateProgress(projectId, entry);
-  const deactivate = useDeactivateProgress(projectId);
+  const { update, deactivate } = useProgressEntryMutations(projectId, entry);
   const photoDraft = usePhotoDraft(entry.photos);
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
@@ -48,7 +46,7 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
       title: 'Anular avance',
       message: 'El avance dejará de contar en el progreso de la obra. ¿Continuar?',
       confirmLabel: 'Anular',
-      onConfirm: () => deactivate.mutate(entry.id, { onSuccess: () => router.back() }),
+      onConfirm: () => deactivate.mutate(undefined, { onSuccess: () => router.back() }),
     });
 
   return (

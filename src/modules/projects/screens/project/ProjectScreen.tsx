@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { useSessionStore } from '@/lib/session';
+import { selectIsArchitect, useSessionStore } from '@/lib/session';
 import { spacing } from '@/lib/theme';
 import { useProgressSummary } from '@/modules/progress/hooks/queries/useProgressSummary';
 import { ProjectProgressTab } from '@/modules/progress/screens/project-progress/ProjectProgressTab';
@@ -19,7 +19,7 @@ import type { ProjectTabKey } from '@/modules/projects/constants/project-tabs.co
 export function ProjectScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
-  const isArchitect = useSessionStore((state) => state.session?.roles.includes('architect') ?? false);
+  const isArchitect = useSessionStore(selectIsArchitect);
   const tabs = useProjectTabs();
   const [activeTab, setActiveTab] = useState<ProjectTabKey>('budget');
   const { data: summary, isLoading, isRefetching, error, refetch } = useProgressSummary(projectId);

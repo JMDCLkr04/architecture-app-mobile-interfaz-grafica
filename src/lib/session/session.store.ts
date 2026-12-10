@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { readStoredSession, saveStoredSession } from '@/lib/session/session.storage';
 import type { Session } from '@/lib/session/session.schema';
 
-interface SessionState {
+export interface SessionState {
   session: Session | null;
   isHydrated: boolean;
   hydrate: () => Promise<void>;

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { colors, fontSize, spacing } from '@/lib/theme';
 import type { ProjectTab, ProjectTabKey } from '@/modules/projects/constants/project-tabs.constants';
 
 interface ProjectTabsProps {

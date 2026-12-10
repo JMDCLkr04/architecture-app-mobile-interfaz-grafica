@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 
-import { useSessionStore } from '@/lib/session';
+import { selectIsArchitect, useSessionStore } from '@/lib/session';
 
 export default function AppIndex() {
-  return <Redirect href={useSessionStore((state) => state.session?.roles.includes('architect') ?? false) ? '/projects-list' : '/assigned'} />;
+  return <Redirect href={useSessionStore(selectIsArchitect) ? '/projects-list' : '/assigned'} />;
 }
