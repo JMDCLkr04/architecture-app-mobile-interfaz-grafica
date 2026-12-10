@@ -11,6 +11,8 @@ export type LocationResult =
   | { status: 'unavailable' };
 
 const LOCATION_TIMEOUT_MS = 10_000;
+// Sin señal el GPS puede tardar más: una posición de hace pocos minutos sigue siendo de la obra.
+const LAST_KNOWN_MAX_AGE_MS = 5 * 60_000;
 // El backend acepta hasta 7 decimales (~1 cm), más que la precisión del GPS.
 const COORDINATE_DECIMALS = 7;
 
@@ -18,16 +20,28 @@ export async function getCurrentCoordinates(): Promise<LocationResult> {
   const permission = await Location.requestForegroundPermissionsAsync();
   if (!permission.granted) return { status: 'denied' };
 
+  const position = (await readCurrentPosition()) ?? (await readRecentPosition());
+  if (!position) return { status: 'unavailable' };
+
+  return { status: 'captured', coordinates: toCoordinates(position.coords) };
+}
+
+async function readCurrentPosition(): Promise<Location.LocationObject | null> {
   try {
-    const position = await withTimeout(
+    return await withTimeout(
       Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
       LOCATION_TIMEOUT_MS,
     );
-    if (!position) return { status: 'unavailable' };
-
-    return { status: 'captured', coordinates: toCoordinates(position.coords) };
   } catch {
-    return { status: 'unavailable' };
+    return null;
+  }
+}
+
+async function readRecentPosition(): Promise<Location.LocationObject | null> {
+  try {
+    return await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS });
+  } catch {
+    return null;
   }
 }
 
