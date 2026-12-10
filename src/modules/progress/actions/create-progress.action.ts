@@ -1,4 +1,5 @@
 import { api } from '@/lib/api/client';
+import { MULTIPART_HEADERS } from '@/lib/api/multipart';
 import { parseResponse } from '@/lib/api/parse-response';
 import { messageResponseSchema } from '@/lib/api/message-response.schema';
 import type { MessageResponse } from '@/lib/api/message-response.schema';
@@ -14,7 +15,7 @@ export async function createProgressAction(
 ): Promise<MessageResponse> {
   const formData = toProgressFormData({ ...payload }, photoUris);
   const response = await api.post<unknown>(`/projects/${projectId}/progress`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    headers: MULTIPART_HEADERS,
     timeout: PROGRESS_REQUEST_TIMEOUT_MS,
   });
   return parseResponse(

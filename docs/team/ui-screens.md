@@ -36,19 +36,19 @@ Tú **no editas** `src/lib/theme` ni los componentes base de `src/shared/compone
 2. **Sin literales.** Colores, espaciados, radios y tamaños salen del tema mediante `createThemedStyles`. Nada de `style={{ color: '#64748b' }}`.
 3. **Sin estilos en línea largos.** Los estilos van en `useStyles` al final del archivo. Un estilo en línea solo es válido si depende de una prop (por ejemplo, el ancho de una barra de progreso).
 4. **Componentes pequeños.** Si un JSX supera ~80 líneas o mezcla dos responsabilidades, pártelo en componentes del módulo con nombres claros (`ProjectBudgetSummary`, no `Section2`).
-5. **Reutiliza los componentes base** (`Screen`, `Card`, `AppButton`, `Banner`, `EmptyState`, `LoadingState`, `ErrorState`, `TextField`). Si un patrón aparece en dos módulos, pídeselo a UI 1 como componente compartido.
+5. **Reutiliza los componentes base** (`Screen`, `Card`, `AppButton`, `Banner`, `EmptyState`, `LoadingState`, `LoadErrorState`, `SavedDataNotice`, `TextField`, `FormTextField`). Si un patrón aparece en dos módulos, pídeselo a UI 1 como componente compartido.
 6. **Listas.** Usa `FlatList`/`SectionList` con `keyExtractor` estable. No metas listas largas dentro de un `ScrollView`.
 7. **Accesibilidad.** Etiquetas en botones con ícono, área táctil mínima de 44×44, contraste AA y soporte de letra grande. Los estados (cargando, error, vacío) deben ser comprensibles sin ver los colores.
 8. **Animaciones**, si las usas, con `react-native-reanimated` (ya instalado), cortas (≤ 250 ms) y sin bloquear la interacción.
-9. **Íconos** con `expo-symbols` a través de `TabIcon` o un componente equivalente. No agregues paquetes de íconos sin preguntar.
+9. **Íconos** con `SymbolView` de `expo-symbols`, como en `src/app/(app)/(tabs)/_layout.tsx`. No agregues paquetes de íconos sin preguntar.
 
 ## Orden sugerido (un PR por módulo)
 
 | PR | Rama | Pantallas | Puntos a cuidar |
 | --- | --- | --- | --- |
 | 1 | `style/auth-screens` | `LoginScreen` | Hoy tiene estilos en línea y `#ccc`. Pásala a `TextField`, `AppButton` y `Screen`. Agrega el logo de la app cuando exista. |
-| 2 | `style/projects-screens` | Lista, nueva obra, detalle, info, obras asignadas | `ProjectCard`, `StatusTabs`, `ProjectSyncNotice` y `EmptyBudget` como tarjetas y banners del tema. `NewProjectScreen` es grande: pártela en secciones. |
-| 3 | `style/budget-screens` | `LoadBudgetScreen`, `BudgetCategoryCard` | `BudgetCategoryCard` tiene literales en línea. Montos alineados a la derecha y con `formatMoney`. |
+| 2 | `style/projects-screens` | Lista, nueva obra, detalle, info, obras asignadas | `ProjectCard`, `StatusTabs`, `SavedDataNotice` y `EmptyBudget` como tarjetas y banners del tema. El formulario de nueva obra ya está en `ProjectForm`. |
+| 3 | `style/budget-screens` | `LoadBudgetScreen`, `BudgetCategoryCard`, `BudgetFileError`, `BudgetPreviewReview` | Ya está partida en `BudgetFileError` y `BudgetPreviewReview`. `BudgetCategoryCard` tiene literales en línea. Montos alineados a la derecha y con `formatMoney`. |
 | 4 | `style/progress-screens` | Resumen, avances, nuevo/editar avance, rubro | Barras de progreso, chips de filtro, fotos y `OverBudgetWarning` con el tema. |
 | 5 | `style/residents-screens` | Lista, nuevo residente, actividad | Estados vacíos claros cuando no hay residentes. |
 | 6 | `style/profile-screen` | `ProfileScreen`, `ProfileDetails` | Aquí irá el selector de tema si UI 1 lo implementa. |

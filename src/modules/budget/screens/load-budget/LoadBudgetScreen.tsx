@@ -5,7 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing } from '@/lib/theme';
 import { BudgetFileError } from '@/modules/budget/components/BudgetFileError';
 import { BudgetPreviewReview } from '@/modules/budget/components/BudgetPreviewReview';
-import { useCreateBudget } from '@/modules/budget/hooks/mutations/useCreateBudget';
+import { useBudgetMutations } from '@/modules/budget/hooks/mutations/useBudgetMutations';
 import { usePreviewBudget } from '@/modules/budget/hooks/mutations/usePreviewBudget';
 import { pickBudgetFile } from '@/modules/budget/utils/pick-budget-file';
 
@@ -16,7 +16,7 @@ export function LoadBudgetScreen() {
   const { projectId, uri, name, mimeType } = useLocalSearchParams<LoadBudgetParams>();
   const { mutate: previewFile, data: preview, isPending: isPreviewing, error: previewError } =
     usePreviewBudget(projectId);
-  const { mutate: createBudget, isPending: isCreating } = useCreateBudget(projectId);
+  const { mutate: createBudget, isPending: isCreating } = useBudgetMutations(projectId).create;
 
   useEffect(() => {
     if (uri && name) previewFile({ uri, name, mimeType });

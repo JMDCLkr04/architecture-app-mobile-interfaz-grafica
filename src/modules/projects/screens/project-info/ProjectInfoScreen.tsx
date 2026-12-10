@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
-import { useDeleteBudget } from '@/modules/budget/hooks/mutations/useDeleteBudget';
+import { useBudgetMutations } from '@/modules/budget/hooks/mutations/useBudgetMutations';
 import { ProjectContractDetails } from '@/modules/projects/components/ProjectContractDetails';
 import { ResidentSection } from '@/modules/projects/components/ResidentSection';
 import { useProjectResident } from '@/modules/projects/hooks/mutations/useProjectResident';
@@ -15,7 +15,7 @@ export function ProjectInfoScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { data: project, isLoading, error, refetch } = useProjectDetail(projectId);
-  const { mutate: deleteBudget, isPending: isDeleting } = useDeleteBudget(projectId);
+  const { mutate: deleteBudget, isPending: isDeleting } = useBudgetMutations(projectId).remove;
   const resident = useProjectResident(projectId);
   const { data: availableResidents = [] } = useAvailableResidents();
 

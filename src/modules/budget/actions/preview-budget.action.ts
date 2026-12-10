@@ -1,4 +1,5 @@
 import { api } from '@/lib/api/client';
+import { MULTIPART_HEADERS } from '@/lib/api/multipart';
 import { parseResponse } from '@/lib/api/parse-response';
 import { XLSX_MIME } from '@/modules/budget/constants/budget.constants';
 import type { BudgetFile } from '@/modules/budget/interfaces/budget-file.interface';
@@ -11,7 +12,7 @@ export async function previewBudgetAction(projectId: string, file: BudgetFile): 
   formData.append('file', { uri: file.uri, name: file.name, type: file.mimeType ?? XLSX_MIME } as unknown as Blob);
 
   const response = await api.post<unknown>(`/projects/${projectId}/budget/preview`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    headers: MULTIPART_HEADERS,
   });
   return parseResponse(
     budgetPreviewResponseSchema,
