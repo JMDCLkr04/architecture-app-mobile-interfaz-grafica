@@ -16,8 +16,6 @@ export function useRegisterProgress(projectId: string) {
 
   return useMutation({
     mutationFn: (input: QueueProgressInput) => queueProgress(projectId, input),
-    // Guardar en la cola no necesita red: la mutación no debe pausarse sin conexión.
-    networkMode: 'always',
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: progressKeys.pending(userId, projectId) });
       void queryClient.invalidateQueries({ queryKey: progressKeys.pendingCount(userId) });

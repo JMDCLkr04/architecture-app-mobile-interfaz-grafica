@@ -10,7 +10,6 @@ export function useDiscardPendingProgress(projectId: string) {
 
   return useMutation({
     mutationFn: discardPendingProgress,
-    networkMode: 'always',
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: progressKeys.pending(userId, projectId) });
       void queryClient.invalidateQueries({ queryKey: progressKeys.pendingCount(userId) });
