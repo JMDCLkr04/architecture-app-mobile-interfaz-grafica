@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
-import { loadProgressSummary, loadRecordableItems } from '@/modules/progress/services/progress-api.dependencies';
+import { loadProgressSummary, loadRecordableItems } from '@/modules/progress/services/progress-offline.service';
 import type { RecordableItemsQuery } from '@/modules/progress/interfaces/recordable-item.interface';
 
 // Compartidas por los hooks y la precarga: misma clave y misma forma de cargar.

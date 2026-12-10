@@ -1,12 +1,12 @@
 import { getDatabase } from '@/lib/db';
 import { toPendingProgressList } from '@/modules/progress/utils/pending-progress.mapper';
-import type { ProgressOutbox } from '@/modules/progress/interfaces/pending-progress.interface';
+import type { NewPendingProgress, PendingProgress } from '@/modules/progress/interfaces/pending-progress.interface';
 
 const SELECT_ENTRIES = `SELECT id, project_id, item_label, payload, photo_uris, status, error_message, created_at
   FROM progress_outbox`;
 
-export const progressOutboxRepository: ProgressOutbox = {
-  async add(userId, entry) {
+export const progressOutboxRepository = {
+  async add(userId: string, entry: NewPendingProgress): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO progress_outbox (id, owner_id, project_id, item_label, payload, photo_uris, status, created_at)
@@ -21,7 +21,7 @@ export const progressOutboxRepository: ProgressOutbox = {
     );
   },
 
-  async listPending(userId) {
+  async listPending(userId: string): Promise<PendingProgress[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<unknown>(
       `${SELECT_ENTRIES} WHERE owner_id = ? AND status = 'pending' ORDER BY created_at`,
@@ -30,7 +30,7 @@ export const progressOutboxRepository: ProgressOutbox = {
     return toPendingProgressList(rows);
   },
 
-  async listByProject(userId, projectId) {
+  async listByProject(userId: string, projectId: string): Promise<PendingProgress[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<unknown>(
       `${SELECT_ENTRIES} WHERE owner_id = ? AND project_id = ? ORDER BY created_at`,
@@ -40,7 +40,7 @@ export const progressOutboxRepository: ProgressOutbox = {
     return toPendingProgressList(rows);
   },
 
-  async countByOwner(userId) {
+  async countByOwner(userId: string): Promise<number> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<{ total: number }>(
       'SELECT COUNT(*) AS total FROM progress_outbox WHERE owner_id = ?',
@@ -49,12 +49,12 @@ export const progressOutboxRepository: ProgressOutbox = {
     return row?.total ?? 0;
   },
 
-  async markFailed(id, errorMessage) {
+  async markFailed(id: string, errorMessage: string): Promise<void> {
     const db = await getDatabase();
     await db.runAsync("UPDATE progress_outbox SET status = 'failed', error_message = ? WHERE id = ?", errorMessage, id);
   },
 
-  async remove(id) {
+  async remove(id: string): Promise<void> {
     const db = await getDatabase();
     await db.runAsync('DELETE FROM progress_outbox WHERE id = ?', id);
   },

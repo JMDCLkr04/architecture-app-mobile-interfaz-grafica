@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { projectKeys } from '@/lib/query/keys/projects.keys';
-import { loadProjectDetail } from '@/modules/projects/services/project-api.dependencies';
+import { getProjectAction } from '@/modules/projects/actions/get-project.action';
 
 export function useProjectDetail(id: string) {
   return useQuery({
     queryKey: projectKeys.detail(id),
-    queryFn: ({ signal }) => loadProjectDetail(id, signal),
+    queryFn: ({ signal }) => getProjectAction(id, signal),
     enabled: Boolean(id),
   });
 }

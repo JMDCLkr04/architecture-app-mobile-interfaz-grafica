@@ -15,15 +15,3 @@ export interface PendingProgress {
 }
 
 export type NewPendingProgress = Pick<PendingProgress, 'id' | 'projectId' | 'itemLabel' | 'payload' | 'photoUris'>;
-
-export interface PendingProgressReader {
-  listByProject: (userId: string, projectId: string) => Promise<PendingProgress[]>;
-  countByOwner: (userId: string) => Promise<number>;
-}
-
-export interface ProgressOutbox extends PendingProgressReader {
-  add: (userId: string, entry: NewPendingProgress) => Promise<void>;
-  listPending: (userId: string) => Promise<PendingProgress[]>;
-  markFailed: (id: string, errorMessage: string) => Promise<void>;
-  remove: (id: string) => Promise<void>;
-}

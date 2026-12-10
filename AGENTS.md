@@ -37,7 +37,7 @@ El código existente NO cumple este instructivo y tú tiendes a imitar lo que ya
 
 0. **Infraestructura compartida**
    - `lib/db`: apertura única de SQLite, migraciones versionadas (`PRAGMA user_version`).
-   - `lib/session`: tipo `Session`, `getSession()` e `isSameSession(session, signal)` (hoy duplicado dentro de hooks).
+   - `lib/session`: tipo `Session`, store `useSessionStore` e `isSameSession(session, signal)`.
    - `lib/query/keys`: fábricas de query keys por feature.
    - Conexión de `onlineManager` con `expo-network` UNA vez en el root.
 1. **Lista de proyectos (slice de referencia)**: `projectKeys`, `projectListRepository`, servicio `refreshProjects`, y el hook `useProjects` partido en hooks pequeños (lectura local, refresh remoto, composición).
@@ -61,8 +61,8 @@ Dependencias solo hacia abajo. Esta tabla es ley:
 |---|---|---|
 | **screens** | components, hooks, interfaces | actions, repositories, services, `lib/db` |
 | **components** | otros components, theme, interfaces | hooks de datos, actions, repositories, services |
-| **hooks** | services, keys, `lib/session`, interfaces, dependencias conectadas del módulo. Para lecturas simples, pueden usar el contrato público de lectura de un repositorio inyectado | actions (salvo la excepción de login y registro), implementaciones concretas de repositorios, `lib/db`, SQL, `fetch`/axios |
-| **services** | repositories, actions, utils puros, interfaces | React, hooks, `useSessionStore`, componentes |
+| **hooks** | services, actions (llamadas HTTP simples), repositories (lecturas simples), keys, `lib/session`, interfaces | `lib/db`, SQL, `fetch`/axios |
+| **services** | repositories, actions, utils puros, interfaces, `useSessionStore.getState()` | React, hooks, componentes |
 | **repositories** | `lib/db`, mappers, interfaces | actions, services, React |
 | **actions** | `lib/api/client`, interfaces | repositories, services, React |
 
@@ -85,13 +85,13 @@ src/lib/          api client, db, session, query (keys, client), format, theme
 src/shared/       componentes y hooks reutilizables entre features
 ```
 
-Las operaciones online-only por naturaleza (login, registro) pueden llamar la action desde su hook de mutación. Usa servicios cuando una operación aplique reglas de negocio, coordine varias dependencias o haga cumplir una política. Una lectura simple puede usar el contrato del repositorio desde el hook.
+Una llamada HTTP simple va del hook a la action, y una lectura simple de SQLite del hook al repositorio. Usa un servicio solo cuando la operación aplique reglas de negocio, coordine varias dependencias o haga cumplir una política.
 
 ## 5. Reglas por capa
 
 ### Hooks: solo orquestan
 
-Un hook conecta TanStack Query con un servicio o un contrato de lectura y expone un objeto claro. **No** contiene:
+Un hook conecta TanStack Query con una action, un repositorio o un servicio y expone un objeto claro. **No** contiene:
 
 - SQL, `useSQLiteContext` ni acceso a la conexión de la base de datos.
 - `fetch`, axios ni llamadas a actions.
@@ -104,9 +104,9 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 
 ### Servicios: TS puro
 
-- Sin React, sin hooks, sin Zustand-hook. La sesión entra como parámetro (`Session`) o inyectada (`getSession`).
-- Reciben sus dependencias (repositorio, action) por parámetro o por factoría:
-  `createProjectsService({ api, repository })`.
+- Sin React ni hooks. La sesión se lee con `useSessionStore.getState().session`.
+- Son funciones exportadas que importan directamente lo que usan (repositorios, actions, utils). Sin factorías ni inyección de dependencias: el proyecto no tiene pruebas que las aprovechen.
+- Sin alias: no reexportes una action con otro nombre ni envuelvas una función solo para repetir su llamada.
 - Devuelven resultados explícitos, no efectos escondidos:
   ```ts
   type RefreshResult =
@@ -116,7 +116,6 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
   ```
   El servicio decide la política. El hook usa el resultado para invalidar las lecturas locales o actualizar sus datos en Query.
 - Un servicio por responsabilidad.
-- Para una lectura simple, conecta la implementación del repositorio con su contrato de lectura en el archivo de dependencias e inyéctala en el hook. Evita funciones intermedias que solo repiten la llamada. Mantén la lógica de sincronización en su servicio.
 
 ### Repositorios: único lugar con SQLite
 
@@ -154,10 +153,10 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
   };
   ```
 - Una sola fuente de verdad por dato. Tras guardar en SQLite, invalida el prefijo de las lecturas locales del usuario para que la vista activa relea. Si una respuesta coincide con la forma de una sola clave, puedes publicar el snapshot con `setQueryData`.
-- Cuando la UI pide una consulta por criterio y el repositorio puede resolverla de forma directa, pasa ese criterio a su contrato de lectura desde `queryFn` e inclúyelo en la clave. Usa `select` para una proyección de datos que ya se comparten si aclara el flujo. Usa `useCallback` si la identidad estable de esa función cumple un propósito.
+- Cuando la UI pide una consulta por criterio y el repositorio puede resolverla de forma directa, pasa ese criterio al repositorio desde `queryFn` e inclúyelo en la clave. Usa `select` para una proyección de datos que ya se comparten si aclara el flujo. Usa `useCallback` si la identidad estable de esa función cumple un propósito.
 - Red: `onlineManager` conectado con `expo-network` UNA vez en el root. Prohibido `useNetworkState` dentro de hooks de datos y `!isOffline` en `enabled`. Usa `isInternetReachable`, no solo `isConnected`.
 - Lecturas de SQLite: `networkMode: 'always'`. Queries remotas: modo por defecto, para que se pausen offline.
-- `queryFn` delgado: una llamada a un servicio o a un contrato de lectura y poco más.
+- `queryFn` delgado: una llamada a una action, un repositorio o un servicio y poco más.
 - Los errores de mutación ya muestran un toast global en `queryClient`. No dupliques toasts de error.
 - En código nuevo usa `useQueryClient()`, no importes `queryClient` directo.
 
@@ -190,7 +189,6 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 - Sin parámetros booleanos que cambian el comportamiento: dos funciones o un objeto de opciones.
 - Sin números ni strings mágicos: constantes con nombre.
 - Inmutabilidad: no mutes parámetros ni estado; devuelve valores nuevos.
-- DIP: los servicios y los hooks que hacen lecturas simples dependen de los contratos que necesitan. Conecta las implementaciones en la composición del módulo.
 - OCP: para variar comportamiento por tipo usa mapas/estrategias (como `CONSTRAINT_MESSAGES`), no cadenas de `if/else`.
 - Sin código muerto, sin imports sin usar, sin `console.log`.
 - Patrones permitidos: Repository, Service, Factory (query keys), Mapper, Result con unión discriminada, Strategy map, Outbox. Fuera de eso, no inventes patrones ni uses clases en el front.

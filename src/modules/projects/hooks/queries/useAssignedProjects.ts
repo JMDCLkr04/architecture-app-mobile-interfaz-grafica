@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { projectKeys } from '@/lib/query/keys/projects.keys';
 import { useSessionStore } from '@/lib/session';
-import { loadAssignedProjects } from '@/modules/projects/services/project-api.dependencies';
+import { loadAssignedProjects } from '@/modules/projects/services/assigned-projects.service';
 
 export function useAssignedProjects() {
   const userId = useSessionStore((state) => state.session?.userId ?? null);

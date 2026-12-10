@@ -3,7 +3,8 @@ import type { InfiniteData } from '@tanstack/react-query';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
 import { useSessionStore } from '@/lib/session';
-import { loadProgressEntries } from '@/modules/progress/services/progress-api.dependencies';
+import { getProgressEntriesAction } from '@/modules/progress/actions/get-progress-entries.action';
+import { toProgressEntryQuery } from '@/modules/progress/utils/progress-entry-query';
 import type {
   ProgressEntry,
   ProgressEntryFilters,
@@ -27,7 +28,7 @@ export function useProgressEntries<T = ProgressEntry[]>(
 
   return useInfiniteQuery({
     queryKey: progressKeys.entries(userId, projectId, filters),
-    queryFn: ({ pageParam, signal }) => loadProgressEntries(projectId, filters, pageParam, signal),
+    queryFn: ({ pageParam, signal }) => getProgressEntriesAction(projectId, toProgressEntryQuery(filters, pageParam), signal),
     initialPageParam: FIRST_PAGE,
     getNextPageParam: nextPage,
     select: (data) => {

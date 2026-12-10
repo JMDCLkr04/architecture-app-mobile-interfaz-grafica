@@ -5,7 +5,7 @@ import Toast from 'react-native-toast-message';
 import { progressKeys } from '@/lib/query/keys/progress.keys';
 import { projectKeys } from '@/lib/query/keys/projects.keys';
 import { PENDING_PROGRESS_MESSAGES } from '@/modules/progress/constants/pending-progress.constants';
-import { sendPendingProgress } from '@/modules/progress/services/pending-progress.dependencies';
+import { sendPendingProgress } from '@/modules/progress/services/send-pending-progress.service';
 
 // Envía la cola y refresca las vistas de avances si algo cambió.
 export function useSendPendingProgress() {

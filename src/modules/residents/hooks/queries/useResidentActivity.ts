@@ -3,7 +3,7 @@ import type { InfiniteData } from '@tanstack/react-query';
 
 import { residentKeys } from '@/lib/query/keys/residents.keys';
 import { useSessionStore } from '@/lib/session';
-import { loadResidentActivity } from '@/modules/residents/services/resident-api.dependencies';
+import { getResidentActivityAction } from '@/modules/residents/actions/get-resident-activity.action';
 import type { ResidentActivity, ResidentActivityPage } from '@/modules/residents/interfaces/resident.interface';
 
 const FIRST_PAGE = 1;
@@ -19,7 +19,7 @@ export function useResidentActivity(residentId: string) {
 
   return useInfiniteQuery({
     queryKey: residentKeys.activity(userId, residentId),
-    queryFn: ({ pageParam, signal }) => loadResidentActivity(residentId, pageParam, signal),
+    queryFn: ({ pageParam, signal }) => getResidentActivityAction(residentId, pageParam, signal),
     initialPageParam: FIRST_PAGE,
     getNextPageParam: nextPage,
     select: flattenActivities,

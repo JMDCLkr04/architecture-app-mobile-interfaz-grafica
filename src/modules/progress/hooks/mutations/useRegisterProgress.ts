@@ -5,7 +5,7 @@ import { progressKeys } from '@/lib/query/keys/progress.keys';
 import { useSessionStore } from '@/lib/session';
 import { PENDING_PROGRESS_MESSAGES } from '@/modules/progress/constants/pending-progress.constants';
 import { useSendPendingProgress } from '@/modules/progress/hooks/useSendPendingProgress';
-import { queueProgress } from '@/modules/progress/services/pending-progress.dependencies';
+import { queueProgress } from '@/modules/progress/services/queue-progress.service';
 import type { QueueProgressInput } from '@/modules/progress/services/queue-progress.service';
 
 // El avance se guarda en el teléfono y se envía en cuanto haya conexión.

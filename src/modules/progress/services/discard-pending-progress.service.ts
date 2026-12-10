@@ -1,14 +1,7 @@
-import type { ProgressOutbox } from '@/modules/progress/interfaces/pending-progress.interface';
+import { deletePhotoFolder } from '@/lib/media/photo-folder';
+import { progressOutboxRepository } from '@/modules/progress/repositories/progress-outbox.repository';
 
-interface DiscardPendingProgressDependencies {
-  outbox: Pick<ProgressOutbox, 'remove'>;
-  deletePhotos: (folderName: string) => void;
-}
-
-// Quita un avance de la cola junto con las fotos copiadas para enviarlo.
-export function createDiscardPendingProgress({ outbox, deletePhotos }: DiscardPendingProgressDependencies) {
-  return async (id: string): Promise<void> => {
-    await outbox.remove(id);
-    deletePhotos(id);
-  };
+export async function discardPendingProgress(id: string): Promise<void> {
+  await progressOutboxRepository.remove(id);
+  deletePhotoFolder(id);
 }
