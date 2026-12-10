@@ -3,7 +3,7 @@ import type { TextInputProps } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
 
-type TextFieldProps = Pick<
+export type TextFieldProps = Pick<
   TextInputProps,
   'value' | 'onChangeText' | 'onBlur' | 'placeholder' | 'keyboardType' | 'autoCapitalize' | 'multiline' | 'secureTextEntry'
 > & {

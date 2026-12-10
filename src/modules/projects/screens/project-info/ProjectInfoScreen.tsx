@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { useDeleteBudget } from '@/modules/budget/hooks/mutations/useDeleteBudget';
@@ -9,6 +9,7 @@ import { useProjectResident } from '@/modules/projects/hooks/mutations/useProjec
 import { useProjectDetail } from '@/modules/projects/hooks/queries/useProjectDetail';
 import { useAvailableResidents } from '@/modules/residents/hooks/queries/useAvailableResidents';
 import { LoadErrorState } from '@/shared/components/LoadErrorState';
+import { confirmDestructive } from '@/shared/utils/confirm-destructive';
 
 export function ProjectInfoScreen() {
   const router = useRouter();
@@ -31,10 +32,12 @@ export function ProjectInfoScreen() {
   }
 
   const confirmDelete = () =>
-    Alert.alert('Eliminar presupuesto', 'Se borrarán todas las categorías y rubros de esta obra. ¿Continuar?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Eliminar', style: 'destructive', onPress: () => deleteBudget() },
-    ]);
+    confirmDestructive({
+      title: 'Eliminar presupuesto',
+      message: 'Se borrarán todas las categorías y rubros de esta obra. ¿Continuar?',
+      confirmLabel: 'Eliminar',
+      onConfirm: () => deleteBudget(),
+    });
 
   return (
     <ScrollView contentContainerStyle={styles.container}>

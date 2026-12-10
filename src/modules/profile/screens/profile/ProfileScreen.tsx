@@ -1,4 +1,4 @@
-import { Alert, Button, StyleSheet, Text, View } from 'react-native';
+import { Button, StyleSheet, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { logout } from '@/lib/session';
@@ -6,6 +6,7 @@ import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProfileDetails } from '@/modules/profile/components/ProfileDetails';
 import { useProfile } from '@/modules/profile/hooks/useProfile';
 import { usePendingProgress } from '@/modules/progress/hooks/queries/usePendingProgress';
+import { confirmDestructive } from '@/shared/utils/confirm-destructive';
 
 export function ProfileScreen() {
   const { fullName, email, roleLabels } = useProfile();
@@ -21,14 +22,12 @@ export function ProfileScreen() {
       signOut();
       return;
     }
-    Alert.alert(
-      'Avances sin enviar',
-      `Tienes ${pendingCount} avance(s) guardados en el teléfono. Se enviarán cuando vuelvas a iniciar sesión con esta cuenta.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Cerrar sesión', style: 'destructive', onPress: signOut },
-      ],
-    );
+    confirmDestructive({
+      title: 'Avances sin enviar',
+      message: `Tienes ${pendingCount} avance(s) guardados en el teléfono. Se enviarán cuando vuelvas a iniciar sesión con esta cuenta.`,
+      confirmLabel: 'Cerrar sesión',
+      onConfirm: signOut,
+    });
   };
 
   return (

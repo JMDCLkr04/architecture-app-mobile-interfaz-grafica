@@ -14,6 +14,7 @@ import { useProgressEntries } from '@/modules/progress/hooks/queries/useProgress
 import type { ProgressEntry, ProgressEntryFilters } from '@/modules/progress/interfaces/progress-entry.interface';
 import { groupEntriesByDay } from '@/modules/progress/utils/group-entries-by-day';
 import { OFFLINE_MESSAGES } from '@/shared/constants/offline.constants';
+import { loadNextPage } from '@/shared/utils/load-next-page';
 
 const groupByToday = (entries: ProgressEntry[]) => groupEntriesByDay(entries, new Date());
 
@@ -31,10 +32,6 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
   const isOnline = useIsOnline();
   const emptyMessage = isOnline ? 'No hay avances con estos filtros.' : OFFLINE_MESSAGES.required;
 
-  const loadMore = () => {
-    if (timeline.hasNextPage && !timeline.isFetchingNextPage) void timeline.fetchNextPage();
-  };
-
   return (
     <SectionList
       contentContainerStyle={styles.list}
@@ -42,7 +39,7 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
       keyExtractor={(entry) => entry.id}
       refreshing={timeline.isRefetching && !timeline.isFetchingNextPage}
       onRefresh={() => void timeline.refetch()}
-      onEndReached={loadMore}
+      onEndReached={() => loadNextPage(timeline)}
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={
         <View>

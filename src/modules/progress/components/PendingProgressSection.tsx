@@ -1,7 +1,8 @@
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { fontSize, spacing } from '@/lib/theme';
 import { PendingProgressCard } from '@/modules/progress/components/PendingProgressCard';
+import { confirmDestructive } from '@/shared/utils/confirm-destructive';
 import type { PendingProgress } from '@/modules/progress/interfaces/pending-progress.interface';
 
 interface PendingProgressSectionProps {
@@ -14,10 +15,12 @@ export function PendingProgressSection({ entries, onDiscard }: PendingProgressSe
   if (entries.length === 0) return null;
 
   const confirmDiscard = (id: string) =>
-    Alert.alert('Descartar avance', 'El avance y sus fotos se borrarán del teléfono. ¿Continuar?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Descartar', style: 'destructive', onPress: () => onDiscard(id) },
-    ]);
+    confirmDestructive({
+      title: 'Descartar avance',
+      message: 'El avance y sus fotos se borrarán del teléfono. ¿Continuar?',
+      confirmLabel: 'Descartar',
+      onConfirm: () => onDiscard(id),
+    });
 
   return (
     <View style={styles.section}>

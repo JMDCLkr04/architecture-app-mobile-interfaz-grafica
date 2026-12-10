@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { EntryPhotosSection } from '@/modules/progress/components/EntryPhotosSection';
@@ -9,6 +9,7 @@ import { useUpdateProgress } from '@/modules/progress/hooks/mutations/useUpdateP
 import { usePhotoDraft } from '@/modules/progress/hooks/usePhotoDraft';
 import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
 import { LoadErrorState } from '@/shared/components/LoadErrorState';
+import { confirmDestructive } from '@/shared/utils/confirm-destructive';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
 import type { ProgressFormInput, ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
@@ -43,14 +44,12 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
   const submit = (form: ProgressFormValues) =>
     update.mutate({ form, photoChanges: photoDraft.changes }, { onSuccess: () => router.back() });
   const confirmVoid = () =>
-    Alert.alert('Anular avance', 'El avance dejará de contar en el progreso de la obra. ¿Continuar?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Anular',
-        style: 'destructive',
-        onPress: () => deactivate.mutate(entry.id, { onSuccess: () => router.back() }),
-      },
-    ]);
+    confirmDestructive({
+      title: 'Anular avance',
+      message: 'El avance dejará de contar en el progreso de la obra. ¿Continuar?',
+      confirmLabel: 'Anular',
+      onConfirm: () => deactivate.mutate(entry.id, { onSuccess: () => router.back() }),
+    });
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">

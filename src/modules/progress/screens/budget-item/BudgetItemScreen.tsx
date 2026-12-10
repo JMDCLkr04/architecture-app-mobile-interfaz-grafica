@@ -8,6 +8,7 @@ import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCa
 import { useProgressEntries } from '@/modules/progress/hooks/queries/useProgressEntries';
 import { BackButton } from '@/shared/components/BackButton';
 import { LoadErrorState } from '@/shared/components/LoadErrorState';
+import { loadNextPage } from '@/shared/utils/load-next-page';
 
 export function BudgetItemScreen() {
   const router = useRouter();
@@ -28,10 +29,6 @@ export function BudgetItemScreen() {
     );
   }
 
-  const loadMore = () => {
-    if (entries.hasNextPage && !entries.isFetchingNextPage) void entries.fetchNextPage();
-  };
-
   return (
     <FlatList
       contentContainerStyle={styles.container}
@@ -39,7 +36,7 @@ export function BudgetItemScreen() {
       keyExtractor={(entry) => entry.id}
       refreshing={entries.isRefetching && !entries.isFetchingNextPage}
       onRefresh={() => { void refetch(); void entries.refetch(); }}
-      onEndReached={loadMore}
+      onEndReached={() => loadNextPage(entries)}
       ListHeaderComponent={
         <View style={styles.header}>
           <View style={styles.titleRow}>
