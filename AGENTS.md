@@ -40,7 +40,7 @@ El código existente NO cumple este instructivo y tú tiendes a imitar lo que ya
    - `lib/session`: tipo `Session`, store `useSessionStore` e `isSameSession(session, signal)`.
    - `lib/query/keys`: fábricas de query keys por feature.
    - Conexión de `onlineManager` con `expo-network` UNA vez en el root.
-1. **Lista de proyectos (slice de referencia)**: `projectKeys`, `projectListRepository`, servicio `refreshProjects`, y el hook `useProjects` partido en hooks pequeños (lectura local, refresh remoto, composición).
+1. **Lista de proyectos (slice de referencia)**: `projectKeys`, servicio `loadProjects` con copia offline (`loadWithOfflineCopy`) y el hook `useProjects`.
 2. **Detalle de proyecto** con el mismo patrón.
 3. **Mutaciones** (crear proyecto, cargar/eliminar presupuesto): pasan por servicios; invalidación vía fábrica de keys.
 4. **Sesión y logout**: el logout borra SQLite del usuario y el cache de Query.
@@ -100,7 +100,7 @@ Un hook conecta TanStack Query con una action, un repositorio o un servicio y ex
 - Más de ~30 líneas. Si crece, divídelo en hooks más pequeños y compón.
 
 Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
-`{ data, isLoading, isRefreshing, error, refreshError, lastSyncedAt, refresh }`.
+`{ data, isLoading, isRefreshing, error, refresh }`.
 
 ### Servicios: TS puro
 
@@ -142,32 +142,30 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 
 ## 6. TanStack Query
 
-- Query keys SIEMPRE desde una fábrica. Prohibidos los strings sueltos. La fábrica conserva un prefijo común por feature (`['projects', ...]`) para que `invalidateQueries(projectKeys.all)` alcance lectura local y refresh:
+- Query keys SIEMPRE desde una fábrica. Prohibidos los strings sueltos. La fábrica conserva un prefijo común por feature (`['projects', ...]`) para que `invalidateQueries(projectKeys.all)` alcance todas sus consultas:
   ```ts
   export const projectKeys = {
     all: ['projects'] as const,
-    localLists: (userId: string) => [...projectKeys.all, userId, 'local'] as const,
-    local: (userId: string, status: string) => [...projectKeys.localLists(userId), status] as const,
-    refresh: (userId: string) => [...projectKeys.all, userId, 'refresh'] as const,
-    detail: (userId: string, id: string) => [...projectKeys.all, userId, 'detail', id] as const,
+    list: (userId: string | null) => [...projectKeys.all, userId, 'list'] as const,
+    detail: (id: string) => [...projectKeys.all, 'detail', id] as const,
   };
   ```
-- Una sola fuente de verdad por dato. Tras guardar en SQLite, invalida el prefijo de las lecturas locales del usuario para que la vista activa relea. Si una respuesta coincide con la forma de una sola clave, puedes publicar el snapshot con `setQueryData`.
+- Una sola fuente de verdad por dato. Tras una mutación, invalida el prefijo de la feature para que la vista activa vuelva a pedir sus datos.
 - Cuando la UI pide una consulta por criterio y el repositorio puede resolverla de forma directa, pasa ese criterio al repositorio desde `queryFn` e inclúyelo en la clave. Usa `select` para una proyección de datos que ya se comparten si aclara el flujo. Usa `useCallback` si la identidad estable de esa función cumple un propósito.
 - Red: `onlineManager` conectado con `expo-network` UNA vez en el root. Prohibido `useNetworkState` dentro de hooks de datos y `!isOffline` en `enabled`. Usa `isInternetReachable`, no solo `isConnected`.
-- Lecturas de SQLite: `networkMode: 'always'`. Queries remotas: modo por defecto, para que se pausen offline.
+- Lecturas de SQLite y consultas con copia offline: `networkMode: 'always'`; las segundas además `refetchOnReconnect: 'always'`. Queries solo remotas: modo por defecto, para que se pausen offline.
 - `queryFn` delgado: una llamada a una action, un repositorio o un servicio y poco más.
 - Los errores de mutación ya muestran un toast global en `queryClient`. No dupliques toasts de error.
 - En código nuevo usa `useQueryClient()`, no importes `queryClient` directo.
 
 ## 7. Offline-first
 
-- La UI lee SIEMPRE de SQLite. La red solo actualiza esa copia en segundo plano (stale-while-revalidate).
+- Lectura offline: `loadWithOfflineCopy` (`lib/offline`) pide al servidor y guarda la respuesta en `offline_snapshots`; sin conexión devuelve la última copia validada con Zod.
 - Solo un 2xx reemplaza la copia local. Un `[]` con 200 es un dato válido.
 - Error de red o 5xx: conserva los datos locales y no rompas la pantalla.
 - Toda copia local se aísla por `userId`. Limpia SQLite y cache de Query al hacer logout o cambiar de usuario.
 - Antes de escribir una respuesta tardía, verifica `isSameSession(session, signal)` (sesión igual y `AbortSignal` no abortado). Esa función vive en `lib/session`, una sola vez.
-- Expón `lastSyncedAt` para mostrar la frescura de los datos.
+- Sin conexión, la pantalla muestra `OfflineNotice`; si no hay copia, `LoadErrorState` pide conexión en vez de ofrecer reintentar.
 - Escritura offline: outbox transaccional, UUID generado en el cliente, `Idempotency-Key` por mutación, backoff exponencial con jitter. **El backend aún no soporta ids de cliente ni idempotencia**: no inventes ese contrato, propónmelo primero.
 - El token vive en `expo-secure-store`, nunca en SQLite.
 - Un `resident` no recibe precios desde el backend: no los reconstruyas ni los guardes localmente.
@@ -234,7 +232,7 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 
 ## 14. Señales de alerta: si escribes esto, está mal
 
-- Un hook que importa `useSQLiteContext`, una implementación concreta de repositorio o una action fuera de login o registro.
+- Un hook que importa `useSQLiteContext` o escribe SQL.
 - Un `queryFn` de más de ~10 líneas o con `try/catch` anidado.
 - `useNetworkState` o `!isOffline` dentro de un hook de datos.
 - Query keys como `['algo', ...]` escritas a mano.
