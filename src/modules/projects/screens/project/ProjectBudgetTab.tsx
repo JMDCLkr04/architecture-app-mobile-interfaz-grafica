@@ -3,7 +3,7 @@ import { FlatList, StyleSheet } from 'react-native';
 
 import { useSessionStore } from '@/lib/session';
 import { spacing } from '@/lib/theme';
-import { usePickBudgetFile } from '@/modules/budget/hooks/usePickBudgetFile';
+import { pickBudgetFile } from '@/modules/budget/utils/pick-budget-file';
 import { CategoryProgressCard } from '@/modules/progress/components/CategoryProgressCard';
 import { EmptyBudget } from '@/modules/projects/components/EmptyBudget';
 import type { ProgressSummaryCategory } from '@/modules/progress/interfaces/progress-summary.interface';
@@ -18,7 +18,6 @@ interface ProjectBudgetTabProps {
 export function ProjectBudgetTab({ projectId, categories, isRefreshing, onRefresh }: ProjectBudgetTabProps) {
   const router = useRouter();
   const isArchitect = useSessionStore((state) => state.session?.roles.includes('architect') ?? false);
-  const pickBudgetFile = usePickBudgetFile();
 
   const loadBudget = async () => {
     const file = await pickBudgetFile();

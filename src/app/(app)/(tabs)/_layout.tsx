@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 
 import { useSessionStore } from '@/lib/session';
-import { TabIcon } from '@/shared/components/TabIcon';
 
 // Cada rol ve solo sus pestañas: href null oculta la que no le corresponde.
 export default function TabsLayout() {
@@ -15,7 +15,7 @@ export default function TabsLayout() {
           title: 'Obras',
           href: isArchitect ? undefined : null,
           tabBarIcon: ({ color, size }) => (
-            <TabIcon name={{ ios: 'building.2', android: 'apartment', web: 'apartment' }} color={color} size={size} />
+            <SymbolView name={{ ios: 'building.2', android: 'apartment', web: 'apartment' }} tintColor={color} size={size} />
           ),
         }}
       />
@@ -25,7 +25,7 @@ export default function TabsLayout() {
           title: 'Mis obras',
           href: isArchitect ? null : undefined,
           tabBarIcon: ({ color, size }) => (
-            <TabIcon name={{ ios: 'hammer', android: 'construction', web: 'construction' }} color={color} size={size} />
+            <SymbolView name={{ ios: 'hammer', android: 'construction', web: 'construction' }} tintColor={color} size={size} />
           ),
         }}
       />
@@ -35,7 +35,7 @@ export default function TabsLayout() {
           title: 'Residentes',
           href: isArchitect ? undefined : null,
           tabBarIcon: ({ color, size }) => (
-            <TabIcon name={{ ios: 'person.2', android: 'groups', web: 'groups' }} color={color} size={size} />
+            <SymbolView name={{ ios: 'person.2', android: 'groups', web: 'groups' }} tintColor={color} size={size} />
           ),
         }}
       />
@@ -44,7 +44,7 @@ export default function TabsLayout() {
         options={{
           title: 'Perfil',
           tabBarIcon: ({ color, size }) => (
-            <TabIcon name={{ ios: 'person.crop.circle', android: 'person', web: 'person' }} color={color} size={size} />
+            <SymbolView name={{ ios: 'person.crop.circle', android: 'person', web: 'person' }} tintColor={color} size={size} />
           ),
         }}
       />

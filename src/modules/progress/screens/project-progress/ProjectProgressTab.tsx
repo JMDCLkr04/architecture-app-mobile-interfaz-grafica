@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { useIsOnline } from '@/lib/query/useIsOnline';
@@ -9,9 +10,12 @@ import { ProgressFiltersBar } from '@/modules/progress/components/ProgressFilter
 import { useDiscardPendingProgress } from '@/modules/progress/hooks/mutations/useDiscardPendingProgress';
 import { usePendingProgress } from '@/modules/progress/hooks/queries/usePendingProgress';
 import { useProgressFilterOptions } from '@/modules/progress/hooks/queries/useProgressFilterOptions';
-import { useProgressTimeline } from '@/modules/progress/hooks/queries/useProgressTimeline';
-import { useProgressFilters } from '@/modules/progress/hooks/useProgressFilters';
+import { useProgressEntries } from '@/modules/progress/hooks/queries/useProgressEntries';
+import type { ProgressEntry, ProgressEntryFilters } from '@/modules/progress/interfaces/progress-entry.interface';
+import { groupEntriesByDay } from '@/modules/progress/utils/group-entries-by-day';
 import { OFFLINE_MESSAGES } from '@/shared/constants/offline.constants';
+
+const groupByToday = (entries: ProgressEntry[]) => groupEntriesByDay(entries, new Date());
 
 interface ProjectProgressTabProps {
   projectId: string;
@@ -19,9 +23,9 @@ interface ProjectProgressTabProps {
 
 export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
   const router = useRouter();
-  const { filters, setFilters } = useProgressFilters();
+  const [filters, setFilters] = useState<ProgressEntryFilters>({});
   const { data: filterOptions } = useProgressFilterOptions(projectId);
-  const timeline = useProgressTimeline(projectId, filters);
+  const timeline = useProgressEntries(projectId, filters, groupByToday);
   const { data: pendingEntries } = usePendingProgress(projectId);
   const discardPending = useDiscardPendingProgress(projectId);
   const isOnline = useIsOnline();

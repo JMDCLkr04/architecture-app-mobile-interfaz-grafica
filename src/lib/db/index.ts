@@ -1,7 +1,8 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
-import { DATABASE_NAME } from '@/lib/db/constants';
 import { migrateDbIfNeeded } from '@/lib/db/migrations';
+
+const DATABASE_NAME = 'architecture-local.db';
 
 let database: Promise<SQLiteDatabase> | undefined;
 

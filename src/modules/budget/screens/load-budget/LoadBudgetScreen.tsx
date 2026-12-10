@@ -6,14 +6,13 @@ import { ActivityIndicator, Button, ScrollView, StyleSheet, Text, View } from 'r
 import { BudgetCategoryCard } from '../../components/BudgetCategoryCard';
 import { useCreateBudget } from '../../hooks/mutations/useCreateBudget';
 import { usePreviewBudget } from '../../hooks/mutations/usePreviewBudget';
-import { usePickBudgetFile } from '../../hooks/usePickBudgetFile';
+import { pickBudgetFile } from '@/modules/budget/utils/pick-budget-file';
 
 type LoadBudgetParams = { projectId: string; uri?: string; name?: string; mimeType?: string };
 
 export function LoadBudgetScreen() {
   const router = useRouter();
   const { projectId, uri, name, mimeType } = useLocalSearchParams<LoadBudgetParams>();
-  const pickBudgetFile = usePickBudgetFile();
 
   const { mutate: previewFile, data: preview, isPending: isPreviewing, error: previewError } =
     usePreviewBudget(projectId);

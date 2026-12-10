@@ -6,8 +6,8 @@ import { colors, fontSize, spacing } from '@/lib/theme';
 import { NewPhotosField } from '@/modules/progress/components/NewPhotosField';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useRegisterProgress } from '@/modules/progress/hooks/mutations/useRegisterProgress';
-import { useNewProgressForm } from '@/modules/progress/hooks/useNewProgressForm';
 import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
+import { createEmptyProgressForm } from '@/modules/progress/utils/progress.mapper';
 import { toItemLabel } from '@/modules/progress/utils/recordable-item-label';
 import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import type { LocalPhoto } from '@/lib/media/local-photo.interface';
@@ -17,7 +17,7 @@ export function NewProgressScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { data: items, isLoading, error, refetch } = useRecordableItems(projectId);
-  const defaultValues = useNewProgressForm();
+  const [defaultValues] = useState(() => createEmptyProgressForm(new Date()));
   const { mutate, isPending } = useRegisterProgress(projectId);
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
 

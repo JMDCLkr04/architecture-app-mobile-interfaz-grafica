@@ -7,7 +7,6 @@ import { spacing } from '@/lib/theme';
 import { BudgetItemPicker } from '@/modules/progress/components/BudgetItemPicker';
 import { OverBudgetWarning } from '@/modules/progress/components/OverBudgetWarning';
 import { progressFormSchema } from '@/modules/progress/schemas/progress-form.schema';
-import { isOverBudget } from '@/modules/progress/utils/is-over-budget';
 import { TextField } from '@/shared/components/TextField';
 import type { RecordableItem } from '@/modules/progress/interfaces/recordable-item.interface';
 import type { ProgressFormInput, ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
@@ -31,8 +30,8 @@ export function ProgressForm({
   const [budgetItemId, quantityText] = useWatch({ control, name: ['budgetItemId', 'quantity'] });
   const selectedItem = items.find((item) => item.id === budgetItemId);
   const quantity = Number(quantityText);
-  const showWarning = Boolean(selectedItem) && quantity > 0
-    && isOverBudget(quantity, selectedItem?.remainingQuantity ?? 0);
+  // El backend permite superar lo presupuestado; el formulario solo avisa.
+  const showWarning = selectedItem !== undefined && quantity > 0 && quantity > selectedItem.remainingQuantity;
 
   return (
     <View style={styles.form}>
