@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { formatDateTime, formatPercent } from '@/lib/format';
 import { colors, fontSize, spacing } from '@/lib/theme';
-import { ProgressBar } from '@/modules/progress/components/ProgressBar';
+import { ProgressBar } from '@/shared/components/ProgressBar';
 import type { ProjectOverview } from '@/modules/projects/interfaces/project-overview.interface';
 
 interface ProjectOverviewDetailsProps {

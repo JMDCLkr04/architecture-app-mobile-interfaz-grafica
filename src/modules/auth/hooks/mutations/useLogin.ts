@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { toUserRoles, useSessionStore } from '@/lib/session';
 import { loginAction } from '@/modules/auth/actions/login.action';
-import type { LoginPayload } from '@/modules/auth/actions/login.action';
+import type { LoginPayload } from '@/modules/auth/schemas/login.schema';
 
 const NO_ROLE_MESSAGE = 'Tu cuenta no tiene un rol habilitado para usar la app.';
 

@@ -1,7 +1,5 @@
 import type { LocationResult } from '@/lib/location';
 
-export const FULL_PROGRESS_PERCENT = 100;
-
 type MissingLocationStatus = Exclude<LocationResult['status'], 'captured'>;
 
 export const LOCATION_REQUIRED_MESSAGES: Record<MissingLocationStatus, string> = {

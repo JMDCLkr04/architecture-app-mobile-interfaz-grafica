@@ -1,15 +1,8 @@
-import { z } from 'zod';
-
 import { api } from '@/lib/api/client';
 import { parseResponse } from '@/lib/api/parse-response';
+import { createProjectResponseSchema } from '@/modules/projects/schemas/create-project.schema';
 import type { CreateProjectPayload } from '@/modules/projects/interfaces/create-project-payload.interface';
-
-const createProjectResponseSchema = z.object({
-  data: z.object({ id: z.string().min(1) }),
-  message: z.string(),
-});
-
-type CreateProjectResponse = z.infer<typeof createProjectResponseSchema>;
+import type { CreateProjectResponse } from '@/modules/projects/schemas/create-project.schema';
 
 export async function createProjectAction(payload: CreateProjectPayload): Promise<CreateProjectResponse> {
   const response = await api.post<unknown>('/projects', payload);

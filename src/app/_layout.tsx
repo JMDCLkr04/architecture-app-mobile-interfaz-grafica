@@ -1,4 +1,4 @@
-import { queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/query/query-client";
 import { useSessionStore } from "@/lib/session";
 import { initializeQueryFocus } from "@/lib/query/focus";
 import { initializeQueryNetwork } from "@/lib/query/online";

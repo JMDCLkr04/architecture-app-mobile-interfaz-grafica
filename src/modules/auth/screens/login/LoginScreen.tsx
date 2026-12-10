@@ -1,41 +1,23 @@
-import { useState } from 'react';
-import { ActivityIndicator, Button, Text, TextInput, View } from 'react-native';
-import { useLogin } from '../../hooks/mutations/useLogin';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { colors, fontSize, spacing } from '@/lib/theme';
+import { LoginForm } from '@/modules/auth/components/LoginForm';
+import { useLogin } from '@/modules/auth/hooks/mutations/useLogin';
 
 export function LoginScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const { mutate, isPending, error } = useLogin();
 
-  const handleLogin = () => mutate({ email, password });
-
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12 }}>
-      <Text style={{ fontSize: 24, fontWeight: '600' }}>Iniciar sesión</Text>
-
-      <TextInput
-        placeholder="Correo"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12 }}
-      />
-      <TextInput
-        placeholder="Contraseña"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12 }}
-      />
-
-      {error && <Text style={{ color: 'red' }}>{error.message}</Text>}
-
-      {isPending ? (
-        <ActivityIndicator />
-      ) : (
-        <Button title="Entrar" onPress={handleLogin} />
-      )}
+    <View style={styles.screen}>
+      <Text style={styles.title}>Iniciar sesión</Text>
+      <LoginForm isSubmitting={isPending} onSubmit={(payload) => mutate(payload)} />
+      {error && <Text style={styles.error}>{error.message}</Text>}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
+  title: { fontSize: fontSize.title, fontWeight: '600' },
+  error: { color: colors.danger },
+});

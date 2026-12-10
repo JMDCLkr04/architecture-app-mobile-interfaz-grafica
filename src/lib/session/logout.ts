@@ -1,5 +1,5 @@
 import { snapshotRepository } from '@/lib/offline/snapshot.repository';
-import { queryClient } from '@/lib/queryClient';
+import { queryClient } from '@/lib/query/query-client';
 import { deleteStoredSession } from '@/lib/session/session.storage';
 import { useSessionStore } from '@/lib/session/session.store';
 

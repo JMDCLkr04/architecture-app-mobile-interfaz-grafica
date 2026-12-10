@@ -1,17 +1,17 @@
 import { StyleSheet, View } from 'react-native';
 
 import { colors, radius } from '@/lib/theme';
-import { FULL_PROGRESS_PERCENT } from '@/modules/progress/constants/progress.constants';
 
 interface ProgressBarProps {
   percent: number;
 }
 
 const BAR_HEIGHT = 8;
+const FULL_PERCENT = 100;
 
 export function ProgressBar({ percent }: ProgressBarProps) {
-  const isOver = percent > FULL_PROGRESS_PERCENT;
-  const width = `${Math.max(0, Math.min(percent, FULL_PROGRESS_PERCENT))}%` as const;
+  const isOver = percent > FULL_PERCENT;
+  const width = `${Math.max(0, Math.min(percent, FULL_PERCENT))}%` as const;
 
   return (
     <View style={styles.track}>

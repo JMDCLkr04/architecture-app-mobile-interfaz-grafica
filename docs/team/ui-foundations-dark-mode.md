@@ -24,7 +24,7 @@ Esta tarea es **solo visual**. No cambia datos, endpoints, validaciones ni naveg
 ## Estado actual
 
 - `src/lib/theme/index.ts` exporta `colors`, `spacing`, `radius`, `fontSize` y `hitSlop`. Hay una sola paleta, clara.
-- Quedan literales sueltos fuera del tema: `LoginScreen.tsx` (`#ccc`), `BudgetCategoryCard.tsx` (`#ddd`, `#f8fafc`, `#64748b`, `#eee`), y estilos en línea en `ProfileDetails`, `DateFilterPicker`, `PhotoThumbnails` y `ChipSelect`.
+- Quedan literales sueltos fuera del tema: `BudgetCategoryCard.tsx` (`#ddd`, `#f8fafc`, `#64748b`, `#eee`), y estilos en línea en `ProfileDetails`, `DateFilterPicker`, `PhotoThumbnails` y `ChipSelect`.
 - `LoadErrorState` usa el `Button` nativo, que no respeta el tema.
 - Estilos copiados entre pantallas: contenedor con `padding: spacing.lg, paddingTop: spacing.screenTop` (13 pantallas), título `fontSize.title` + `fontWeight: '600'` (10) e indicador de carga `loader: { flex: 1 }` (11). Son los primeros candidatos para `Screen`, la tipografía del tema y `LoadingState`.
 - `app.json` ya tiene `"userInterfaceStyle": "automatic"`, así que el sistema operativo informa el modo claro u oscuro.

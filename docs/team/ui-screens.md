@@ -46,7 +46,7 @@ Tú **no editas** `src/lib/theme` ni los componentes base de `src/shared/compone
 
 | PR | Rama | Pantallas | Puntos a cuidar |
 | --- | --- | --- | --- |
-| 1 | `style/auth-screens` | `LoginScreen` | Hoy tiene estilos en línea y `#ccc`. Pásala a `TextField`, `AppButton` y `Screen`. Agrega el logo de la app cuando exista. |
+| 1 | `style/auth-screens` | `LoginScreen`, `LoginForm` | Ya usa `FormTextField` y el tema. Pásala a `AppButton` y `Screen`. Agrega el logo de la app cuando exista. |
 | 2 | `style/projects-screens` | Lista, nueva obra, detalle, info, obras asignadas | `ProjectCard`, `StatusTabs`, `SavedDataNotice` y `EmptyBudget` como tarjetas y banners del tema. El formulario de nueva obra ya está en `ProjectForm`. |
 | 3 | `style/budget-screens` | `LoadBudgetScreen`, `BudgetCategoryCard`, `BudgetFileError`, `BudgetPreviewReview` | Ya está partida en `BudgetFileError` y `BudgetPreviewReview`. `BudgetCategoryCard` tiene literales en línea. Montos alineados a la derecha y con `formatMoney`. |
 | 4 | `style/progress-screens` | Resumen, avances, nuevo/editar avance, rubro | Barras de progreso, chips de filtro, fotos y `OverBudgetWarning` con el tema. |

@@ -59,16 +59,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.label,
     fontWeight: '600',
   },
-  btnGhost: {
-    minHeight: 44,
-    paddingHorizontal: spacing.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  btnGhostLabel: {
-    color: colors.muted,
-    fontSize: fontSize.label,
-  },
   pressed: {
     opacity: 0.6,
   },
