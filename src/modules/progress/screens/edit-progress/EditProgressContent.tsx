@@ -2,10 +2,12 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
+import { EntryPhotosSection } from '@/modules/progress/components/EntryPhotosSection';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useDeactivateProgress } from '@/modules/progress/hooks/mutations/useDeactivateProgress';
 import { useUpdateProgress } from '@/modules/progress/hooks/mutations/useUpdateProgress';
-import { useBudgetItemProgress } from '@/modules/progress/hooks/queries/useBudgetItemProgress';
+import { usePhotoDraft } from '@/modules/progress/hooks/usePhotoDraft';
+import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
 import { ErrorState } from '@/shared/components/ErrorState';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
 import type { ProgressFormInput, ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
@@ -18,9 +20,13 @@ interface EditProgressContentProps {
 
 export function EditProgressContent({ projectId, entry, defaultValues }: EditProgressContentProps) {
   const router = useRouter();
-  const { data: items, isLoading, error, refetch } = useBudgetItemProgress(projectId, entry.budgetItem.id);
+  const { data: items, isLoading, error, refetch } = useRecordableItems(projectId, {
+    budgetItemId: entry.budgetItem.id,
+    excludeProgressId: entry.id,
+  });
   const update = useUpdateProgress(projectId, entry);
   const deactivate = useDeactivateProgress(projectId);
+  const photoDraft = usePhotoDraft(entry.photos);
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
 
@@ -34,7 +40,8 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
     );
   }
 
-  const submit = (values: ProgressFormValues) => update.mutate(values, { onSuccess: () => router.back() });
+  const submit = (form: ProgressFormValues) =>
+    update.mutate({ form, photoChanges: photoDraft.changes }, { onSuccess: () => router.back() });
   const confirmVoid = () =>
     Alert.alert('Anular avance', 'El avance dejará de contar en el progreso de la obra. ¿Continuar?', [
       { text: 'Cancelar', style: 'cancel' },
@@ -51,11 +58,19 @@ export function EditProgressContent({ projectId, entry, defaultValues }: EditPro
       <ProgressForm
         items={items}
         defaultValues={defaultValues}
-        previousQuantity={entry.quantity}
         submitLabel="Guardar cambios"
         isSubmitting={update.isPending}
         onSubmit={submit}
-      />
+      >
+        <EntryPhotosSection
+          savedPhotos={photoDraft.keptPhotos}
+          newPhotos={photoDraft.newPhotos}
+          freeSlots={photoDraft.freeSlots}
+          onAdd={photoDraft.add}
+          onRemoveSaved={photoDraft.removeSaved}
+          onRemoveNew={photoDraft.removeNew}
+        />
+      </ProgressForm>
       {deactivate.isPending
         ? <ActivityIndicator />
         : <Button title="Anular avance" color={colors.danger} onPress={confirmVoid} />}

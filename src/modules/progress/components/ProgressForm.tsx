@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { ActivityIndicator, Button, StyleSheet, View } from 'react-native';
 
@@ -8,31 +9,30 @@ import { OverBudgetWarning } from '@/modules/progress/components/OverBudgetWarni
 import { progressFormSchema } from '@/modules/progress/schemas/progress-form.schema';
 import { isOverBudget } from '@/modules/progress/utils/is-over-budget';
 import { TextField } from '@/shared/components/TextField';
-import type { ProgressSummaryItem } from '@/modules/progress/interfaces/progress-summary.interface';
+import type { RecordableItem } from '@/modules/progress/interfaces/recordable-item.interface';
 import type { ProgressFormInput, ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
 interface ProgressFormProps {
-  items: ProgressSummaryItem[];
+  items: RecordableItem[];
   defaultValues: ProgressFormInput;
-  // Al editar, la cantidad original ya está contada como ejecutada en el resumen.
-  previousQuantity?: number;
   submitLabel: string;
   isSubmitting: boolean;
   onSubmit: (values: ProgressFormValues) => void;
+  children?: ReactNode;
 }
 
 export function ProgressForm({
-  items, defaultValues, previousQuantity = 0, submitLabel, isSubmitting, onSubmit,
+  items, defaultValues, submitLabel, isSubmitting, onSubmit, children,
 }: ProgressFormProps) {
   const { control, handleSubmit } = useForm<ProgressFormInput, unknown, ProgressFormValues>({
     resolver: zodResolver(progressFormSchema),
     defaultValues,
   });
   const [budgetItemId, quantityText] = useWatch({ control, name: ['budgetItemId', 'quantity'] });
-  const selectedItem = items.find((item) => item.budgetItemId === budgetItemId);
-  const remainingQuantity = (selectedItem?.remainingQuantity ?? 0) + previousQuantity;
+  const selectedItem = items.find((item) => item.id === budgetItemId);
   const quantity = Number(quantityText);
-  const showWarning = Boolean(selectedItem) && quantity > 0 && isOverBudget(quantity, remainingQuantity);
+  const showWarning = Boolean(selectedItem) && quantity > 0
+    && isOverBudget(quantity, selectedItem?.remainingQuantity ?? 0);
 
   return (
     <View style={styles.form}>
@@ -58,7 +58,7 @@ export function ProgressForm({
         )}
       />
       {showWarning && selectedItem && (
-        <OverBudgetWarning remainingQuantity={remainingQuantity} unit={selectedItem.unit} />
+        <OverBudgetWarning remainingQuantity={selectedItem.remainingQuantity} unit={selectedItem.unit} />
       )}
       <Controller
         control={control}
@@ -89,6 +89,7 @@ export function ProgressForm({
           />
         )}
       />
+      {children}
       {isSubmitting
         ? <ActivityIndicator />
         : <Button title={submitLabel} onPress={() => void handleSubmit(onSubmit)()} />}

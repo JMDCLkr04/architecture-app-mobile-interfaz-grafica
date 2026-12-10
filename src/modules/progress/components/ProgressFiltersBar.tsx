@@ -1,54 +1,46 @@
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { spacing } from '@/lib/theme';
-import { DATE_PRESETS } from '@/modules/progress/constants/progress-filters.constants';
-import { toDatePreset } from '@/modules/progress/utils/progress-filters';
+import { DateFilterChip } from '@/modules/progress/components/DateFilterChip';
 import { ChipSelect } from '@/shared/components/ChipSelect';
-import type { ProgressSummaryCategory } from '@/modules/progress/interfaces/progress-summary.interface';
-import type { ProgressFilterSelection } from '@/modules/progress/utils/progress-filters';
-import type { ChipOption } from '@/shared/components/ChipSelect';
+import type { ProgressEntryFilters } from '@/modules/progress/interfaces/progress-entry.interface';
+import type { ProgressFilterOptions } from '@/modules/progress/interfaces/progress-filter-options.interface';
 
 interface ProgressFiltersBarProps {
-  selection: ProgressFilterSelection;
-  categories: ProgressSummaryCategory[];
-  authors: ChipOption[];
-  onChange: (selection: ProgressFilterSelection) => void;
+  filters: ProgressEntryFilters;
+  options: ProgressFilterOptions;
+  onChange: (filters: ProgressEntryFilters) => void;
 }
 
-const dateOptions = DATE_PRESETS.filter((preset) => preset.daysBack !== null);
-
-export function ProgressFiltersBar({ selection, categories, authors, onChange }: ProgressFiltersBarProps) {
-  const category = categories.find((item) => item.id === selection.categoryId);
-  const itemSource = category ? [category] : categories;
-  const itemOptions = itemSource.flatMap((group) =>
-    group.items.map((item) => ({ value: item.budgetItemId, label: item.description })));
+export function ProgressFiltersBar({ filters, options, onChange }: ProgressFiltersBarProps) {
+  // Con una categoría elegida, el filtro de rubro ofrece solo los rubros de esa categoría.
+  const budgetItems = options.budgetItems.filter(
+    (item) => !filters.categoryId || item.categoryId === filters.categoryId,
+  );
 
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-      <ChipSelect
-        placeholder="Fecha"
-        options={dateOptions}
-        value={selection.datePreset === 'all' ? undefined : selection.datePreset}
-        onChange={(value) => onChange({ ...selection, datePreset: toDatePreset(value) })}
-      />
+      <DateFilterChip from={filters.from} to={filters.to} onChange={(range) => onChange({ ...filters, ...range })} />
       <ChipSelect
         placeholder="Categoría"
-        options={categories.map((item) => ({ value: item.id, label: item.name }))}
-        value={selection.categoryId}
-        onChange={(categoryId) => onChange({ ...selection, categoryId, budgetItemId: undefined })}
+        options={options.categories.map((category) => ({ value: category.id, label: category.name }))}
+        value={filters.categoryId}
+        onChange={(categoryId) => onChange({ ...filters, categoryId, budgetItemId: undefined })}
       />
       <ChipSelect
         placeholder="Rubro"
-        options={itemOptions}
-        value={selection.budgetItemId}
-        onChange={(budgetItemId) => onChange({ ...selection, budgetItemId })}
+        options={budgetItems.map((item) => ({ value: item.id, label: item.description }))}
+        value={filters.budgetItemId}
+        onChange={(budgetItemId) => onChange({ ...filters, budgetItemId })}
       />
-      <ChipSelect
-        placeholder="Registrado por"
-        options={authors}
-        value={selection.recordedById}
-        onChange={(recordedById) => onChange({ ...selection, recordedById })}
-      />
+      {options.authors && (
+        <ChipSelect
+          placeholder="Registrado por"
+          options={options.authors.map((author) => ({ value: author.id, label: author.fullName }))}
+          value={filters.recordedById}
+          onChange={(recordedById) => onChange({ ...filters, recordedById })}
+        />
+      )}
     </ScrollView>
   );
 }

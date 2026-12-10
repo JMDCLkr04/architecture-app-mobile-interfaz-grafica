@@ -2,9 +2,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text } from 
 
 import { colors, spacing } from '@/lib/theme';
 import { CategoryAmountRow } from '@/modules/progress/components/CategoryAmountRow';
-import { ExecutionCurve } from '@/modules/progress/components/ExecutionCurve';
 import { FinancialOverview } from '@/modules/progress/components/FinancialOverview';
-import { OverBudgetItemRow } from '@/modules/progress/components/OverBudgetItemRow';
 import { SummarySection } from '@/modules/progress/components/SummarySection';
 import { useFinancialSummary } from '@/modules/progress/hooks/queries/useFinancialSummary';
 import { ErrorState } from '@/shared/components/ErrorState';
@@ -34,16 +32,8 @@ export function ProjectSummaryTab({ projectId }: ProjectSummaryTabProps) {
           executedPercent={summary.executedPercent}
         />
       </SummarySection>
-      <SummarySection title="Curva de ejecución">
-        <ExecutionCurve points={summary.timeline} budgetedAmount={summary.budgetedAmount} />
-      </SummarySection>
       <SummarySection title="Por categoría">
         {summary.categories.map((category) => <CategoryAmountRow key={category.id} category={category} />)}
-      </SummarySection>
-      <SummarySection title="Rubros excedidos">
-        {summary.overBudgetItems.length === 0
-          ? <Text style={styles.caption}>Ningún rubro supera lo presupuestado.</Text>
-          : summary.overBudgetItems.map((item) => <OverBudgetItemRow key={item.budgetItemId} item={item} />)}
       </SummarySection>
     </ScrollView>
   );

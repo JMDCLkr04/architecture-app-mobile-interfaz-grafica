@@ -41,7 +41,7 @@ export function ProjectScreen() {
         <ProjectHeader
           name={summary.project.name}
           location={summary.project.location}
-          progressPercent={summary.progressPercent}
+          onBack={() => router.back()}
           onOpenInfo={isArchitect ? () => router.push(`/projects/${projectId}/info`) : undefined}
         />
         <ProjectTabs tabs={tabs} activeKey={activeTab} onChange={setActiveTab} />
@@ -55,7 +55,7 @@ export function ProjectScreen() {
           onRefresh={() => void refetch()}
         />
       )}
-      {activeTab === 'progress' && <ProjectProgressTab projectId={projectId} categories={summary.categories} />}
+      {activeTab === 'progress' && <ProjectProgressTab projectId={projectId} />}
       {activeTab === 'summary' && <ProjectSummaryTab projectId={projectId} />}
       {summary.categories.length > 0 && (
         <Fab label="+ Avance" onPress={() => router.push(`/projects/${projectId}/progress/new`)} />

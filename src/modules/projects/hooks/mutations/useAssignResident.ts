@@ -5,7 +5,7 @@ import { projectKeys } from '@/lib/query/keys/projects.keys';
 import { residentKeys } from '@/lib/query/keys/residents.keys';
 import { useSessionStore } from '@/lib/session';
 import { assignResident } from '@/modules/projects/services/project-api.dependencies';
-import type { AssignResidentPayload } from '@/modules/projects/schemas/assign-resident.schema';
+import type { AssignResidentPayload } from '@/modules/projects/interfaces/assign-resident-payload.interface';
 
 export function useAssignResident(projectId: string) {
   const queryClient = useQueryClient();

@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { useApiImageSource } from '@/lib/api/useApiImageSource';
 import { formatDateTime, formatQuantity } from '@/lib/format';
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { PhotoThumbnails } from '@/modules/progress/components/PhotoThumbnails';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
 
 interface ProgressEntryCardProps {
@@ -11,6 +13,7 @@ interface ProgressEntryCardProps {
 
 export function ProgressEntryCard({ entry, onPress }: ProgressEntryCardProps) {
   const { budgetItem } = entry;
+  const toSource = useApiImageSource();
   const hasLocation = entry.latitude !== null && entry.longitude !== null;
 
   return (
@@ -21,6 +24,12 @@ export function ProgressEntryCard({ entry, onPress }: ProgressEntryCardProps) {
       </Text>
       <Text>{formatQuantity(entry.quantity)} {budgetItem.unit}</Text>
       {entry.notes && <Text>{entry.notes}</Text>}
+      {entry.photos.length > 0 && (
+        <PhotoThumbnails
+          size={56}
+          photos={entry.photos.map((photo) => ({ key: photo.id, source: toSource(photo.url) }))}
+        />
+      )}
       <Text style={styles.caption}>
         {formatDateTime(entry.recordedAt)} · {entry.recordedBy.fullName}
       </Text>

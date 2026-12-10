@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
-import { ItemStats } from '@/modules/progress/components/ItemStats';
+import { useBudgetItem } from '@/modules/budget/hooks/queries/useBudgetItem';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
-import { useBudgetItem } from '@/modules/progress/hooks/queries/useBudgetItem';
 import { useProgressEntries } from '@/modules/progress/hooks/queries/useProgressEntries';
+import { BackButton } from '@/shared/components/BackButton';
 import { ErrorState } from '@/shared/components/ErrorState';
 
 export function BudgetItemScreen() {
@@ -42,8 +42,10 @@ export function BudgetItemScreen() {
       onEndReached={loadMore}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text style={styles.title}>{item.code ? `${item.code} · ` : ''}{item.description}</Text>
-          <ItemStats item={item} />
+          <View style={styles.titleRow}>
+            <BackButton onPress={() => router.back()} />
+            <Text style={styles.title}>{item.code ? `${item.code} · ` : ''}{item.description}</Text>
+          </View>
           <Text style={styles.section}>Avances</Text>
           {entries.error && <Text style={styles.caption}>{entries.error.message}</Text>}
         </View>
@@ -68,7 +70,8 @@ const styles = StyleSheet.create({
   loader: { flex: 1 },
   container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.sm },
   header: { gap: spacing.md },
-  title: { fontSize: fontSize.title, fontWeight: '600' },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  title: { flex: 1, fontSize: fontSize.title, fontWeight: '600' },
   section: { fontSize: fontSize.section, fontWeight: '600' },
   caption: { color: colors.muted },
 });

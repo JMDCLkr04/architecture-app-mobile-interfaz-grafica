@@ -1,20 +1,24 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
+import { NewPhotosField } from '@/modules/progress/components/NewPhotosField';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useRegisterProgress } from '@/modules/progress/hooks/mutations/useRegisterProgress';
 import { useNewProgressForm } from '@/modules/progress/hooks/useNewProgressForm';
-import { useBudgetItems } from '@/modules/progress/hooks/queries/useBudgetItems';
+import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
 import { ErrorState } from '@/shared/components/ErrorState';
+import type { LocalPhoto } from '@/lib/media/local-photo.interface';
 import type { ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
 
 export function NewProgressScreen() {
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
-  const { data: items, isLoading, error, refetch } = useBudgetItems(projectId);
+  const { data: items, isLoading, error, refetch } = useRecordableItems(projectId);
   const defaultValues = useNewProgressForm();
   const { mutate, isPending } = useRegisterProgress(projectId);
+  const [photos, setPhotos] = useState<LocalPhoto[]>([]);
 
   if (isLoading) return <ActivityIndicator style={styles.loader} />;
 
@@ -28,7 +32,7 @@ export function NewProgressScreen() {
     );
   }
 
-  const submit = (values: ProgressFormValues) => mutate(values, { onSuccess: () => router.back() });
+  const submit = (form: ProgressFormValues) => mutate({ form, photos }, { onSuccess: () => router.back() });
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
@@ -42,7 +46,9 @@ export function NewProgressScreen() {
           submitLabel="Registrar avance"
           isSubmitting={isPending}
           onSubmit={submit}
-        />
+        >
+          <NewPhotosField photos={photos} onChange={setPhotos} />
+        </ProgressForm>
       )}
       <Button title="Cancelar" color={colors.muted} onPress={() => router.back()} />
     </ScrollView>

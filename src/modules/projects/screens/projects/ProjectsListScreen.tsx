@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useSessionStore } from '@/lib/session';
 import { spacing } from '@/lib/theme';
 import { ProjectListContent } from '@/modules/projects/components/ProjectListContent';
 import { ProjectsHeader } from '@/modules/projects/components/ProjectsHeader';
@@ -13,7 +12,6 @@ import type { ProjectStatus } from '@/modules/projects/interfaces/project.interf
 
 export function ProjectsListScreen() {
   const router = useRouter();
-  const logout = useSessionStore((s) => s.logout);
   const [status, setStatus] = useState<ProjectStatus>('in_progress');
   const projects = useProjects(status);
   const { data: overviews, refetch: refetchOverviews } = useProjectOverviews();
@@ -26,9 +24,7 @@ export function ProjectsListScreen() {
   return (
     <View style={styles.screen}>
       <ProjectsHeader
-        onNewProject={() => router.push('/projects/new')}
-        onLogout={logout}
-      />
+        onNewProject={() => router.push('/projects/new')}/>
 
       <StatusTabs value={status} onChange={setStatus} />
 

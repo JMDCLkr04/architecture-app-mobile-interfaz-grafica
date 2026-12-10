@@ -4,6 +4,7 @@ import type { progressEntrySchema } from '@/modules/progress/schemas/progress-en
 
 export type ProgressEntry = z.infer<typeof progressEntrySchema>;
 
+// from y to son fechas de calendario AAAA-MM-DD; el backend las toma como días completos de la obra.
 export interface ProgressEntryFilters {
   budgetItemId?: string;
   categoryId?: string;
@@ -18,11 +19,9 @@ export interface ProgressEntryPage {
   totalPages: number;
 }
 
-export type ProgressEntryQuery = Omit<ProgressEntryFilters, 'from' | 'to'> & {
+export type ProgressEntryQuery = ProgressEntryFilters & {
   page: number;
   limit: number;
-  from?: string;
-  to?: string;
 };
 
 export interface ProgressDaySection {

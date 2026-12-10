@@ -1,7 +1,7 @@
 import { api } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/error';
 import { projectMutationResponseSchema } from '@/modules/projects/schemas/project-mutation.schema';
-import type { AssignResidentPayload } from '@/modules/projects/schemas/assign-resident.schema';
+import type { AssignResidentPayload } from '@/modules/projects/interfaces/assign-resident-payload.interface';
 
 export async function assignResidentAction(
   projectId: string,

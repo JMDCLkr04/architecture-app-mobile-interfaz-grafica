@@ -1,24 +1,20 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
 import { useSessionStore } from '@/lib/session';
-import { findProgressEntry } from '@/modules/progress/utils/find-progress-entry';
+import { loadProgressEntry } from '@/modules/progress/services/progress-api.dependencies';
 import { toProgressFormInput } from '@/modules/progress/utils/progress.mapper';
-import type { ProgressEntryPage } from '@/modules/progress/interfaces/progress-entry.interface';
-import type { InfiniteData } from '@tanstack/react-query';
+import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
 
-// El backend no expone un avance individual: se toma del historial ya cargado.
+const toEditableEntry = (entry: ProgressEntry) => ({ entry, defaultValues: toProgressFormInput(entry) });
+
 export function useProgressEntry(projectId: string, progressId: string) {
-  const queryClient = useQueryClient();
   const userId = useSessionStore((state) => state.userId);
-  const [entry] = useState(() => findProgressEntry(
-    queryClient.getQueriesData<InfiniteData<ProgressEntryPage>>({
-      queryKey: progressKeys.entryLists(userId, projectId),
-    }),
-    progressId,
-  ));
-  const [defaultValues] = useState(() => entry && toProgressFormInput(entry));
 
-  return { entry, defaultValues };
+  return useQuery({
+    queryKey: progressKeys.entry(userId, projectId, progressId),
+    queryFn: ({ signal }) => loadProgressEntry(projectId, progressId, signal),
+    enabled: userId !== null && Boolean(projectId) && Boolean(progressId),
+    select: toEditableEntry,
+  });
 }
