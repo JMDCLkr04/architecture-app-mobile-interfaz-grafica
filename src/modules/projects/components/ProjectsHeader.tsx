@@ -2,11 +2,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, hitSlop, radius, spacing } from '@/lib/theme';
 
-interface Props {
+interface ProjectsHeaderProps {
   onNewProject: () => void;
 }
 
-export function ProjectsHeader({ onNewProject }: Props) {
+export function ProjectsHeader({ onNewProject }: ProjectsHeaderProps) {
   return (
     <View style={styles.row}>
       <Text style={styles.title} numberOfLines={1}>

@@ -12,7 +12,7 @@ export function useProjectResident(projectId: string) {
   const userId = useSessionStore(selectUserId);
 
   const onSuccess = ({ message }: { message: string }) => {
-    void queryClient.invalidateQueries({ queryKey: projectKeys.detail(projectId), exact: true });
+    void queryClient.invalidateQueries({ queryKey: projectKeys.detail(userId, projectId), exact: true });
     void queryClient.invalidateQueries({ queryKey: projectKeys.overview(userId) });
     void queryClient.invalidateQueries({ queryKey: residentKeys.all });
     Toast.show({ type: 'success', text1: message });

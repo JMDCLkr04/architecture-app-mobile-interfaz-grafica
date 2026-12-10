@@ -8,12 +8,12 @@ const TABS: { label: string; value: ProjectStatus }[] = [
   { label: 'Finalizadas', value: 'completed' },
 ];
 
-interface Props {
+interface StatusTabsProps {
   value: ProjectStatus;
   onChange: (status: ProjectStatus) => void;
 }
 
-export function StatusTabs({ value, onChange }: Props) {
+export function StatusTabs({ value, onChange }: StatusTabsProps) {
   return (
     <View style={styles.row}>
       {TABS.map((tab) => {
