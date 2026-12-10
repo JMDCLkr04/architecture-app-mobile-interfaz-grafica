@@ -19,7 +19,7 @@ export function useProjectResident(projectId: string) {
   };
 
   const assignMutation = useMutation({
-    mutationFn: (residentId: string) => assignResidentAction(projectId, { residentId }),
+    mutationFn: (residentId: string) => assignResidentAction(projectId, residentId),
     onSuccess,
   });
   const removeMutation = useMutation({

@@ -1,7 +1,10 @@
+import type { z } from 'zod';
+
 import type { CreateProgressPayload } from '@/modules/progress/interfaces/progress-payload.interface';
+import type { pendingProgressRowSchema } from '@/modules/progress/schemas/pending-progress.schema';
 
 // pending: espera conexión. failed: el servidor lo rechazó y el usuario debe descartarlo.
-export type PendingProgressStatus = 'pending' | 'failed';
+type PendingProgressStatus = z.infer<typeof pendingProgressRowSchema>['status'];
 
 export interface PendingProgress {
   id: string;

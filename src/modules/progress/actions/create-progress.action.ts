@@ -2,7 +2,7 @@ import { api } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/error';
 import { messageResponseSchema } from '@/lib/api/message-response.schema';
 import type { MessageResponse } from '@/lib/api/message-response.schema';
-import { PROGRESS_REQUEST_TIMEOUT_MS } from '@/modules/progress/constants/progress-request.constants';
+import { PROGRESS_REQUEST_TIMEOUT_MS } from '@/modules/progress/constants/progress.constants';
 import { toProgressFormData } from '@/modules/progress/utils/progress-form-data';
 import type { CreateProgressPayload } from '@/modules/progress/interfaces/progress-payload.interface';
 

@@ -12,7 +12,6 @@ export const progressKeys = {
   financial: (userId: string | null, projectId: string) => [...project(userId, projectId), 'financial'] as const,
   filterOptions: (userId: string | null, projectId: string) =>
     [...project(userId, projectId), 'filter-options'] as const,
-  entryLists,
   recordableItems: (userId: string | null, projectId: string, query: RecordableItemsQuery) =>
     [...project(userId, projectId), 'recordable-items', query] as const,
   entry: (userId: string | null, projectId: string, progressId: string) =>
