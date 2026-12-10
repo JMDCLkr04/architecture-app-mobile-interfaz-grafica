@@ -12,5 +12,7 @@ export function useRecordableItems(projectId: string, query: RecordableItemsQuer
     queryKey: progressKeys.recordableItems(userId, projectId, query),
     queryFn: ({ signal }) => loadRecordableItems(projectId, query, signal),
     enabled: userId !== null && Boolean(projectId),
+    // Sin conexión el servicio responde con la copia guardada: la consulta no debe quedar en pausa.
+    networkMode: 'always',
   });
 }

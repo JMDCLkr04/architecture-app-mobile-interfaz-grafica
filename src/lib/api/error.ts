@@ -32,3 +32,8 @@ export const toApiError = (error: unknown): ApiError => {
 
   return new ApiError(DEFAULT_MESSAGE);
 };
+
+// Sin respuesta del servidor: no hay red, se agotó el tiempo o el servidor no está disponible.
+export function isConnectionError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === undefined;
+}
