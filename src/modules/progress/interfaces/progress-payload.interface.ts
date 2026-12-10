@@ -1,4 +1,6 @@
 export interface CreateProgressPayload {
+  // Lo genera el teléfono: el servidor no duplica el avance si llega dos veces.
+  id: string;
   budgetItemId: string;
   quantity: number;
   recordedAt: string;

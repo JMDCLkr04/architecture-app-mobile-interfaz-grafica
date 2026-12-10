@@ -8,6 +8,7 @@ import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useRegisterProgress } from '@/modules/progress/hooks/mutations/useRegisterProgress';
 import { useNewProgressForm } from '@/modules/progress/hooks/useNewProgressForm';
 import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
+import { toItemLabel } from '@/modules/progress/utils/recordable-item-label';
 import { ErrorState } from '@/shared/components/ErrorState';
 import type { LocalPhoto } from '@/lib/media/local-photo.interface';
 import type { ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
@@ -32,7 +33,8 @@ export function NewProgressScreen() {
     );
   }
 
-  const submit = (form: ProgressFormValues) => mutate({ form, photos }, { onSuccess: () => router.back() });
+  const submit = (form: ProgressFormValues) =>
+    mutate({ form, photos, itemLabel: toItemLabel(items, form.budgetItemId) }, { onSuccess: () => router.back() });
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">

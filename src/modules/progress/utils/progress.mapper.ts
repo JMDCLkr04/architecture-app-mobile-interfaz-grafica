@@ -22,11 +22,13 @@ export function toProgressFormInput(entry: ProgressEntry): ProgressFormInput {
 }
 
 export function toCreateProgressPayload(
+  id: string,
   form: ProgressFormValues,
   now: Date,
   coordinates: Coordinates,
 ): CreateProgressPayload {
   return {
+    id,
     budgetItemId: form.budgetItemId,
     quantity: form.quantity,
     recordedAt: toRecordedAt(form.recordedDate, now),
