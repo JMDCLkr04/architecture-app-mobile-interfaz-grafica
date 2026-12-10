@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { pageMetadataSchema } from '@/lib/api/pagination.schema';
+import { pageMetadataSchema } from '@/lib/api/pagination';
 import { progressPhotoSchema } from '@/modules/progress/schemas/progress-photo.schema';
 
 export const progressEntrySchema = z.object({

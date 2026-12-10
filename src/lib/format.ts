@@ -14,3 +14,6 @@ export const formatCalendarDate = (calendarDate: string): string => {
   return `${day}/${month}/${year}`;
 };
 
+// Rubro del presupuesto con su código, si lo tiene: "1.02 · Excavación".
+export const formatItemLabel = ({ code, description }: { code: string | null; description: string }): string =>
+  code ? `${code} · ${description}` : description;

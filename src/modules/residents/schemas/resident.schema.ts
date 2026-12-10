@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { pageMetadataSchema } from '@/lib/api/pagination.schema';
+import { pageMetadataSchema } from '@/lib/api/pagination';
 
 const residentProjectSchema = z.object({ id: z.string().min(1), name: z.string() });
 

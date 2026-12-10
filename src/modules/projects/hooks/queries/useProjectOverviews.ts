@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { projectKeys } from '@/lib/query/keys/projects.keys';
-import { useSessionStore } from '@/lib/session';
+import { selectUserId, useSessionStore } from '@/lib/session';
 import { getProjectOverviewsAction } from '@/modules/projects/actions/get-project-overviews.action';
 import { indexOverviewsById } from '@/modules/projects/utils/index-overviews';
 
 // Dato complementario: la lista de obras se muestra aunque esto falle.
 export function useProjectOverviews() {
-  const userId = useSessionStore((state) => state.session?.userId ?? null);
+  const userId = useSessionStore(selectUserId);
 
   return useQuery({
     queryKey: projectKeys.overview(userId),

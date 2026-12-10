@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useApiImageSource } from '@/lib/api/useApiImageSource';
-import { formatDateTime, formatQuantity } from '@/lib/format';
+import { formatDateTime, formatItemLabel, formatQuantity } from '@/lib/format';
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
 import { PhotoThumbnails } from '@/modules/progress/components/PhotoThumbnails';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
@@ -19,8 +19,7 @@ export function ProgressEntryCard({ entry, onPress }: ProgressEntryCardProps) {
   return (
     <Pressable onPress={() => onPress(entry.id)} style={styles.card}>
       <Text style={styles.title}>
-        {budgetItem.code ? `${budgetItem.code} · ` : ''}
-        {budgetItem.description}
+        {formatItemLabel(budgetItem)}
       </Text>
       <Text>{formatQuantity(entry.quantity)} {budgetItem.unit}</Text>
       {entry.notes && <Text>{entry.notes}</Text>}

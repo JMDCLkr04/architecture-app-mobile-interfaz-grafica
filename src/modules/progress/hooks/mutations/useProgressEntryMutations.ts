@@ -4,7 +4,7 @@ import Toast from 'react-native-toast-message';
 import type { MessageResponse } from '@/lib/api/message-response.schema';
 import { progressKeys } from '@/lib/query/keys/progress.keys';
 import { projectKeys } from '@/lib/query/keys/projects.keys';
-import { useSessionStore } from '@/lib/session';
+import { selectUserId, useSessionStore } from '@/lib/session';
 import { deactivateProgressAction } from '@/modules/progress/actions/deactivate-progress.action';
 import type { PhotoChanges } from '@/modules/progress/interfaces/photo-changes.interface';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
@@ -19,7 +19,7 @@ interface UpdateProgressInput {
 // Editar o anular un avance cambia los avances de la obra y su resumen.
 export function useProgressEntryMutations(projectId: string, entry: ProgressEntry) {
   const queryClient = useQueryClient();
-  const userId = useSessionStore((state) => state.session?.userId ?? null);
+  const userId = useSessionStore(selectUserId);
 
   const onSuccess = ({ message }: MessageResponse) => {
     void queryClient.invalidateQueries({ queryKey: progressKeys.project(userId, projectId) });

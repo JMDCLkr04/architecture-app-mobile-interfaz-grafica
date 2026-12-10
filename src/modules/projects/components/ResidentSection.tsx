@@ -1,11 +1,10 @@
 import { ActivityIndicator, Button, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
-import type { ProjectResident } from '@/modules/projects/interfaces/project-detail.interface';
 import type { ResidentContact } from '@/modules/residents/interfaces/resident.interface';
 
 interface ResidentSectionProps {
-  resident: ProjectResident | null;
+  resident: ResidentContact | null;
   availableResidents: ResidentContact[];
   isSaving: boolean;
   onAssign: (residentId: string) => void;

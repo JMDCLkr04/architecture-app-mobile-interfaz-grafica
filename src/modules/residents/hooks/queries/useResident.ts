@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { residentKeys } from '@/lib/query/keys/residents.keys';
-import { useSessionStore } from '@/lib/session';
+import { selectUserId, useSessionStore } from '@/lib/session';
 import { getResidentAction } from '@/modules/residents/actions/get-resident.action';
 
 export function useResident(residentId: string) {
-  const userId = useSessionStore((state) => state.session?.userId ?? null);
+  const userId = useSessionStore(selectUserId);
 
   return useQuery({
     queryKey: residentKeys.detail(userId, residentId),

@@ -153,7 +153,7 @@ Un hook por archivo, `useXxx`. Devuelve objetos con nombres claros, no tuplas:
 - Una sola fuente de verdad por dato. Tras una mutación, invalida el prefijo de la feature para que la vista activa vuelva a pedir sus datos.
 - Cuando la UI pide una consulta por criterio y el repositorio puede resolverla de forma directa, pasa ese criterio al repositorio desde `queryFn` e inclúyelo en la clave. Usa `select` para una proyección de datos que ya se comparten si aclara el flujo. Usa `useCallback` si la identidad estable de esa función cumple un propósito.
 - Red: `onlineManager` conectado con `expo-network` UNA vez en el root. Prohibido `useNetworkState` dentro de hooks de datos y `!isOffline` en `enabled`. Usa `isInternetReachable`, no solo `isConnected`.
-- Lecturas de SQLite y consultas con copia offline: `networkMode: 'always'`; las segundas además `refetchOnReconnect: 'always'`. Queries solo remotas: modo por defecto, para que se pausen offline.
+- Lecturas de SQLite: `networkMode: 'always'`. Consultas con copia offline: `...OFFLINE_QUERY_OPTIONS` (`lib/offline/offline-query-options.ts`). Queries solo remotas: modo por defecto, para que se pausen offline.
 - `queryFn` delgado: una llamada a una action, un repositorio o un servicio y poco más.
 - Los errores de mutación ya muestran un toast global en `queryClient`. No dupliques toasts de error.
 - En código nuevo usa `useQueryClient()`, no importes `queryClient` directo.

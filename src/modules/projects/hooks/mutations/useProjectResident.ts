@@ -3,13 +3,13 @@ import Toast from 'react-native-toast-message';
 
 import { projectKeys } from '@/lib/query/keys/projects.keys';
 import { residentKeys } from '@/lib/query/keys/residents.keys';
-import { useSessionStore } from '@/lib/session';
+import { selectUserId, useSessionStore } from '@/lib/session';
 import { assignResidentAction } from '@/modules/projects/actions/assign-resident.action';
 import { removeResidentAction } from '@/modules/projects/actions/remove-resident.action';
 
 export function useProjectResident(projectId: string) {
   const queryClient = useQueryClient();
-  const userId = useSessionStore((state) => state.session?.userId ?? null);
+  const userId = useSessionStore(selectUserId);
 
   const onSuccess = ({ message }: { message: string }) => {
     void queryClient.invalidateQueries({ queryKey: projectKeys.detail(projectId), exact: true });

@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { progressKeys } from '@/lib/query/keys/progress.keys';
-import { useSessionStore } from '@/lib/session';
+import { selectUserId, useSessionStore } from '@/lib/session';
 import { discardPendingProgress } from '@/modules/progress/services/discard-pending-progress.service';
 
 export function useDiscardPendingProgress() {
   const queryClient = useQueryClient();
-  const userId = useSessionStore((state) => state.session?.userId ?? null);
+  const userId = useSessionStore(selectUserId);
 
   return useMutation({
     mutationFn: discardPendingProgress,

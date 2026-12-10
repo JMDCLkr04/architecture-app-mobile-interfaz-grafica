@@ -9,9 +9,3 @@ import type {
 export type Resident = z.infer<typeof residentSchema>;
 export type ResidentContact = z.infer<typeof residentContactSchema>;
 export type ResidentActivity = z.infer<typeof residentActivitySchema>;
-
-export interface ResidentActivityPage {
-  activities: ResidentActivity[];
-  page: number;
-  totalPages: number;
-}

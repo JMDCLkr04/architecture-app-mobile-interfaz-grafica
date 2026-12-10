@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { formatPercent, formatQuantity } from '@/lib/format';
+import { formatItemLabel, formatPercent, formatQuantity } from '@/lib/format';
 import { colors, fontSize, radius, spacing } from '@/lib/theme';
 import { ProgressBar } from '@/modules/progress/components/ProgressBar';
 import type { ProgressSummaryItem } from '@/modules/progress/interfaces/progress-summary.interface';
@@ -20,8 +20,7 @@ export function ProgressItemRow({ item, onPress }: ProgressItemRowProps) {
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       <Text style={styles.title}>
-        {item.code ? `${item.code} · ` : ''}
-        {item.description}
+        {formatItemLabel(item)}
       </Text>
       <ProgressBar percent={item.progressPercent} />
       <View style={styles.figures}>

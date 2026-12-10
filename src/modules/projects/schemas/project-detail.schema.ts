@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { projectListItemSchema } from '@/modules/projects/schemas/project-list.schema';
+import { residentContactSchema } from '@/modules/residents/schemas/resident.schema';
 
 const budgetItemSchema = z.object({
   id: z.string(),
@@ -19,14 +20,8 @@ const budgetCategorySchema = z.object({
   items: z.array(budgetItemSchema),
 });
 
-export const projectResidentSchema = z.object({
-  id: z.string(),
-  fullName: z.string(),
-  email: z.string(),
-});
-
 export const projectDetailSchema = projectListItemSchema.extend({
-  resident: projectResidentSchema.nullable(),
+  resident: residentContactSchema.nullable(),
   client: z.string(),
   startDate: z.iso.date(),
   durationDays: z.number().int(),

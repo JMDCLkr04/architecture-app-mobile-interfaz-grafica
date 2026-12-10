@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
+import { formatItemLabel } from '@/lib/format';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { useBudgetItem } from '@/modules/budget/hooks/queries/useBudgetItem';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
@@ -41,7 +42,7 @@ export function BudgetItemScreen() {
         <View style={styles.header}>
           <View style={styles.titleRow}>
             <BackButton onPress={() => router.back()} />
-            <Text style={styles.title}>{item.code ? `${item.code} · ` : ''}{item.description}</Text>
+            <Text style={styles.title}>{formatItemLabel(item)}</Text>
           </View>
           <Text style={styles.section}>Avances</Text>
           {entries.error && <Text style={styles.caption}>{entries.error.message}</Text>}

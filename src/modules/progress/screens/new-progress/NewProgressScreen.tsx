@@ -2,13 +2,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { formatItemLabel } from '@/lib/format';
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { NewPhotosField } from '@/modules/progress/components/NewPhotosField';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
 import { useRegisterProgress } from '@/modules/progress/hooks/mutations/useRegisterProgress';
 import { useRecordableItems } from '@/modules/progress/hooks/queries/useRecordableItems';
 import { createEmptyProgressForm } from '@/modules/progress/utils/progress.mapper';
-import { toItemLabel } from '@/modules/progress/utils/recordable-item-label';
 import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import type { LocalPhoto } from '@/lib/media/local-photo.interface';
 import type { ProgressFormValues } from '@/modules/progress/schemas/progress-form.schema';
@@ -33,8 +33,12 @@ export function NewProgressScreen() {
     );
   }
 
-  const submit = (form: ProgressFormValues) =>
-    mutate({ form, photos, itemLabel: toItemLabel(items, form.budgetItemId) }, { onSuccess: () => router.back() });
+  // La etiqueta identifica el avance en la lista de pendientes mientras espera envío.
+  const submit = (form: ProgressFormValues) => {
+    const item = items.find(({ id }) => id === form.budgetItemId);
+    const itemLabel = item ? formatItemLabel(item) : '';
+    mutate({ form, photos, itemLabel }, { onSuccess: () => router.back() });
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">

@@ -1,23 +1,12 @@
-import { formatMoney } from '@/lib/format';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-interface CardItem {
-  code: string | null;
-  description: string;
-  unit: string;
-  quantity: number;
-  unitPrice: number;
-  total: number;
-}
+import { formatItemLabel, formatMoney } from '@/lib/format';
+import type { BudgetPreview } from '@/modules/budget/interfaces/budget-preview.interface';
 
-interface CardCategory {
-  name: string;
-  subtotal: number;
-  items: CardItem[];
-}
+type PreviewCategory = BudgetPreview['categories'][number];
 
-export function BudgetCategoryCard({ category }: { category: CardCategory }) {
+export function BudgetCategoryCard({ category }: { category: PreviewCategory }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -38,10 +27,7 @@ export function BudgetCategoryCard({ category }: { category: CardCategory }) {
       {open &&
         category.items.map((item, index) => (
           <View key={index} style={{ padding: 12, borderTopWidth: 1, borderTopColor: '#eee', gap: 2 }}>
-            <Text>
-              {item.code ? `${item.code} · ` : ''}
-              {item.description}
-            </Text>
+            <Text>{formatItemLabel(item)}</Text>
             <Text style={{ color: '#64748b', fontSize: 12 }}>
               {item.quantity} {item.unit} × {formatMoney(item.unitPrice)}
             </Text>
