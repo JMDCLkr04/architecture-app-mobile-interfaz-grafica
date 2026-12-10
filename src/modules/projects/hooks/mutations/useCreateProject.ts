@@ -13,5 +13,6 @@ export function useCreateProject() {
       void queryClient.invalidateQueries({ queryKey: projectKeys.all });
       Toast.show({ type: 'success', text1: res.message });
     },
+    meta: { showsErrorInline: true },
   });
 }

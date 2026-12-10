@@ -6,5 +6,6 @@ import type { BudgetFile } from '@/modules/budget/interfaces/budget-file.interfa
 export function usePreviewBudget(projectId: string) {
   return useMutation({
     mutationFn: (file: BudgetFile) => previewBudgetAction(projectId, file),
+    meta: { showsErrorInline: true },
   });
 }

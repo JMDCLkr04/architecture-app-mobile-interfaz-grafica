@@ -6,6 +6,7 @@ import { ResidentActivityCard } from '@/modules/residents/components/ResidentAct
 import { useResident } from '@/modules/residents/hooks/queries/useResident';
 import { useResidentActivity } from '@/modules/residents/hooks/queries/useResidentActivity';
 import { LoadErrorState } from '@/shared/components/LoadErrorState';
+import { loadNextPage } from '@/shared/utils/load-next-page';
 
 export function ResidentActivityScreen() {
   const { residentId } = useLocalSearchParams<{ residentId: string }>();
@@ -29,7 +30,7 @@ export function ResidentActivityScreen() {
       keyExtractor={(item) => item.id}
       refreshing={activity.isRefetching}
       onRefresh={() => void activity.refetch()}
-      onEndReached={() => activity.hasNextPage && void activity.fetchNextPage()}
+      onEndReached={() => loadNextPage(activity)}
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.title}>{resident?.fullName ?? 'Residente'}</Text>
