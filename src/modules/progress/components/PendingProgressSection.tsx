@@ -1,0 +1,35 @@
+import { Alert, StyleSheet, Text, View } from 'react-native';
+
+import { fontSize, spacing } from '@/lib/theme';
+import { PendingProgressCard } from '@/modules/progress/components/PendingProgressCard';
+import type { PendingProgress } from '@/modules/progress/interfaces/pending-progress.interface';
+
+interface PendingProgressSectionProps {
+  entries: PendingProgress[];
+  onDiscard: (id: string) => void;
+}
+
+// Avances guardados en el teléfono que todavía no están en el servidor.
+export function PendingProgressSection({ entries, onDiscard }: PendingProgressSectionProps) {
+  if (entries.length === 0) return null;
+
+  const confirmDiscard = (id: string) =>
+    Alert.alert('Descartar avance', 'El avance y sus fotos se borrarán del teléfono. ¿Continuar?', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Descartar', style: 'destructive', onPress: () => onDiscard(id) },
+    ]);
+
+  return (
+    <View style={styles.section}>
+      <Text style={styles.title}>Pendientes de envío ({entries.length})</Text>
+      {entries.map((entry) => (
+        <PendingProgressCard key={entry.id} entry={entry} onDiscard={confirmDiscard} />
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { gap: spacing.sm, marginBottom: spacing.md },
+  title: { fontSize: fontSize.bodyLg, fontWeight: '600' },
+});

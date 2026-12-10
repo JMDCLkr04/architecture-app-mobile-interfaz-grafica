@@ -3,7 +3,10 @@ import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-na
 
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
+import { PendingProgressSection } from '@/modules/progress/components/PendingProgressSection';
 import { ProgressFiltersBar } from '@/modules/progress/components/ProgressFiltersBar';
+import { useDiscardPendingProgress } from '@/modules/progress/hooks/mutations/useDiscardPendingProgress';
+import { usePendingProgress } from '@/modules/progress/hooks/queries/usePendingProgress';
 import { useProgressFilterOptions } from '@/modules/progress/hooks/queries/useProgressFilterOptions';
 import { useProgressTimeline } from '@/modules/progress/hooks/queries/useProgressTimeline';
 import { useProgressFilters } from '@/modules/progress/hooks/useProgressFilters';
@@ -17,6 +20,8 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
   const { filters, setFilters } = useProgressFilters();
   const { data: filterOptions } = useProgressFilterOptions(projectId);
   const timeline = useProgressTimeline(projectId, filters);
+  const { data: pendingEntries } = usePendingProgress(projectId);
+  const discardPending = useDiscardPendingProgress(projectId);
 
   const loadMore = () => {
     if (timeline.hasNextPage && !timeline.isFetchingNextPage) void timeline.fetchNextPage();
@@ -33,6 +38,7 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={
         <View>
+          <PendingProgressSection entries={pendingEntries ?? []} onDiscard={(id) => discardPending.mutate(id)} />
           {filterOptions && <ProgressFiltersBar filters={filters} options={filterOptions} onChange={setFilters} />}
           {timeline.error && <Text style={styles.caption}>{timeline.error.message}</Text>}
         </View>

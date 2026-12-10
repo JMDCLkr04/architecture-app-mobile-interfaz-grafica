@@ -6,8 +6,10 @@ import { copyToPhotoFolder, deletePhotoFolder } from '@/lib/media/photo-folder';
 import { getSession, isSameSession } from '@/lib/session';
 import { createProgressAction } from '@/modules/progress/actions/create-progress.action';
 import { progressOutboxRepository } from '@/modules/progress/repositories/progress-outbox.repository';
+import { createDiscardPendingProgress } from '@/modules/progress/services/discard-pending-progress.service';
 import { createQueueProgress } from '@/modules/progress/services/queue-progress.service';
 import { createSendPendingProgress } from '@/modules/progress/services/send-pending-progress.service';
+import type { PendingProgressReader } from '@/modules/progress/interfaces/pending-progress.interface';
 
 export const queueProgress = createQueueProgress({
   outbox: progressOutboxRepository,
@@ -26,3 +28,10 @@ export const sendPendingProgress = createSendPendingProgress({
   getSession,
   isSameSession,
 });
+
+export const discardPendingProgress = createDiscardPendingProgress({
+  outbox: progressOutboxRepository,
+  deletePhotos: deletePhotoFolder,
+});
+
+export const pendingProgressReader: PendingProgressReader = progressOutboxRepository;

@@ -1,17 +1,35 @@
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { Alert, Button, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, spacing } from '@/lib/theme';
 import { ProfileDetails } from '@/modules/profile/components/ProfileDetails';
 import { useProfile } from '@/modules/profile/hooks/useProfile';
+import { usePendingProgressCount } from '@/modules/progress/hooks/queries/usePendingProgressCount';
 
 export function ProfileScreen() {
   const { fullName, email, roleLabels, logout } = useProfile();
+  const pendingCount = usePendingProgressCount();
+
+  // Los avances sin enviar no se borran: se envían cuando esta misma cuenta vuelva a entrar.
+  const confirmLogout = () => {
+    if (pendingCount === 0) {
+      void logout();
+      return;
+    }
+    Alert.alert(
+      'Avances sin enviar',
+      `Tienes ${pendingCount} avance(s) guardados en el teléfono. Se enviarán cuando vuelvas a iniciar sesión con esta cuenta.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Cerrar sesión', style: 'destructive', onPress: () => void logout() },
+      ],
+    );
+  };
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Perfil</Text>
       <ProfileDetails fullName={fullName} email={email} roleLabels={roleLabels} />
-      <Button title="Cerrar sesión" color={colors.danger} onPress={() => void logout()} />
+      <Button title="Cerrar sesión" color={colors.danger} onPress={confirmLogout} />
     </View>
   );
 }
