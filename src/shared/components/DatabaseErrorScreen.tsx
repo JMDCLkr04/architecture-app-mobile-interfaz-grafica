@@ -1,22 +1,35 @@
+import { useMemo } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
+
+import { spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 
 interface DatabaseErrorScreenProps {
   onRetry: () => void;
 }
 
 export function DatabaseErrorScreen({ onRetry }: DatabaseErrorScreenProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.screen}>
-      <Text accessibilityRole="alert">No se pudo abrir la base de datos local.</Text>
-      <Button title="Reintentar" onPress={onRetry} />
+      <Text style={styles.message} accessibilityRole="alert">No se pudo abrir la base de datos local.</Text>
+      <Button title="Reintentar" onPress={onRetry} color={colors.primary} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    screen: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.md,
+      backgroundColor: colors.background,
+      padding: spacing.lg,
+    },
+    message: { color: colors.text },
+  });
+}

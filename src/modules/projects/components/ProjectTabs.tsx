@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, spacing } from '@/lib/theme';
+import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import type { ProjectTab, ProjectTabKey } from '@/modules/projects/constants/project-tabs.constants';
 
 interface ProjectTabsProps {
@@ -10,6 +12,8 @@ interface ProjectTabsProps {
 }
 
 export function ProjectTabs({ tabs, activeKey, onChange }: ProjectTabsProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={styles.row}>
       {tabs.map((tab) => {
@@ -34,7 +38,8 @@ export function ProjectTabs({ tabs, activeKey, onChange }: ProjectTabsProps) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border },
   tab: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
@@ -43,3 +48,4 @@ const styles = StyleSheet.create({
   labelDisabled: { opacity: 0.5 },
   soon: { fontSize: fontSize.caption, color: colors.muted },
 });
+}

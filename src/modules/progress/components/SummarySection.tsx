@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 
 interface SummarySectionProps {
   title: string;
@@ -9,6 +11,8 @@ interface SummarySectionProps {
 }
 
 export function SummarySection({ title, children }: SummarySectionProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={styles.card}>
       <Text style={styles.title}>{title}</Text>
@@ -17,7 +21,8 @@ export function SummarySection({ title, children }: SummarySectionProps) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   card: {
     padding: spacing.md,
     gap: spacing.md,
@@ -26,5 +31,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
-  title: { fontSize: fontSize.section, fontWeight: '700' },
+  title: { fontSize: fontSize.section, fontWeight: '700' , color: colors.text},
 });
+}

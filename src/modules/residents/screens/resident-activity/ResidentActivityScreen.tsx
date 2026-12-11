@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, spacing } from '@/lib/theme';
+import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import { ResidentActivityCard } from '@/modules/residents/components/ResidentActivityCard';
 import { useResident } from '@/modules/residents/hooks/queries/useResident';
 import { useResidentActivity } from '@/modules/residents/hooks/queries/useResidentActivity';
@@ -9,6 +11,8 @@ import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import { loadNextPage } from '@/shared/utils/load-next-page';
 
 export function ResidentActivityScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { residentId } = useLocalSearchParams<{ residentId: string }>();
   const { data: resident } = useResident(residentId);
   const activity = useResidentActivity(residentId);
@@ -45,11 +49,13 @@ export function ResidentActivityScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   loader: { flex: 1 },
   list: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.sm },
   header: { gap: spacing.xs, marginBottom: spacing.sm },
-  title: { fontSize: fontSize.title, fontWeight: '600' },
+  title: { fontSize: fontSize.title, fontWeight: '600' , color: colors.text},
   section: { fontSize: fontSize.section, fontWeight: '600', marginTop: spacing.md },
   caption: { color: colors.muted },
 });
+}

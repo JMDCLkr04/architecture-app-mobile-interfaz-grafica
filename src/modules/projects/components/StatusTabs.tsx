@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
 
 const TABS: { label: string; value: ProjectStatus }[] = [
@@ -14,6 +16,8 @@ interface StatusTabsProps {
 }
 
 export function StatusTabs({ value, onChange }: StatusTabsProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={styles.row}>
       {TABS.map((tab) => {
@@ -36,7 +40,8 @@ export function StatusTabs({ value, onChange }: StatusTabsProps) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: spacing.sm,
@@ -69,3 +74,4 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
 });
+}

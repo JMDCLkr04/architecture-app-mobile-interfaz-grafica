@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { formatMoney } from '@/lib/format';
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import { budgetDiffersFromContract } from '@/modules/projects/utils/budget-mismatch';
 import type { ProjectDetail } from '@/modules/projects/interfaces/project-detail.interface';
 
@@ -10,6 +12,8 @@ interface ProjectContractDetailsProps {
 }
 
 export function ProjectContractDetails({ project }: ProjectContractDetailsProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { budget } = project;
 
   return (
@@ -32,9 +36,11 @@ export function ProjectContractDetails({ project }: ProjectContractDetailsProps)
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   section: { gap: spacing.sm },
-  title: { fontSize: fontSize.section, fontWeight: '600' },
+  title: { fontSize: fontSize.section, fontWeight: '600' , color: colors.text},
   warning: { backgroundColor: colors.warningBackground, padding: spacing.md, borderRadius: radius.md },
   warningText: { color: colors.warningText },
 });
+}

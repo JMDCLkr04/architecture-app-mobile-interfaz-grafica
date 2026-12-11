@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { formatItemLabel } from '@/lib/format';
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import type { RecordableItem } from '@/modules/progress/interfaces/recordable-item.interface';
 
 interface BudgetItemPickerProps {
@@ -17,6 +18,8 @@ const LIST_MAX_HEIGHT = 280;
 const itemLabel = (item: RecordableItem): string => `${formatItemLabel(item)} (${item.unit})`;
 
 export function BudgetItemPicker({ items, value, onChange, error }: BudgetItemPickerProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [isOpen, setIsOpen] = useState(false);
   const selected = items.find((item) => item.id === value);
   const canChoose = items.length > 1 || !selected;
@@ -50,7 +53,8 @@ export function BudgetItemPicker({ items, value, onChange, error }: BudgetItemPi
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   field: { gap: spacing.xs },
   box: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md },
   boxError: { borderColor: colors.danger },
@@ -58,3 +62,4 @@ const styles = StyleSheet.create({
   option: { padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   error: { color: colors.danger, fontSize: fontSize.caption },
 });
+}

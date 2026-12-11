@@ -1,12 +1,16 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, hitSlop, radius, spacing } from '@/lib/theme';
+import { fontSize, hitSlop, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 
 interface ProjectsHeaderProps {
   onNewProject: () => void;
 }
 
 export function ProjectsHeader({ onNewProject }: ProjectsHeaderProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={styles.row}>
       <Text style={styles.title} numberOfLines={1}>
@@ -27,24 +31,24 @@ export function ProjectsHeader({ onNewProject }: ProjectsHeaderProps) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
     gap: spacing.sm,
   },
   title: {
     fontSize: fontSize.title,
     fontWeight: '700',
     flexShrink: 1,
+    color: colors.text,
   },
   actions: {
     flexDirection: 'row',
     gap: spacing.sm,
     alignItems: 'center',
-    marginLeft: 'auto',
   },
   btnPrimary: {
     minHeight: 44,
@@ -63,3 +67,4 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
 });
+}

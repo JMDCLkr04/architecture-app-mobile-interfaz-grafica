@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, hitSlop, spacing } from '@/lib/theme';
+import { fontSize, hitSlop, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import { BackButton } from '@/shared/components/BackButton';
 
 interface ProjectHeaderProps {
@@ -11,6 +13,8 @@ interface ProjectHeaderProps {
 }
 
 export function ProjectHeader({ name, location, onBack, onOpenInfo }: ProjectHeaderProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={styles.header}>
       <BackButton onPress={onBack} />
@@ -27,10 +31,12 @@ export function ProjectHeader({ name, location, onBack, onOpenInfo }: ProjectHea
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, paddingBottom: spacing.md },
   titles: { flex: 1, gap: spacing.xs },
-  name: { fontSize: fontSize.title, fontWeight: '600' },
+  name: { fontSize: fontSize.title, fontWeight: '600' , color: colors.text},
   location: { color: colors.muted },
   menu: { fontSize: fontSize.title, fontWeight: '700', color: colors.muted },
 });
+}

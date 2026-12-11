@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { formatDateTime } from '@/lib/format';
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import type { Resident } from '@/modules/residents/interfaces/resident.interface';
 
 interface ResidentCardProps {
@@ -10,6 +12,8 @@ interface ResidentCardProps {
 }
 
 export function ResidentCard({ resident, onPress }: ResidentCardProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const projectNames = resident.projects.map((project) => project.name).join(', ');
 
   return (
@@ -24,7 +28,8 @@ export function ResidentCard({ resident, onPress }: ResidentCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   card: {
     padding: spacing.md,
     gap: spacing.xs,
@@ -33,6 +38,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
-  name: { fontSize: fontSize.bodyLg, fontWeight: '600' },
+  name: { fontSize: fontSize.bodyLg, fontWeight: '600' , color: colors.text},
   caption: { color: colors.muted, fontSize: fontSize.caption },
 });
+}

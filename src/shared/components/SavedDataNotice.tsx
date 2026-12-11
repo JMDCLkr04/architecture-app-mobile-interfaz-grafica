@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { useIsOnline } from '@/lib/query/useIsOnline';
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import { OFFLINE_MESSAGES } from '@/shared/constants/offline.constants';
 
 interface SavedDataNoticeProps {
@@ -11,18 +13,22 @@ interface SavedDataNoticeProps {
 // Avisa cuando la pantalla muestra datos anteriores: por falta de conexión o porque la actualización falló.
 export function SavedDataNotice({ error }: SavedDataNoticeProps) {
   const isOnline = useIsOnline();
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   if (!isOnline) return <Text style={[styles.notice, styles.offline]}>{OFFLINE_MESSAGES.showingSavedData}</Text>;
   if (error) return <Text style={styles.notice}>{OFFLINE_MESSAGES.refreshFailed}</Text>;
   return null;
 }
 
-const styles = StyleSheet.create({
-  notice: { color: colors.muted, fontSize: fontSize.caption },
-  offline: {
-    backgroundColor: colors.warningBackground,
-    color: colors.warningText,
-    padding: spacing.sm,
-    borderRadius: radius.sm,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    notice: { color: colors.muted, fontSize: fontSize.caption },
+    offline: {
+      backgroundColor: colors.warningBackground,
+      color: colors.warningText,
+      padding: spacing.sm,
+      borderRadius: radius.sm,
+    },
+  });
+}

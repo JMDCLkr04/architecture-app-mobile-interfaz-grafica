@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, fontSize, spacing } from '@/lib/theme';
+import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 
 interface FabProps {
   label: string;
@@ -11,6 +13,9 @@ const FAB_RADIUS = 28;
 const FAB_ELEVATION = 4;
 
 export function Fab({ label, onPress }: FabProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <Pressable
       onPress={onPress}
@@ -22,17 +27,19 @@ export function Fab({ label, onPress }: FabProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  fab: {
-    position: 'absolute',
-    right: spacing.lg,
-    bottom: spacing.xxl,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderRadius: FAB_RADIUS,
-    backgroundColor: colors.primary,
-    elevation: FAB_ELEVATION,
-  },
-  pressed: { opacity: 0.8 },
-  label: { color: colors.onPrimary, fontSize: fontSize.bodyLg, fontWeight: '600' },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    fab: {
+      position: 'absolute',
+      right: spacing.lg,
+      bottom: spacing.xxl,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.md,
+      borderRadius: FAB_RADIUS,
+      backgroundColor: colors.primary,
+      elevation: FAB_ELEVATION,
+    },
+    pressed: { opacity: 0.8 },
+    label: { color: colors.onPrimary, fontSize: fontSize.bodyLg, fontWeight: '600' },
+  });
+}

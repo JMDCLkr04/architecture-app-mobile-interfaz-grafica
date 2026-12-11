@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 
 interface ChipOption {
   value: string;
@@ -19,6 +20,8 @@ interface ChipSelectProps {
 // Chip que abre una lista para elegir una opción o quitar el filtro.
 export function ChipSelect({ placeholder, options, value, onChange, clearLabel = 'Todos' }: ChipSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const selected = options.find((option) => option.value === value);
 
   const choose = (next?: string) => {
@@ -42,7 +45,7 @@ export function ChipSelect({ placeholder, options, value, onChange, clearLabel =
             keyExtractor={(option) => option.value || 'all'}
             renderItem={({ item }) => (
               <Pressable onPress={() => choose(item.value || undefined)} style={styles.option}>
-                <Text style={item.value === (value ?? '') && styles.optionActive}>{item.label}</Text>
+                <Text style={[styles.optionLabel, item.value === (value ?? '') && styles.optionActive]}>{item.label}</Text>
               </Pressable>
             )}
           />
@@ -55,17 +58,25 @@ export function ChipSelect({ placeholder, options, value, onChange, clearLabel =
 const SHEET_MAX_HEIGHT = '60%';
 const BACKDROP_OPACITY = 0.3;
 
-const styles = StyleSheet.create({
-  chip: {
-    maxWidth: 200, paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
-  },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipLabel: { fontSize: fontSize.label, color: colors.muted },
-  chipLabelActive: { color: colors.onPrimary },
-  backdrop: { flex: 1, backgroundColor: 'black', opacity: BACKDROP_OPACITY },
-  sheet: { maxHeight: SHEET_MAX_HEIGHT, backgroundColor: colors.surface, padding: spacing.lg, gap: spacing.sm },
-  title: { fontSize: fontSize.section, fontWeight: '600' },
-  option: { paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  optionActive: { color: colors.primary, fontWeight: '600' },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    chip: {
+      maxWidth: 200,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipLabel: { fontSize: fontSize.label, color: colors.muted },
+    chipLabelActive: { color: colors.onPrimary },
+    backdrop: { flex: 1, backgroundColor: '#000000', opacity: BACKDROP_OPACITY },
+    sheet: { maxHeight: SHEET_MAX_HEIGHT, backgroundColor: colors.surface, padding: spacing.lg, gap: spacing.sm },
+    title: { fontSize: fontSize.section, fontWeight: '600', color: colors.text },
+    option: { paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+    optionLabel: { color: colors.text },
+    optionActive: { color: colors.primary, fontWeight: '600' },
+  });
+}

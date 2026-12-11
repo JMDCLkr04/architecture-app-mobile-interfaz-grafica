@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { Image } from 'expo-image';
 import type { ImageSource } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 
 interface Thumbnail {
   key: string;
@@ -18,6 +20,8 @@ interface PhotoThumbnailsProps {
 }
 
 export function PhotoThumbnails({ photos, size = 88, canAdd = false, onAdd, onRemove }: PhotoThumbnailsProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const box = { width: size, height: size };
 
   return (
@@ -47,7 +51,8 @@ export function PhotoThumbnails({ photos, size = 88, canAdd = false, onAdd, onRe
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   image: { borderRadius: radius.md, backgroundColor: colors.track },
   remove: {
@@ -62,3 +67,4 @@ const styles = StyleSheet.create({
   addText: { fontSize: fontSize.title, color: colors.muted },
   caption: { fontSize: fontSize.caption, color: colors.muted },
 });
+}

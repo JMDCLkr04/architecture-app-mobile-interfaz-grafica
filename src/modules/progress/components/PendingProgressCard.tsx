@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 
 import { formatDateTime, formatQuantity } from '@/lib/format';
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import type { PendingProgress } from '@/modules/progress/interfaces/pending-progress.interface';
 
 interface PendingProgressCardProps {
@@ -10,6 +12,8 @@ interface PendingProgressCardProps {
 }
 
 export function PendingProgressCard({ entry, onDiscard }: PendingProgressCardProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const isFailed = entry.status === 'failed';
 
   return (
@@ -29,7 +33,8 @@ export function PendingProgressCard({ entry, onDiscard }: PendingProgressCardPro
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   card: {
     padding: spacing.md,
     borderWidth: 1,
@@ -39,7 +44,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   failedCard: { borderStyle: 'solid', borderColor: colors.danger, backgroundColor: colors.errorBackground },
-  title: { fontWeight: '600' },
+  title: { fontWeight: '600' , color: colors.text},
   caption: { color: colors.muted, fontSize: fontSize.caption },
   error: { color: colors.errorText },
 });
+}

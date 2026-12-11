@@ -1,8 +1,9 @@
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button, Modal, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, spacing } from '@/lib/theme';
+import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import { toLocalDateString } from '@/modules/progress/utils/progress-date';
 import type { DateFilterPickerProps } from '@/modules/progress/components/DateFilterPicker.types';
 
@@ -10,6 +11,8 @@ const toLocalDate = (date?: string) => (date ? new Date(`${date}T12:00:00`) : ne
 
 // iOS: calendarios en línea dentro de una hoja, uno por extremo del rango.
 export function DateFilterPicker({ mode, from, to, onApply, onDismiss }: DateFilterPickerProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [start, setStart] = useState(() => toLocalDate(from));
   const [end, setEnd] = useState(() => toLocalDate(to));
   const today = new Date();
@@ -42,8 +45,10 @@ export function DateFilterPicker({ mode, from, to, onApply, onDismiss }: DateFil
 
 const BACKDROP_OPACITY = 0.3;
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'black', opacity: BACKDROP_OPACITY },
   sheet: { backgroundColor: colors.surface, padding: spacing.lg, gap: spacing.sm },
   label: { fontSize: fontSize.section, fontWeight: '600' },
 });
+}

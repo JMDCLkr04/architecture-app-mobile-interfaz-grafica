@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { colors, fontSize, spacing } from '@/lib/theme';
+import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import { useBudgetMutations } from '@/modules/budget/hooks/mutations/useBudgetMutations';
 import { ProjectContractDetails } from '@/modules/projects/components/ProjectContractDetails';
 import { ResidentSection } from '@/modules/projects/components/ResidentSection';
@@ -12,6 +14,8 @@ import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import { confirmDestructive } from '@/shared/utils/confirm-destructive';
 
 export function ProjectInfoScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { data: project, isLoading, error, refetch } = useProjectDetail(projectId);
@@ -57,8 +61,10 @@ export function ProjectInfoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   loader: { flex: 1 },
   container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.lg },
-  title: { fontSize: fontSize.title, fontWeight: '600' },
+  title: { fontSize: fontSize.title, fontWeight: '600' , color: colors.text},
 });
+}

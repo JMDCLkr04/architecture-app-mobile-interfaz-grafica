@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import type { ResidentContact } from '@/modules/residents/interfaces/resident.interface';
 
 interface ResidentSectionProps {
@@ -12,6 +14,8 @@ interface ResidentSectionProps {
 }
 
 export function ResidentSection({ resident, availableResidents, isSaving, onAssign, onRemove }: ResidentSectionProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={styles.section}>
       <Text style={styles.title}>Residente</Text>
@@ -38,10 +42,11 @@ export function ResidentSection({ resident, availableResidents, isSaving, onAssi
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   section: { gap: spacing.sm, marginTop: spacing.lg },
-  title: { fontSize: fontSize.section, fontWeight: '600' },
-  subtitle: { fontWeight: '600', marginTop: spacing.sm },
+  title: { fontSize: fontSize.section, fontWeight: '600' , color: colors.text},
+  subtitle: { fontWeight: '600', marginTop: spacing.sm , color: colors.text},
   caption: { color: colors.muted },
   row: {
     flexDirection: 'row',
@@ -53,5 +58,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   names: { flex: 1, gap: spacing.xs },
-  name: { fontWeight: '600' },
+  name: { fontWeight: '600' , color: colors.text},
 });
+}

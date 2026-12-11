@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useApiImageSource } from '@/lib/api/useApiImageSource';
 import { formatDateTime, formatItemLabel, formatQuantity } from '@/lib/format';
-import { colors, fontSize, radius, spacing } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 import { PhotoThumbnails } from '@/modules/progress/components/PhotoThumbnails';
 import type { ProgressEntry } from '@/modules/progress/interfaces/progress-entry.interface';
 
@@ -12,6 +14,8 @@ interface ProgressEntryCardProps {
 }
 
 export function ProgressEntryCard({ entry, onPress }: ProgressEntryCardProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { budgetItem } = entry;
   const toSource = useApiImageSource();
   const hasLocation = entry.latitude !== null && entry.longitude !== null;
@@ -37,8 +41,10 @@ export function ProgressEntryCard({ entry, onPress }: ProgressEntryCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
   card: { padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, gap: spacing.xs },
-  title: { fontWeight: '600' },
+  title: { fontWeight: '600' , color: colors.text},
   caption: { color: colors.muted, fontSize: fontSize.caption },
 });
+}
