@@ -9,8 +9,6 @@ dist/
 web-build/
 expo-env.d.ts
 
-.env
-.env
 
 # Native
 .kotlin/
@@ -44,3 +42,4 @@ example
 # generated native folders
 /ios
 /android
+config.bat
