@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useApiImageSource } from '@/lib/api/useApiImageSource';
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { PhotoThumbnails } from '@/modules/progress/components/PhotoThumbnails';
 import { MAX_PROGRESS_PHOTOS } from '@/modules/progress/constants/progress.constants';
@@ -28,8 +27,7 @@ export function EntryPhotosSection({
   onRemoveSaved,
   onRemoveNew,
 }: EntryPhotosSectionProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const toSource = useApiImageSource();
   const pick = usePhotoPicker(onAdd);
   const savedIds = new Set(savedPhotos.map((photo) => photo.id));
@@ -53,7 +51,7 @@ export function EntryPhotosSection({
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  section: { gap: spacing.sm },
-  label: { fontSize: fontSize.label, color: colors.muted },
-});
+    section: { gap: spacing.sm },
+    label: { fontSize: fontSize.label, color: colors.muted },
+  });
 }

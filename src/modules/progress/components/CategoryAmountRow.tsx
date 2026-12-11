@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { formatMoney, formatPercent } from '@/lib/format';
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { ProgressBar } from '@/shared/components/ProgressBar';
 import type { FinancialCategory } from '@/modules/progress/interfaces/financial-summary.interface';
@@ -12,8 +11,7 @@ interface CategoryAmountRowProps {
 }
 
 export function CategoryAmountRow({ category }: CategoryAmountRowProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.row}>
       <View style={styles.titleRow}>
@@ -30,10 +28,10 @@ export function CategoryAmountRow({ category }: CategoryAmountRowProps) {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  row: { gap: spacing.xs },
-  titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
-  name: { flex: 1, fontWeight: '600' , color: colors.text},
-  percent: { fontWeight: '600' },
-  caption: { color: colors.muted, fontSize: fontSize.caption },
-});
+    row: { gap: spacing.xs },
+    titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
+    name: { flex: 1, fontWeight: '600', color: colors.text},
+    percent: { fontWeight: '600' },
+    caption: { color: colors.muted, fontSize: fontSize.caption },
+  });
 }

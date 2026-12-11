@@ -1,14 +1,12 @@
-import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { LoginForm } from '@/modules/auth/components/LoginForm';
 import { useLogin } from '@/modules/auth/hooks/mutations/useLogin';
 
 export function LoginScreen() {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const { mutate, isPending, error } = useLogin();
 
   return (

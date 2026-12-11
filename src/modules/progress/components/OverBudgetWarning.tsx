@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { formatQuantity } from '@/lib/format';
-import { radius, spacing, useThemeColors } from '@/lib/theme';
+import { radius, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 
 interface OverBudgetWarningProps {
@@ -11,8 +10,7 @@ interface OverBudgetWarningProps {
 }
 
 export function OverBudgetWarning({ remainingQuantity, unit }: OverBudgetWarningProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const remaining = Math.max(remainingQuantity, 0);
 
   return (
@@ -27,7 +25,7 @@ export function OverBudgetWarning({ remainingQuantity, unit }: OverBudgetWarning
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  box: { backgroundColor: colors.warningBackground, padding: spacing.md, borderRadius: radius.md },
-  text: { color: colors.warningText },
-});
+    box: { backgroundColor: colors.warningBackground, padding: spacing.md, borderRadius: radius.md },
+    text: { color: colors.warningText },
+  });
 }

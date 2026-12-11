@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { logout } from '@/lib/session';
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemeColors, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { ProfileDetails } from '@/modules/profile/components/ProfileDetails';
 import { ThemeSelector } from '@/modules/profile/components/ThemeSelector';
@@ -13,7 +12,7 @@ import { confirmDestructive } from '@/shared/utils/confirm-destructive';
 
 export function ProfileScreen() {
   const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const { fullName, email, roleLabels } = useProfile();
   const { data: pendingCount = 0 } = usePendingProgress((entries) => entries.length);
 
@@ -47,7 +46,7 @@ export function ProfileScreen() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  container: { flex: 1, padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.lg },
-  title: { fontSize: fontSize.title, fontWeight: '600' , color: colors.text},
-});
+    container: { flex: 1, padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.lg },
+    title: { fontSize: fontSize.title, fontWeight: '600', color: colors.text },
+  });
 }

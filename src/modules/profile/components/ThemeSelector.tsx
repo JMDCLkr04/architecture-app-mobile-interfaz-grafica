@@ -1,9 +1,7 @@
-import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemedStyles, useThemeStore } from '@/lib/theme';
 import type { ThemeColors, ThemeMode } from '@/lib/theme';
-import { useThemeStore } from '@/lib/theme';
 
 const THEME_OPTIONS: { mode: ThemeMode; label: string }[] = [
   { mode: 'light', label: 'Claro' },
@@ -12,8 +10,7 @@ const THEME_OPTIONS: { mode: ThemeMode; label: string }[] = [
 ];
 
 export function ThemeSelector() {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const mode = useThemeStore((state) => state.mode);
   const setMode = useThemeStore((state) => state.setMode);
 
@@ -28,7 +25,7 @@ export function ThemeSelector() {
               key={option.mode}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}
-              onPress={() => void setMode(option.mode)}
+              onPress={() => setMode(option.mode)}
               style={[styles.option, isActive && styles.optionActive]}
             >
               <Text style={[styles.optionLabel, isActive && styles.optionLabelActive]}>

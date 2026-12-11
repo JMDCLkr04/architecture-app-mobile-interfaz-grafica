@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { formatItemLabel } from '@/lib/format';
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { useBudgetItem } from '@/modules/budget/hooks/queries/useBudgetItem';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
@@ -13,8 +13,7 @@ import { LoadErrorState } from '@/shared/components/LoadErrorState';
 import { loadNextPage } from '@/shared/utils/load-next-page';
 
 export function BudgetItemScreen() {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { projectId, budgetItemId } = useLocalSearchParams<{ projectId: string; budgetItemId: string }>();
   const [filters] = useState(() => ({ budgetItemId }));
@@ -69,12 +68,12 @@ export function BudgetItemScreen() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  loader: { flex: 1 },
-  container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.sm },
-  header: { gap: spacing.md },
-  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  title: { flex: 1, fontSize: fontSize.title, fontWeight: '600' , color: colors.text},
-  section: { fontSize: fontSize.section, fontWeight: '600' },
-  caption: { color: colors.muted },
-});
+    loader: { flex: 1 },
+    container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.sm },
+    header: { gap: spacing.md },
+    titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+    title: { flex: 1, fontSize: fontSize.title, fontWeight: '600', color: colors.text},
+    section: { fontSize: fontSize.section, fontWeight: '600' },
+    caption: { color: colors.muted },
+  });
 }

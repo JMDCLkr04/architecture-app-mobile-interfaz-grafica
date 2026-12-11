@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text } from 'react-native';
 
-import { spacing, useThemeColors } from '@/lib/theme';
+import { spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { ProjectCard } from '@/modules/projects/components/ProjectCard';
 import type { ProjectListItem } from '@/modules/projects/interfaces/project-list.interface';
@@ -14,8 +13,7 @@ interface AssignedProjectListProps {
 }
 
 export function AssignedProjectList({ projects, isRefreshing, onRefresh, onOpenProject }: AssignedProjectListProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   return (
     <FlatList
       contentContainerStyle={styles.list}
@@ -31,7 +29,7 @@ export function AssignedProjectList({ projects, isRefreshing, onRefresh, onOpenP
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  list: { gap: spacing.sm, paddingTop: spacing.sm },
-  caption: { color: colors.muted },
-});
+    list: { gap: spacing.sm, paddingTop: spacing.sm },
+    caption: { color: colors.muted },
+  });
 }

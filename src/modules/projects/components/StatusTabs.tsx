@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import type { ProjectStatus } from '@/modules/projects/interfaces/project.interface';
 
@@ -16,8 +15,7 @@ interface StatusTabsProps {
 }
 
 export function StatusTabs({ value, onChange }: StatusTabsProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.row}>
       {TABS.map((tab) => {
@@ -42,36 +40,36 @@ export function StatusTabs({ value, onChange }: StatusTabsProps) {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginVertical: spacing.md,
-  },
-  tab: {
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  tabActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  tabInactive: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-  },
-  label: {
-    fontSize: fontSize.body,
-    fontWeight: '500',
-  },
-  labelActive: {
-    color: colors.onPrimary,
-  },
-  labelInactive: {
-    color: colors.muted,
-  },
-});
+    row: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+      marginVertical: spacing.md,
+    },
+    tab: {
+      minHeight: 44,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    tabActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    tabInactive: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+    },
+    label: {
+      fontSize: fontSize.body,
+      fontWeight: '500',
+    },
+    labelActive: {
+      color: colors.onPrimary,
+    },
+    labelInactive: {
+      color: colors.muted,
+    },
+  });
 }

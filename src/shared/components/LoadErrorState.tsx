@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 
 import { useIsOnline } from '@/lib/query/useIsOnline';
-import { spacing, useThemeColors } from '@/lib/theme';
+import { spacing, useThemeColors, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { OFFLINE_MESSAGES } from '@/shared/constants/offline.constants';
 
@@ -16,7 +15,7 @@ interface LoadErrorStateProps {
 export function LoadErrorState({ message, onRetry, onBack }: LoadErrorStateProps) {
   const isOnline = useIsOnline();
   const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View style={styles.container}>

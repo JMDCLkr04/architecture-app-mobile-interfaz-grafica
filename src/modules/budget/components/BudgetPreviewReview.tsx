@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { ActivityIndicator, Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { formatMoney } from '@/lib/format';
-import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { BudgetCategoryCard } from '@/modules/budget/components/BudgetCategoryCard';
 import type { BudgetPreview } from '@/modules/budget/interfaces/budget-preview.interface';
@@ -16,13 +15,13 @@ interface BudgetPreviewReviewProps {
 
 export function BudgetPreviewReview({ preview, isSaving, onConfirm, onCancel }: BudgetPreviewReviewProps) {
   const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const { summary, warnings, categories } = preview;
 
   return (
     <ScrollView contentContainerStyle={styles.review}>
       <Text style={styles.title}>Revisar presupuesto</Text>
-      <Text>{summary.categories} categorías · {summary.items} rubros</Text>
+      <Text style={styles.body}>{summary.categories} categorías · {summary.items} rubros</Text>
       <Text style={styles.total}>Total: {formatMoney(summary.total)}</Text>
 
       {warnings.length > 0 && (
@@ -52,11 +51,12 @@ export function BudgetPreviewReview({ preview, isSaving, onConfirm, onCancel }: 
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  review: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.sm },
-  title: { fontSize: fontSize.title, fontWeight: '600' , color: colors.text},
-  total: { fontSize: fontSize.bodyLg, fontWeight: '700' },
-  warningBox: { backgroundColor: colors.warningBackground, padding: spacing.md, borderRadius: radius.md, gap: spacing.xs },
-  warningTitle: { fontWeight: '600', color: colors.warningText },
-  warningText: { color: colors.warningText, fontSize: fontSize.caption },
-});
+    review: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.sm },
+    title: { fontSize: fontSize.title, fontWeight: '600', color: colors.text },
+    body: { color: colors.text },
+    total: { fontSize: fontSize.bodyLg, fontWeight: '700', color: colors.text },
+    warningBox: { backgroundColor: colors.warningBackground, padding: spacing.md, borderRadius: radius.md, gap: spacing.xs },
+    warningTitle: { fontWeight: '600', color: colors.warningText },
+    warningText: { color: colors.warningText, fontSize: fontSize.caption },
+  });
 }

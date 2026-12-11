@@ -1,13 +1,12 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { DEFAULT_THEME_MODE } from '@/lib/theme/palettes';
+import { DEFAULT_THEME_MODE, THEME_MODE_ORDER } from '@/lib/theme/palettes';
 import type { ThemeMode } from '@/lib/theme/palettes';
 
 const THEME_MODE_KEY = 'theme_mode';
-const THEME_MODES: ThemeMode[] = ['light', 'dark', 'highContrast'];
 
 function isThemeMode(value: unknown): value is ThemeMode {
-  return typeof value === 'string' && (THEME_MODES as string[]).includes(value);
+  return typeof value === 'string' && THEME_MODE_ORDER.includes(value as ThemeMode);
 }
 
 export async function readStoredThemeMode(): Promise<ThemeMode> {

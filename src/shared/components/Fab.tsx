@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 
 interface FabProps {
@@ -13,8 +12,7 @@ const FAB_RADIUS = 28;
 const FAB_ELEVATION = 4;
 
 export function Fab({ label, onPress }: FabProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
 
   return (
     <Pressable

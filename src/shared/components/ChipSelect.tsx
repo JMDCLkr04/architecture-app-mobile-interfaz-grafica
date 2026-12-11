@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 
 interface ChipOption {
@@ -20,8 +20,7 @@ interface ChipSelectProps {
 // Chip que abre una lista para elegir una opción o quitar el filtro.
 export function ChipSelect({ placeholder, options, value, onChange, clearLabel = 'Todos' }: ChipSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const selected = options.find((option) => option.value === value);
 
   const choose = (next?: string) => {

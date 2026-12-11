@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Button, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { formatItemLabel } from '@/lib/format';
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemeColors, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { NewPhotosField } from '@/modules/progress/components/NewPhotosField';
 import { ProgressForm } from '@/modules/progress/components/ProgressForm';
@@ -16,7 +16,7 @@ import type { ProgressFormValues } from '@/modules/progress/schemas/progress-for
 
 export function NewProgressScreen() {
   const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { data: items, isLoading, error, refetch } = useRecordableItems(projectId);
@@ -66,9 +66,9 @@ export function NewProgressScreen() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  loader: { flex: 1 },
-  container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.md },
-  title: { fontSize: fontSize.title, fontWeight: '600' , color: colors.text},
-  caption: { color: colors.muted },
-});
+    loader: { flex: 1 },
+    container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.md },
+    title: { fontSize: fontSize.title, fontWeight: '600', color: colors.text},
+    caption: { color: colors.muted },
+  });
 }

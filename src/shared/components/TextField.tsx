@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 
-import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 
 export type TextFieldProps = Pick<
@@ -15,7 +14,7 @@ export type TextFieldProps = Pick<
 
 export function TextField({ label, error, ...inputProps }: TextFieldProps) {
   const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View style={styles.field}>

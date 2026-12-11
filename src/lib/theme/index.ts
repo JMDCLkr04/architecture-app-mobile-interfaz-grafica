@@ -1,4 +1,5 @@
 export { useThemeColors, useThemeStore } from '@/lib/theme/theme.store';
+export { useThemedStyles } from '@/lib/theme/use-themed-styles';
 export { THEMES, THEME_MODE_ORDER, DEFAULT_THEME_MODE } from '@/lib/theme/palettes';
 export type { ThemeColors, ThemeMode } from '@/lib/theme/palettes';
 

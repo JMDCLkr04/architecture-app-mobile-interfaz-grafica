@@ -17,6 +17,7 @@ export default function RootLayout() {
   const isHydrated = useSessionStore((s) => s.isHydrated);
   const hydrate = useSessionStore((s) => s.hydrate);
   const hydrateTheme = useThemeStore((s) => s.hydrate);
+  const isThemeHydrated = useThemeStore((s) => s.isHydrated);
   const themeMode = useThemeStore((s) => s.mode);
   const colors = useThemeColors();
 
@@ -28,7 +29,7 @@ export default function RootLayout() {
     hydrateTheme();
   }, [hydrateTheme]);
 
-  if (!isHydrated) return null;
+  if (!isHydrated || !isThemeHydrated) return null;
 
   const isLoggedIn = session !== null;
   const statusBarStyle = themeMode === 'light' ? 'dark' : 'light';

@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 
-import { spacing, useThemeColors } from '@/lib/theme';
+import { spacing, useThemeColors, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 
 interface DatabaseErrorScreenProps {
@@ -10,7 +9,7 @@ interface DatabaseErrorScreenProps {
 
 export function DatabaseErrorScreen({ onRetry }: DatabaseErrorScreenProps) {
   const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View style={styles.screen}>

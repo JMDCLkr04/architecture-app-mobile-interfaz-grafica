@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { formatMoney, formatPercent } from '@/lib/format';
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemeColors, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { ProgressBar } from '@/shared/components/ProgressBar';
 
@@ -13,8 +13,7 @@ interface FinancialOverviewProps {
 }
 
 export function FinancialOverview({ budgetedAmount, executedAmount, executedPercent }: FinancialOverviewProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>
       <View style={styles.row}>
@@ -40,10 +39,10 @@ function Amount({ label, value }: { label: string; value: string }) {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  container: { gap: spacing.sm },
-  row: { flexDirection: 'row', gap: spacing.md },
-  amount: { flex: 1, gap: spacing.xs },
-  value: { fontSize: fontSize.title, fontWeight: '700' , color: colors.text},
-  caption: { color: colors.muted, fontSize: fontSize.label },
-});
+    container: { gap: spacing.sm },
+    row: { flexDirection: 'row', gap: spacing.md },
+    amount: { flex: 1, gap: spacing.xs },
+    value: { fontSize: fontSize.title, fontWeight: '700' , color: colors.text},
+    caption: { color: colors.muted, fontSize: fontSize.label },
+  });
 }

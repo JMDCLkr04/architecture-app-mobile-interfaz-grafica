@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
 import { Image } from 'expo-image';
 import type { ImageSource } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 
 interface Thumbnail {
@@ -20,8 +19,7 @@ interface PhotoThumbnailsProps {
 }
 
 export function PhotoThumbnails({ photos, size = 88, canAdd = false, onAdd, onRemove }: PhotoThumbnailsProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const box = { width: size, height: size };
 
   return (
@@ -53,18 +51,18 @@ export function PhotoThumbnails({ photos, size = 88, canAdd = false, onAdd, onRe
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  image: { borderRadius: radius.md, backgroundColor: colors.track },
-  remove: {
-    position: 'absolute', top: spacing.xs, right: spacing.xs, width: 24, height: 24, borderRadius: 12,
-    backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center',
-  },
-  removeText: { color: colors.onPrimary, fontSize: fontSize.caption, fontWeight: '700' },
-  add: {
-    borderWidth: 1, borderStyle: 'dashed', borderColor: colors.muted, borderRadius: radius.md,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  addText: { fontSize: fontSize.title, color: colors.muted },
-  caption: { fontSize: fontSize.caption, color: colors.muted },
-});
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    image: { borderRadius: radius.md, backgroundColor: colors.track },
+    remove: {
+      position: 'absolute', top: spacing.xs, right: spacing.xs, width: 24, height: 24, borderRadius: 12,
+      backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center',
+    },
+    removeText: { color: colors.onPrimary, fontSize: fontSize.caption, fontWeight: '700' },
+    add: {
+      borderWidth: 1, borderStyle: 'dashed', borderColor: colors.muted, borderRadius: radius.md,
+      alignItems: 'center', justifyContent: 'center',
+    },
+    addText: { fontSize: fontSize.title, color: colors.muted },
+    caption: { fontSize: fontSize.caption, color: colors.muted },
+  });
 }

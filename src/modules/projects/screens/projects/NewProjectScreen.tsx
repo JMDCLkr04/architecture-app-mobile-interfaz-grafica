@@ -1,17 +1,15 @@
-import { useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { notifyLocal } from '@/lib/notifications';
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { ProjectForm } from '@/modules/projects/components/ProjectForm';
 import { useCreateProject } from '@/modules/projects/hooks/mutations/useCreateProject';
 import type { CreateProjectPayload } from '@/modules/projects/interfaces/create-project-payload.interface';
 
 export function NewProjectScreen() {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { mutate, isPending, error } = useCreateProject();
 
@@ -34,8 +32,8 @@ export function NewProjectScreen() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.md },
-  title: { fontSize: fontSize.title, fontWeight: '600' , color: colors.text},
-  error: { color: colors.danger },
-});
+    container: { padding: spacing.lg, paddingTop: spacing.screenTop, gap: spacing.md },
+    title: { fontSize: fontSize.title, fontWeight: '600', color: colors.text},
+    error: { color: colors.danger },
+  });
 }

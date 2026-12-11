@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { PhotoThumbnails } from '@/modules/progress/components/PhotoThumbnails';
 import { MAX_PROGRESS_PHOTOS } from '@/modules/progress/constants/progress.constants';
@@ -14,8 +13,7 @@ interface NewPhotosFieldProps {
 }
 
 export function NewPhotosField({ photos, onChange }: NewPhotosFieldProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const pick = usePhotoPicker((picked) => onChange([...photos, ...picked]));
 
   return (
@@ -33,7 +31,7 @@ export function NewPhotosField({ photos, onChange }: NewPhotosFieldProps) {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  field: { gap: spacing.sm },
-  label: { fontSize: fontSize.label, color: colors.muted },
-});
+    field: { gap: spacing.sm },
+    label: { fontSize: fontSize.label, color: colors.muted },
+  });
 }

@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 
 import { formatDateTime, formatQuantity } from '@/lib/format';
-import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemeColors, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import type { PendingProgress } from '@/modules/progress/interfaces/pending-progress.interface';
 
@@ -13,13 +12,13 @@ interface PendingProgressCardProps {
 
 export function PendingProgressCard({ entry, onDiscard }: PendingProgressCardProps) {
   const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const isFailed = entry.status === 'failed';
 
   return (
     <View style={[styles.card, isFailed && styles.failedCard]}>
       <Text style={styles.title}>{entry.itemLabel}</Text>
-      <Text>Cantidad: {formatQuantity(entry.payload.quantity)}</Text>
+      <Text style={styles.body}>Cantidad: {formatQuantity(entry.payload.quantity)}</Text>
       <Text style={styles.caption}>{formatDateTime(entry.payload.recordedAt)}</Text>
       {isFailed ? (
         <>
@@ -35,17 +34,19 @@ export function PendingProgressCard({ entry, onDiscard }: PendingProgressCardPro
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  card: {
-    padding: spacing.md,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.muted,
-    borderRadius: radius.md,
-    gap: spacing.xs,
-  },
-  failedCard: { borderStyle: 'solid', borderColor: colors.danger, backgroundColor: colors.errorBackground },
-  title: { fontWeight: '600' , color: colors.text},
-  caption: { color: colors.muted, fontSize: fontSize.caption },
-  error: { color: colors.errorText },
-});
+    card: {
+      padding: spacing.md,
+      borderWidth: 1,
+      borderStyle: 'dashed',
+      borderColor: colors.muted,
+      borderRadius: radius.md,
+      gap: spacing.xs,
+      backgroundColor: colors.surface,
+    },
+    failedCard: { borderStyle: 'solid', borderColor: colors.danger, backgroundColor: colors.errorBackground },
+    title: { fontWeight: '600', color: colors.text },
+    body: { color: colors.text },
+    caption: { color: colors.muted, fontSize: fontSize.caption },
+    error: { color: colors.errorText },
+  });
 }

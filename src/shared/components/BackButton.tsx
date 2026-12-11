@@ -1,15 +1,14 @@
-import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { fontSize, hitSlop, useThemeColors } from '@/lib/theme';
+import { fontSize, hitSlop, useThemedStyles } from '@/lib/theme';
+import type { ThemeColors } from '@/lib/theme';
 
 interface BackButtonProps {
   onPress: () => void;
 }
 
 export function BackButton({ onPress }: BackButtonProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors.primary), [colors]);
+  const styles = useThemedStyles(createStyles);
 
   return (
     <Pressable onPress={onPress} hitSlop={hitSlop} accessibilityRole="button" accessibilityLabel="Volver">
@@ -18,8 +17,8 @@ export function BackButton({ onPress }: BackButtonProps) {
   );
 }
 
-function createStyles(color: string) {
+function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    icon: { fontSize: fontSize.title * 1.5, lineHeight: fontSize.title * 1.3, color },
+    icon: { fontSize: fontSize.title * 1.5, lineHeight: fontSize.title * 1.3, color: colors.primary },
   });
 }

@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { useIsOnline } from '@/lib/query/useIsOnline';
-import { fontSize, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
 import { PendingProgressSection } from '@/modules/progress/components/PendingProgressSection';
@@ -24,8 +24,7 @@ interface ProjectProgressTabProps {
 }
 
 export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const [filters, setFilters] = useState<ProgressEntryFilters>({});
   const { data: filterOptions } = useProgressFilterOptions(projectId);
@@ -70,8 +69,8 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  list: { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxxl * 2 },
-  day: { fontSize: fontSize.bodyLg, fontWeight: '600', marginTop: spacing.md, textTransform: 'capitalize' },
-  caption: { color: colors.muted },
-});
+    list: { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxxl * 2 },
+    day: { fontSize: fontSize.bodyLg, fontWeight: '600', marginTop: spacing.md, textTransform: 'capitalize' },
+    caption: { color: colors.muted },
+  });
 }

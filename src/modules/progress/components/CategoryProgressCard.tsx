@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatPercent } from '@/lib/format';
-import { fontSize, radius, spacing, useThemeColors } from '@/lib/theme';
+import { fontSize, radius, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { ProgressBar } from '@/shared/components/ProgressBar';
 import { ProgressItemRow } from '@/modules/progress/components/ProgressItemRow';
@@ -14,8 +14,7 @@ interface CategoryProgressCardProps {
 }
 
 export function CategoryProgressCard({ category, onOpenItem }: CategoryProgressCardProps) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -46,12 +45,12 @@ export function CategoryProgressCard({ category, onOpenItem }: CategoryProgressC
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  card: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface },
-  header: { padding: spacing.md, gap: spacing.sm },
-  titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
-  name: { flex: 1, fontSize: fontSize.bodyLg, fontWeight: '600' , color: colors.text},
-  percent: { fontWeight: '600' },
-  caption: { color: colors.muted, fontSize: fontSize.caption },
-  items: { padding: spacing.sm, gap: spacing.sm },
-});
+    card: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface },
+    header: { padding: spacing.md, gap: spacing.sm },
+    titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
+    name: { flex: 1, fontSize: fontSize.bodyLg, fontWeight: '600', color: colors.text},
+    percent: { fontWeight: '600' },
+    caption: { color: colors.muted, fontSize: fontSize.caption },
+    items: { padding: spacing.sm, gap: spacing.sm },
+  });
 }

@@ -1,4 +1,4 @@
-﻿export type ThemeMode = 'light' | 'dark' | 'highContrast';
+export type ThemeMode = 'light' | 'dark' | 'highContrast';
 
 export interface ThemeColors {
   primary: string;
@@ -52,8 +52,8 @@ export const darkColors: ThemeColors = {
 };
 
 export const highContrastColors: ThemeColors = {
-  primary: '#0037ff',
-  onPrimary: '#ffffff',
+  primary: '#4d8dff',
+  onPrimary: '#000000',
   background: '#000000',
   surface: '#000000',
   text: '#ffffff',

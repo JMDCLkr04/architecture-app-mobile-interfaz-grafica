@@ -1,8 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useEffect } from 'react';
+import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { spacing, useThemeColors } from '@/lib/theme';
+import { spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { BudgetFileError } from '@/modules/budget/components/BudgetFileError';
 import { BudgetPreviewReview } from '@/modules/budget/components/BudgetPreviewReview';
@@ -13,8 +13,7 @@ import { pickBudgetFile } from '@/modules/budget/utils/pick-budget-file';
 type LoadBudgetParams = { projectId: string; uri?: string; name?: string; mimeType?: string };
 
 export function LoadBudgetScreen() {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { projectId, uri, name, mimeType } = useLocalSearchParams<LoadBudgetParams>();
   const { mutate: previewFile, data: preview, isPending: isPreviewing, error: previewError } =
@@ -62,7 +61,7 @@ export function LoadBudgetScreen() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  muted: { color: colors.muted },
-});
+    centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+    muted: { color: colors.muted },
+  });
 }
