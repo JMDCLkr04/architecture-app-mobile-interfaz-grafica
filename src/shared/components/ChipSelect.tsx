@@ -71,7 +71,7 @@ function createStyles(colors: ThemeColors) {
     chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
     chipLabel: { fontSize: fontSize.label, color: colors.muted },
     chipLabelActive: { color: colors.onPrimary },
-    backdrop: { flex: 1, backgroundColor: '#000000', opacity: BACKDROP_OPACITY },
+    backdrop: { flex: 1, backgroundColor: colors.backdrop, opacity: BACKDROP_OPACITY },
     sheet: { maxHeight: SHEET_MAX_HEIGHT, backgroundColor: colors.surface, padding: spacing.lg, gap: spacing.sm },
     title: { fontSize: fontSize.section, fontWeight: '600', color: colors.text },
     option: { paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },

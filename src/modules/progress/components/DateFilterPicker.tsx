@@ -47,8 +47,8 @@ const BACKDROP_OPACITY = 0.3;
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    backdrop: { flex: 1, backgroundColor: 'black', opacity: BACKDROP_OPACITY },
+    backdrop: { flex: 1, backgroundColor: colors.backdrop, opacity: BACKDROP_OPACITY },
     sheet: { backgroundColor: colors.surface, padding: spacing.lg, gap: spacing.sm },
-    label: { fontSize: fontSize.section, fontWeight: '600' },
+    label: { fontSize: fontSize.section, fontWeight: '600', color: colors.text },
   });
 }

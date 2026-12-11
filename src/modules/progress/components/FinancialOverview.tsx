@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { formatMoney, formatPercent } from '@/lib/format';
-import { fontSize, spacing, useThemeColors, useThemedStyles } from '@/lib/theme';
+import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { ProgressBar } from '@/shared/components/ProgressBar';
 
@@ -27,8 +26,7 @@ export function FinancialOverview({ budgetedAmount, executedAmount, executedPerc
 }
 
 function Amount({ label, value }: { label: string; value: string }) {
-  const colors = useThemeColors();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.amount}>
       <Text style={styles.caption}>{label}</Text>
@@ -42,7 +40,7 @@ function createStyles(colors: ThemeColors) {
     container: { gap: spacing.sm },
     row: { flexDirection: 'row', gap: spacing.md },
     amount: { flex: 1, gap: spacing.xs },
-    value: { fontSize: fontSize.title, fontWeight: '700' , color: colors.text},
+    value: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
     caption: { color: colors.muted, fontSize: fontSize.label },
   });
 }

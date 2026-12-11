@@ -39,13 +39,17 @@ function createStyles(colors: ThemeColors) {
       width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2,
       backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
     },
-    initials: { color: 'white', fontSize: fontSize.title, fontWeight: '600' },
-    name: { fontSize: fontSize.section, fontWeight: '600', color: colors.text},
+    initials: { color: colors.onPrimary, fontSize: fontSize.title, fontWeight: '600' },
+    name: { fontSize: fontSize.section, fontWeight: '600', color: colors.text },
     caption: { color: colors.muted },
     roles: { flexDirection: 'row', gap: spacing.sm },
     role: {
-      paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.md,
-      backgroundColor: colors.track, fontSize: fontSize.caption,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+      borderRadius: radius.md,
+      backgroundColor: colors.track,
+      color: colors.text,
+      fontSize: fontSize.caption,
     },
   });
 }

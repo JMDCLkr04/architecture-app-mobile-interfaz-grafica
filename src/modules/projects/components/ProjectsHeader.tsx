@@ -13,16 +13,17 @@ export function ProjectsHeader({ onNewProject }: ProjectsHeaderProps) {
   return (
     <View style={styles.row}>
       <Text style={styles.title} numberOfLines={1}>
-        Proyectos
+        Mis proyectos
       </Text>
       <View style={styles.actions}>
         <Pressable
           onPress={onNewProject}
-          hitSlop={hitSlop}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.btnPrimary, pressed && styles.btnPressed]}
+          accessibilityLabel="Nueva obra"
+          hitSlop={hitSlop}
+          style={({ pressed }) => [styles.btnPrimary, pressed && styles.pressed]}
         >
-          <Text style={styles.btnPrimaryText}>+ Nuevo</Text>
+          <Text style={styles.btnPrimaryLabel}>Agregar Proyecto +</Text>
         </Pressable>
       </View>
     </View>
@@ -56,13 +57,14 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: spacing.md,
       borderRadius: radius.sm,
       justifyContent: 'center',
+      alignItems: 'center',
     },
-    btnPrimaryText: {
+    btnPrimaryLabel: {
       color: colors.onPrimary,
-      fontSize: fontSize.body,
+      fontSize: fontSize.label,
       fontWeight: '600',
     },
-    btnPressed: {
+    pressed: {
       opacity: 0.6,
     },
   });

@@ -15,6 +15,7 @@ export interface ThemeColors {
   warningText: string;
   errorBackground: string;
   errorText: string;
+  backdrop: string;
 }
 
 export const lightColors: ThemeColors = {
@@ -32,6 +33,7 @@ export const lightColors: ThemeColors = {
   warningText: '#92400e',
   errorBackground: '#fee2e2',
   errorText: '#991b1b',
+  backdrop: '#000000',
 };
 
 export const darkColors: ThemeColors = {
@@ -49,6 +51,7 @@ export const darkColors: ThemeColors = {
   warningText: '#fde68a',
   errorBackground: '#450a0a',
   errorText: '#fecaca',
+  backdrop: '#000000',
 };
 
 export const highContrastColors: ThemeColors = {
@@ -66,6 +69,7 @@ export const highContrastColors: ThemeColors = {
   warningText: '#ffd60a',
   errorBackground: '#3d0000',
   errorText: '#ffb4ab',
+  backdrop: '#000000',
 };
 
 export const THEMES: Record<ThemeMode, ThemeColors> = {
